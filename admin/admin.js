@@ -14,7 +14,7 @@ const INDUSTRIES=['Infrastructure & Roads','Industrial Manufacturing','Commercia
 let S;
 const fd=s=>s?new Date(s).toLocaleDateString(S.cfg.region.locale,{day:'numeric',month:'short',year:'numeric',timeZone:s.length>10?undefined:'UTC'}):'–';
 const fdt=s=>s?fd(s)+(s.length>10?', '+s.slice(11,16):''):'–';
-const CFG0={org:{name:'Askworx',email:'contact@askworx.com',phone:'+91 82692 94031',website:'https://www.askworx.com',address:'1104 Veer Savarkar Heights, Ognaj Road, Gota, Ahmedabad – 380060'},
+const CFG0={org:{name:'Askworx',email:'contact@askworx.com',phone:'+91 82692 94031',website:'https://www.askworx.com',address:'101, Ashray-10, New Ranip, Ahmedabad - 382480, Gujarat'},
 admin:{name:'Administrator',email:'admin@askworx.com',phone:'+91 82692 94031'},
 roles:{'Super Admin':{users:1,projects:1,reports:1,settings:1,crm:1},Admin:{users:1,projects:1,reports:1,settings:1,crm:1},Manager:{users:1,projects:1,reports:1,settings:0,crm:1},Viewer:{users:1,projects:1,reports:1,settings:0,crm:0}},
 durations:[{label:'6 Months',months:6,price:30000},{label:'1 Year',months:12,price:60000},{label:'2 Years',months:24,price:100000}],

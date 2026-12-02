@@ -52,10 +52,25 @@ function applyContent(C){
  if(ct.email)$$('[data-mail]').forEach(a=>a.href='mailto:'+ct.email);
  if(ct.address){const m=$('#map');if(m&&m.dataset.addr!==ct.address){m.dataset.addr=ct.address;m.src='https://www.google.com/maps?q='+encodeURIComponent(ct.address)+'&output=embed'}const ml=$('#maplink');if(ml)ml.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ct.address)}
  const st=$('#stats');if(st&&Array.isArray(C.stats)&&C.stats.length)st.innerHTML=C.stats.map((s,i)=>`<div class="stat reveal in" style="--d:${i*.08}s"><b>${esc(s.value)}</b><span>${esc(s.label)}</span><small>${esc(s.note||'')}</small></div>`).join('');
- const q=$('#quotes');if(q&&Array.isArray(C.testimonials)&&C.testimonials.length)q.innerHTML=C.testimonials.map((t,i)=>`<figure class="card lift quote reveal in" style="--d:${(i%3)*.08}s"><blockquote>${esc(t.quote)}</blockquote><figcaption><b>${esc(t.name)}</b><small>${esc(t.role||'')}</small></figcaption></figure>`).join('');
+ const q=$('#quotes');if(q&&Array.isArray(C.testimonials)&&C.testimonials.length)q.innerHTML=C.testimonials.map((t,i)=>`<figure class="card lift quote reveal in" style="--d:${(i%3)*.08}s"><blockquote>${esc(t.quote)}</blockquote><figcaption><b>${esc(t.name)}</b><small>${esc(t.role||'')}</small></figcaption></figure>`).join('');if(typeof buildSlider==='function'&&q&&C.testimonials&&C.testimonials.length)buildSlider();;
 }
 async function loadContent(){if(!window.AWPUB)return;let C=null;try{C=JSON.parse(sessionStorage.getItem('aw_content')||'null')}catch(e){}if(C)applyContent(C);
  try{const rows=await AWPUB.get('site_content?select=key,value');C={};rows.forEach(r=>C[r.key]=r.value);try{sessionStorage.setItem('aw_content',JSON.stringify(C))}catch(e){}applyContent(C)}catch(e){/* keep the content already on the page */}}
+
+/* ---------- reviews: slide one by one every 2 s; paused while the pointer or keyboard focus is on it ---------- */
+let qTimer=null;
+function buildSlider(){const q=$('#quotes');if(!q)return;const figs=$$('figure',q);if(figs.length<2)return;clearInterval(qTimer);
+ figs.forEach(f=>{f.classList.remove('reveal');f.classList.add('in');f.removeAttribute('style')});
+ q.classList.add('slider');q.setAttribute('role','region');q.setAttribute('aria-roledescription','carousel');q.setAttribute('aria-label','Customer reviews');
+ const tr=document.createElement('div');tr.className='qtrack';figs.forEach(f=>tr.appendChild(f));
+ const dots=document.createElement('div');dots.className='qdots';
+ let i=0,hold=false;const go=n=>{i=(n+figs.length)%figs.length;tr.style.transform='translateX(-'+i*100+'%)';[...dots.children].forEach((d,k)=>d.setAttribute('aria-current',String(k===i)));figs.forEach((f,k)=>f.setAttribute('aria-hidden',String(k!==i)))};
+ figs.forEach((_,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Show review '+(k+1)+' of '+figs.length);b.addEventListener('click',()=>go(k));dots.appendChild(b)});
+ q.innerHTML='';q.append(tr);q.after(dots);document.querySelectorAll('.qdots').forEach((d,k,a)=>{if(d!==dots)d.remove()});go(0);
+ const stop=()=>{hold=true},start=()=>{hold=false};
+ [q,dots].forEach(el=>{el.addEventListener('mouseenter',stop);el.addEventListener('mouseleave',start);el.addEventListener('focusin',stop);el.addEventListener('focusout',start);el.addEventListener('touchstart',stop,{passive:true});el.addEventListener('touchend',()=>setTimeout(start,4000),{passive:true})});
+ if(!RM)qTimer=setInterval(()=>{if(!hold&&!document.hidden)go(i+1)},2000)}
+buildSlider();
 if($('[data-c],#stats,#quotes,#map'))loadContent();
 
 /* ---------- plans ---------- */
