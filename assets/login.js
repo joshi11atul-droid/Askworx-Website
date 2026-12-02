@@ -27,6 +27,8 @@ function setRole(r,focus){role=r;tabs.forEach(t=>{const on=t.dataset.role===r;t.
  ['le','lp'].forEach(id=>fieldErr($(id),''));if(forms.newpw.hidden)show(forms.forgot.hidden?'login':'forgot');if(focus)tabs.find(t=>t.dataset.role===r).focus()}
 tabs.forEach(t=>{t.addEventListener('click',()=>setRole(t.dataset.role));t.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();setRole(role==='public'?'admin':'public',true)}})});
 setRole(role);
+/* Admin login is reached from the footer link (login.html?as=admin); customers only see their own login */
+(function(){const p=$('authpanel');if(!p)return;const n=document.createElement('p');n.className='swap';n.innerHTML=role==='admin'?'Not an administrator? <a href="login.html">Customer login</a>':'';if(role==='admin')p.appendChild(n)})();
 
 /* ---- show / hide password ---- */
 document.querySelectorAll('[data-show]').forEach(b=>b.addEventListener('click',()=>{const i=$(b.dataset.show),s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show';b.setAttribute('aria-label',s?'Hide password':'Show password')}));
@@ -47,7 +49,7 @@ forms.login.addEventListener('submit',async e=>{e.preventDefault();const em=$('l
    try{sessionStorage.removeItem('aw_sb');sessionStorage.removeItem('aw_session')}catch(x){}
    msg(m,'ok','Signed in. Opening the admin panel…');location.href='admin/';return}
   const C=AWSB('aw_sb');await C.signIn(email,pw.value);
-  if(C.isAdmin()){C.out();throw new Error('This is an administrator account. Choose “Admin login” above.')}
+  if(C.isAdmin()){C.out();throw new Error('This is an administrator account. Use the “Admin login” link at the bottom of this page.')}
   const me=(await C.rest('customers?select=company,status,end_date&id=eq.'+C.user().id))[0];
   if(!me){C.out();throw new Error('No customer account is linked to this email. Please contact AskWorx.')}
   if(me.status!=='Active'){C.out();throw new Error('This account is not active. Please contact AskWorx.')}
