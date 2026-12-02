@@ -10,13 +10,21 @@ Static site, no build step. Everything uses one Supabase backend (project **ASKW
 | `/contact.html` | Phone, email, address, Google map, contact form | Everyone |
 | `/login.html` | **Public login** (customers) and **Admin login**, Forgot password (email only), set new password | Everyone |
 | `/portal/` | Customer project leads (only projects assigned to that customer) | Signed-in customers |
-| `/admin/` | Admin panel: Dashboard, Users, Projects, Create User, Credentials, **Demo requests**, **Contact messages**, **Plans**, **Website content**, Reports, Settings, CRM | Signed-in administrators only (others are sent to `/login.html`) |
+| `/admin/` | Admin panel: Dashboard, Users, Projects, Create User, Credentials, **Demo requests**, **Contact messages**, **Plans**, **Website content**, Reports, Settings, **CRM** | Signed-in administrators only (others are sent to `/login.html`) |
 
 ## How the parts stay in sync
 - Demo and contact forms write to the Supabase tables `demo_requests` and `contact_messages`. Admins see them in **Demo requests** / **Contact messages** (status, internal note, CSV export).
 - **Plans** and **Website content** in the admin write to `plans` and `site_content`. The public pages read them on every load (headline, contact details, map, market figures, testimonials, plan prices).
 - Customers created in the admin are Supabase logins; the portal reads only their assigned projects.
 - Row Level Security: visitors can only *insert* form rows and *read* plans/content; customers read only their own data; only accounts with `app_metadata.role = "admin"` can read enquiries or change plans/content. Only the public (publishable) key is in the browser.
+
+## CRM (admin only)
+The Askworx telesales CRM lives in `admin/crm/` and opens inside the admin panel (**CRM** in the left menu; it also works full-screen at `/admin/crm/`). It saves to Supabase (`crm_leads`, `crm_conversations`, `crm_meetings`, `crm_stage_log`, `crm_custom_fields`, `crm_settings`), so everything is the same on every device. Row Level Security gives access to administrators only; customers and visitors cannot read or change it.
+- **Website to CRM:** every "Ask for a Demo" request becomes a CRM lead automatically (a database trigger; a repeat enquiry with the same phone/email adds a note to the existing lead). Contact messages have an **Add to CRM** button.
+- **CRM to customer:** open a lead and choose **Create customer account**. The Create User form opens pre-filled; once the account is created the lead is linked to it and moved to **Won**.
+- **Admin panel:** the dashboard, follow-up list, search, notification bell, reports and each customer profile read the CRM data.
+- Features: dashboard tiles, stage pages (Leads, Demo, Prospect, Follow-up, Won, Lost), create/edit/delete, duplicate warning, several phone numbers, conversations with meetings, reminders (while the CRM page is open), filter/sort/search/pagination, Excel/CSV import with sample file, column reorder/remove/custom fields, reports, JSON export.
+- Excel import reads `.xlsx` and `.csv` (save an old `.xls` as `.xlsx` first). Shared helper: `assets/xlsx-lite.js`.
 
 ## Deploy
 **Netlify:** connect the GitHub repo, branch `main`, build command empty, publish directory `.` (`netlify.toml` already says this).
@@ -37,5 +45,5 @@ Run `start-local.bat` (Windows) or `start-local.command` (Mac) and open http://l
 - `assets/site.css`, `assets/site.js` – public pages (navigation, motion, pop-up tips, forms, live content)
 - `assets/login.js` – login, forgot password, new password
 - `assets/sb.js` – tiny Supabase client (public key only)
-- `portal/index.html` – customer portal; `admin/` – admin panel
+- `portal/index.html` – customer portal; `admin/` – admin panel; `admin/crm/` – CRM; `assets/xlsx-lite.js` – small Excel reader/writer
 - `supabase/` – database migrations and notes

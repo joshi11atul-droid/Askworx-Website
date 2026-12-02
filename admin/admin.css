@@ -141,3 +141,4 @@ dialog[open]{animation:pin .25s ease}@keyframes pin{from{opacity:0;transform:tra
 .b.new{background:#fbf0d9;color:#8a5a1d}.b.contacted,.b.replied{background:#e8f0fe;color:#2b4a99}.b.converted{background:#e3f4ea;color:#1f7a48}.b.closed,.b.hidden{background:#eee;color:#555}
 button.pi{width:100%;text-align:left;background:none;border:0;font:inherit;cursor:pointer}
 select[data-wst]{min-width:120px}
+
