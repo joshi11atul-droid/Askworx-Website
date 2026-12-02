@@ -13,7 +13,7 @@ create table if not exists public.crm_leads(
  stage text not null default 'Leads' check (stage in ('Leads','Demo','Prospect','Follow-up','Won','Lost')),
  next_fu timestamptz, next_act text, last_conv timestamptz,
  extra jsonb not null default '{}'::jsonb,            -- values of custom columns (keys x_xxxx)
- source text,                                          -- e.g. 'Website demo request', 'Excel import'
+ source text,                                          -- e.g. 'Website trial request', 'Excel import'
  customer_id uuid references public.customers(id) on delete set null,   -- portal account, once created
  created_at timestamptz not null default now(), updated_at timestamptz not null default now());
 create table if not exists public.crm_conversations(
@@ -77,13 +77,13 @@ begin
   return lid;
 end $$;
 
--- every website demo request becomes (or updates) a CRM lead; never blocks the visitor's form
+-- every website trial request becomes (or updates) a CRM lead; never blocks the visitor's form
 create or replace function public.crm_from_demo() returns trigger language plpgsql security definer set search_path='' as $$
 declare lid uuid;
 begin
   begin
     lid := public.crm_upsert_enquiry(new.company, trim(new.first_name||' '||new.last_name), new.phone, new.email,
-            'Requested a demo from the website.'||coalesce(' Remark: '||new.remark,''), 'Website demo request', 'Demo');
+            'Requested a trial from the website.'||coalesce(' Remark: '||new.remark,''), 'Website trial request', 'Demo');
     update public.demo_requests set crm_lead_id = lid where id = new.id;
   exception when others then raise warning 'crm_from_demo failed: %', sqlerrm;
   end;
