@@ -51,7 +51,7 @@ function applyContent(C){
  if(ct.phone)$$('[data-tel]').forEach(a=>a.href='tel:'+ct.phone.replace(/[^\d+]/g,''));
  if(ct.email)$$('[data-mail]').forEach(a=>a.href='mailto:'+ct.email);
  if(ct.address){const m=$('#map');if(m&&m.dataset.addr!==ct.address){m.dataset.addr=ct.address;m.src='https://www.google.com/maps?q='+encodeURIComponent(ct.address)+'&output=embed'}const ml=$('#maplink');if(ml)ml.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ct.address)}
- const st=$('#stats');if(st&&Array.isArray(C.stats)&&C.stats.length)st.innerHTML=C.stats.map((s,i)=>`<div class="stat reveal in" style="--d:${i*.08}s"><b>${esc(s.value)}</b><span>${esc(s.label)}</span><small>${esc(s.note||'')}</small></div>`).join('');
+ const st=$('#stats');if(st&&Array.isArray(C.stats)&&C.stats.length)st.innerHTML=C.stats.map((s,i)=>`<div class="stat reveal in" style="--d:${i*.08}s"><b>${esc(s.value)}</b><span>${esc(s.label)}</span><small>${esc(s.note||'')}</small></div>`).join('');countUp(st);
  const q=$('#quotes');if(q&&Array.isArray(C.testimonials)&&C.testimonials.length)q.innerHTML=C.testimonials.map((t,i)=>`<figure class="card lift quote reveal in" style="--d:${(i%3)*.08}s"><blockquote>${esc(t.quote)}</blockquote><figcaption><b>${esc(t.name)}</b><small>${esc(t.role||'')}</small></figcaption></figure>`).join('');if(typeof buildSlider==='function'&&q&&C.testimonials&&C.testimonials.length)buildSlider();;
 }
 async function loadContent(){if(!window.AWPUB)return;let C=null;try{C=JSON.parse(sessionStorage.getItem('aw_content')||'null')}catch(e){}if(C)applyContent(C);
@@ -71,6 +71,27 @@ function buildSlider(){const q=$('#quotes');if(!q)return;const figs=$$('figure',
  [q,dots].forEach(el=>{el.addEventListener('mouseenter',stop);el.addEventListener('mouseleave',start);el.addEventListener('focusin',stop);el.addEventListener('focusout',start);el.addEventListener('touchstart',stop,{passive:true});el.addEventListener('touchend',()=>setTimeout(start,4000),{passive:true})});
  if(!RM)qTimer=setInterval(()=>{if(!hold&&!document.hidden)go(i+1)},2000)}
 buildSlider();
+
+/* ---------- figures count up when they come into view ---------- */
+function countUp(root){if(!root)return;$$('.stat b',root).forEach(b=>{if(b.dataset.cu)return;const m=b.textContent.trim().match(/^([\d,]+(?:\.\d+)?)(.*)$/);if(!m)return;b.dataset.cu='1';
+ const target=parseFloat(m[1].replace(/,/g,'')),suf=m[2],comma=m[1].includes(','),fmt=n=>{const r=Math.round(n);return comma?r.toLocaleString('en-IN'):String(r)};
+ b.setAttribute('aria-label',b.textContent.trim());if(RM)return;b.textContent=fmt(0)+suf;
+ const run=()=>{const t0=performance.now(),D=2000;const step=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,4);b.textContent=fmt(target*e)+suf;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+ if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();run()}},{threshold:.35});io.observe(b)}else run()})}
+countUp($('#stats'));
+/* ---------- hero advantages: grow on hover / tap, gentle parallax, idle ping to invite a hover ---------- */
+(function(){const o=$('#orbit');if(!o)return;const orbs=$$('.orb',o),stage=$('.stage',o);let idle=0,k=0;
+ const set=li=>{orbs.forEach(x=>{const on=x===li;x.classList.toggle('on',on&&x.dataset.tap==='1');x.querySelector('button').setAttribute('aria-expanded',String(on))});if(li)o.dataset.a=li.dataset.i;else delete o.dataset.a};
+ orbs.forEach(li=>{const b=li.querySelector('button');
+  li.addEventListener('mouseenter',()=>{idle=Date.now();set(li)});li.addEventListener('mouseleave',()=>{if(!li.classList.contains('on'))set(null)});
+  b.addEventListener('focus',()=>set(li));b.addEventListener('blur',()=>{if(!li.classList.contains('on'))set(null)});
+  b.addEventListener('click',()=>{idle=Date.now();const was=li.classList.contains('on');orbs.forEach(x=>{x.dataset.tap='';x.classList.remove('on')});if(!was){li.dataset.tap='1';li.classList.add('on');set(li)}else set(null)})});
+ document.addEventListener('click',e=>{if(!o.contains(e.target)){orbs.forEach(x=>{x.dataset.tap='';x.classList.remove('on')});set(null)}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){orbs.forEach(x=>{x.dataset.tap='';x.classList.remove('on')});set(null)}});
+ if(RM)return;
+ o.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=o.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;stage.style.setProperty('--ry',(x*10).toFixed(2)+'deg');stage.style.setProperty('--rx',(-y*10).toFixed(2)+'deg')});
+ o.addEventListener('pointerleave',()=>{stage.style.setProperty('--ry','0deg');stage.style.setProperty('--rx','0deg')});
+ setInterval(()=>{if(document.hidden||o.dataset.a||Date.now()-idle<6000)return;const li=orbs[k++%orbs.length];li.classList.remove('ping');void li.offsetWidth;li.classList.add('ping');setTimeout(()=>li.classList.remove('ping'),1400)},2200)})();
 if($('[data-c],#stats,#quotes,#map'))loadContent();
 
 /* ---------- plans ---------- */
@@ -85,8 +106,7 @@ function renderPlans(){const box=$('#plans');if(!box||!PLANS)return;
  if(!PLANS.length){box.innerHTML='<div class="state-box" style="grid-column:1/-1">Our plans are being updated. Please <a href="contact.html">contact us</a> for current pricing.</div>';$('#cmp')&&($('#cmp').innerHTML='');return}
  box.innerHTML=PLANS.map(planCard).join('');
  const t=$('#cmp');if(t)t.innerHTML=`<table class="cmp"><caption class="sr">Compare plans</caption><thead><tr><th scope="col">Plan</th>${PLANS.map(p=>`<th scope="col">${esc(p.name)}</th>`).join('')}</tr></thead><tbody>
-  ${DUR.map(([k,l])=>`<tr><th scope="row">${l}</th>${PLANS.map(p=>`<td>${p[k]!=null?inr(p[k]):'—'}</td>`).join('')}</tr>`).join('')}
-  <tr><th scope="row">Mail IDs</th>${PLANS.map(p=>`<td>${p.mail_ids}</td>`).join('')}</tr><tr><th scope="row">Mail frequency</th>${PLANS.map(p=>`<td>${esc(p.mail_frequency)}</td>`).join('')}</tr></tbody></table>`;
+  ${DUR.map(([k,l])=>`<tr><th scope="row">${l}</th>${PLANS.map(p=>`<td>${p[k]!=null?inr(p[k]):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  const pick=$('#planpick');if(pick){const cur=pick.value;pick.innerHTML='<option value="">Select a plan (optional)</option>'+PLANS.map(p=>`<option>${esc(p.name)}</option>`).join('');pick.value=cur}}
 function setDur(k){dur=k;$$('.dur button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));movePill();
  $$('[data-price]').forEach(b=>{const p=PLANS.find(x=>x.id===b.dataset.price);b.classList.add('swap');setTimeout(()=>{b.textContent=p&&p[k]!=null?inr(p[k]):'—';b.classList.remove('swap')},RM?0:160)});$$('[data-durlabel]').forEach(s=>s.textContent=DUR.find(d=>d[0]===k)[1])}
