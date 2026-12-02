@@ -7,6 +7,7 @@ window.AWSB=function(storeKey){
  const fail=async r=>{let j={};try{j=await r.json()}catch(e){}const m=j.msg||j.error_description||j.message||j.error||('Request failed ('+r.status+')');return Object.assign(new Error(m),{status:r.status,code:j.error_code||j.code})};
  const setSes=j=>{ses={access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,user:j.user||ses?.user};save()};
  async function token(){if(!ses)throw new Error('Not signed in');
+  try{const st=JSON.parse(sessionStorage.getItem(storeKey)||'null');if(st&&(!ses||st.exp>ses.exp))ses=st}catch(e){} /* another frame (admin panel + CRM) may have refreshed the shared session */
   if(ses.exp-60000<Date.now()){const r=await fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:ses.refresh_token})});if(!r.ok){ses=null;save();throw await fail(r)}setSes(await r.json())}
   return ses.access_token}
  const H=async()=>({apikey:KEY,Authorization:'Bearer '+await token(),'Content-Type':'application/json'});
