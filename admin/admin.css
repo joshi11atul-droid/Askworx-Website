@@ -133,3 +133,11 @@ dialog[open]{animation:pin .25s ease}@keyframes pin{from{opacity:0;transform:tra
 @media (max-width:960px){.toplogo{display:block}}
 
 .sbd{border:0;border-radius:16px;padding:0;max-width:380px;width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.35)}.sbd::backdrop{background:rgba(30,20,60,.6)}.sbd .lbox{padding:24px;display:grid;gap:8px}.sbd .sblogo{height:56px;width:auto;justify-self:center}.sbd label{font-weight:600;font-size:13px}.sbd input{padding:10px;border:1px solid #cfd2dc;border-radius:8px;font:inherit}.sbd .lerr{color:#b42318;min-height:18px;margin:0;font-size:13px}
+
+/* website module */
+.nb{margin-left:auto;background:var(--gold,#AC7529);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:700}
+.clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:280px}
+.wrow{padding:12px 0;border-top:1px dashed var(--line)}.wrow:first-child{border-top:0}
+.b.new{background:#fbf0d9;color:#8a5a1d}.b.contacted,.b.replied{background:#e8f0fe;color:#2b4a99}.b.converted{background:#e3f4ea;color:#1f7a48}.b.closed,.b.hidden{background:#eee;color:#555}
+button.pi{width:100%;text-align:left;background:none;border:0;font:inherit;cursor:pointer}
+select[data-wst]{min-width:120px}

@@ -72,8 +72,8 @@ const bar=(items,h=150)=>{const m=Math.max(1,...items.map(i=>i.v)),T=16;return`<
 const COLORS={Active:'#1f9d5c',Trial:'#3b6fd4',Demo:'#7a6bd6',Expiring:'#d99a1b',Expired:'#c9433a'};
 function donut(items){const tot=items.reduce((a,i)=>a+i.v,0)||1;let off=0;const R=15.9;return`<div class="donutw"><svg class="donut" viewBox="0 0 42 42" role="img" aria-label="Subscription distribution"><circle cx="21" cy="21" r="${R}" fill="none" stroke="var(--line)" stroke-width="6"/>${items.filter(i=>i.v).map(i=>{const p=i.v/tot*100,s=`<circle cx="21" cy="21" r="${R}" fill="none" stroke="${COLORS[i.l]}" stroke-width="6" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${25-off}"><title>${i.l}: ${i.v}</title></circle>`;off+=p;return`<a href="${i.href}" aria-label="${i.l}: ${i.v}">${s}</a>`}).join('')}<text x="21" y="22.5" text-anchor="middle" class="dn">${tot}</text></svg><ul class="legend">${items.map(i=>`<li><a href="${i.href}"><i style="background:${COLORS[i.l]}"></i>${i.l}<b>${i.v}</b></a></li>`).join('')}</ul></div>`}
 // ---------- shell ----------
-const NAV=[['dashboard','Dashboard','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['users','Users','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21a8 8 0 0 1 16 0'],['projects','Projects','M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],['create','Create User','M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM3 21a8 8 0 0 1 14 0M19 8v6M16 11h6'],['credentials','Credentials','M15 7a4 4 0 1 1-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0 1 15 7z'],['reports','Reports','M4 20V10M10 20V4M16 20v-8M22 20H2'],['settings','Settings','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4'],['crm','CRM','M4 5h16v10H8l-4 4zM8 9h8M8 12h5']];
-const PERM={users:'users',create:'users',credentials:'users',projects:'projects',reports:'reports',settings:'settings',crm:'crm'};
+const NAV=[['dashboard','Dashboard','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['users','Users','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21a8 8 0 0 1 16 0'],['projects','Projects','M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],['create','Create User','M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM3 21a8 8 0 0 1 14 0M19 8v6M16 11h6'],['credentials','Credentials','M15 7a4 4 0 1 1-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0 1 15 7z'],['demos','Demo requests','M4 4h16v12H7l-3 3zM8 8h8M8 11h5'],['messages','Contact messages','M3 5h18v14H3zM3 7l9 6 9-6'],['plans','Plans','M4 6h16M4 12h16M4 18h10M18 16l2 2 2-4'],['website','Website content','M3 4h18v16H3zM3 9h18M8 13h8M8 16h5'],['reports','Reports','M4 20V10M10 20V4M16 20v-8M22 20H2'],['settings','Settings','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4'],['crm','CRM','M4 5h16v10H8l-4 4zM8 9h8M8 12h5']];
+const PERM={demos:'users',messages:'users',plans:'settings',website:'settings',users:'users',create:'users',credentials:'users',projects:'projects',reports:'reports',settings:'settings',crm:'crm'};
 const route=()=>{const[p,q]=location.hash.slice(2).split('?');return{name:p||'dashboard',params:Object.fromEntries(new URLSearchParams(q||''))}};
 const go=(n,p)=>{location.hash='#/'+n+(p&&Object.keys(p).length?'?'+new URLSearchParams(p):'')};
 const UI={dash:{range:'90'},users:{},cred:{q:'',st:'',page:1,per:10},projects:{},reports:{},settings:{sec:'org'},crm:{}};
@@ -247,13 +247,11 @@ API.upsert=async(c,o)=>{if(!SBON||(c!=='users'&&c!=='leads'))return _up(c,o);
  await syncAssign(o);return _up(c,o)};
 API.bulk=async(c,arr)=>{if(SBON&&c==='leads')await sbLeads(arr);return _bk(c,arr)};
 API.remove=async(c,id)=>{if(SBON){if(c==='users')await AS.fn({action:'delete',id});else if(c==='leads')await AS.rest('projects?id=eq.'+encodeURIComponent(id),{method:'DELETE'})}return _rm(c,id)};
-async function SBBOOT(){if(AS.session()&&AS.isAdmin()){try{await pull();return}catch(e){AS.out()}}
- const d=document.createElement('dialog');d.className='sbd';d.innerHTML='<form class="lbox" novalidate><img src="../assets/logo.png" alt="Askworx" class="sblogo"><h3>Administrator sign in</h3><p class="muted sm">Sign in to manage customers and projects stored securely in Supabase.</p><label for="sbe">Admin email</label><input id="sbe" type="email" autocomplete="username"><label for="sbp">Password</label><input id="sbp" type="password" autocomplete="current-password"><p class="lerr" id="sbm" role="alert"></p><button class="btn pri" id="sbgo">Sign in</button> <button type="button" class="btn" id="sbloc">Use local demo data</button></form>';
- document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());d.showModal();
- await new Promise(res=>{d.querySelector('#sbloc').onclick=()=>{d.close();d.remove();res()};
-  d.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=d.querySelector('#sbgo'),m=d.querySelector('#sbm');m.textContent='';b.disabled=true;b.textContent='Signing in…';
-   try{await AS.signIn(d.querySelector('#sbe').value.trim(),d.querySelector('#sbp').value);if(!AS.isAdmin()){AS.out();throw new Error('This account is not an administrator.')}await pull();d.close();d.remove();res()}
-   catch(x){m.textContent=x.status===400?'Incorrect email or password.':x.message;b.disabled=false;b.textContent='Sign in'}}})}
+async function SBBOOT(){/* The admin panel is only for signed-in administrators: anyone else is sent to the Login page. */
+ const away=m=>{try{sessionStorage.setItem('aw_admin_msg',m||'')}catch(e){}location.replace('../login.html?as=admin');return new Promise(()=>{})};
+ if(!(AS.session()&&AS.isAdmin())){AS.out();return away()}
+ try{await pull();wCounts()}catch(e){if(e&&(e.status===401||/JWT|token|signed/i.test(e.message||''))){AS.out();return away()}
+  $('#main').innerHTML=`<div class="empty" role="alert"><h3>Could not load data from Supabase</h3><p>${esc(e.message||'Network error')}</p><button class="btn pri" onclick="location.reload()">Try again</button></div>`;return new Promise(()=>{})}}
 // Credentials
 PAGES.credentials=()=>{const f=UI.cred;return pageHead('Customer credentials','The login email and password of every customer. Customers sign in on the customer page with their primary email.')+`<div class="card filters"><div class="fld grow"><label for="cq2">Search</label><input id="cq2" type="search" data-f="cred:q" value="${esc(f.q)}" placeholder="Company, contact or email"></div><div class="fld"><label for="cst">Account status</label><select id="cst" data-f="cred:st">${opt(['Active','Suspended','Inactive','Draft'],f.st,'All')}</select></div></div><div id="credtable"></div><p class="muted sm">${SBON?'Connected to Supabase. Customers can also set their own password from an emailed reset link.':'Local demo mode. Sign in as administrator to use Supabase.'}</p>`};
 function credTable(){const f=UI.cred,q=f.q.toLowerCase(),a=S.users.filter(u=>(!q||[u.company,u.contact,u.email].join(' ').toLowerCase().includes(q))&&(!f.st||u.status===f.st)),pages=Math.max(1,Math.ceil(a.length/f.per));if(f.page>pages)f.page=pages;const rows=a.slice((f.page-1)*f.per,f.page*f.per);
@@ -308,11 +306,113 @@ async function saveCrm(f){const v=Object.fromEntries(new FormData(f)),old=S.crm.
  if(!showErr(f,er))return;const b=$('#cfs');b.disabled=true;b.innerHTML='<span class="spin"></span> Saving…';
  const o={...(old||{id:uid('c'),created:TODAY,notes:[]}),company:v.company.trim(),industry:v.industry,person:v.person.trim(),designation:v.designation,phone:v.phone.trim(),area:v.area.trim(),stage:v.stage,userId:v.userId||null,nextFollow:v.nextFollow,nextAction:v.nextAction,meeting:{on:!!v.meetOn,at:v.meetAt||'',agenda:v.agenda||''}};
  if(!old&&v.conv?.trim())o.notes=[{at:new Date().toISOString().slice(0,16),text:v.conv.trim()}];await API.upsert('crm',o);closeModal();toast('CRM record saved.');render()}
+// ---------- Website: demo requests, contact messages, plans, website content (all in Supabase) ----------
+const wdt=s=>s?new Date(s).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'–';
+const W={demos:null,messages:null,plans:null,content:null,err:{},f:{demos:{q:'',st:''},messages:{q:'',st:''}},cnt:{demos:0,messages:0}};
+const WT={demos:{table:'demo_requests',title:'Demo requests',sub:'“Ask for a Demo” requests sent from the Home page.',sts:['New','Contacted','Converted','Closed'],
+  cols:[['Received',r=>wdt(r.created_at)],['Company',r=>`<b>${esc(r.company)}</b>`],['Name',r=>esc(r.first_name+' '+r.last_name)],['Phone',r=>`<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>`],['Email',r=>`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`],['Remark',r=>`<span class="clip">${esc(r.remark||'–')}</span>`]],
+  csv:[['Received','created_at'],['Company','company'],['First name','first_name'],['Last name','last_name'],['Phone','phone'],['Email','email'],['Remark','remark'],['Status','status'],['Admin note','admin_note']],
+  text:r=>[r.company,r.first_name,r.last_name,r.phone,r.email,r.remark].join(' ')},
+ messages:{table:'contact_messages',title:'Contact messages',sub:'Messages sent from the Contact page.',sts:['New','Replied','Closed'],
+  cols:[['Received',r=>wdt(r.created_at)],['Name',r=>`<b>${esc(r.name)}</b>`],['Email',r=>`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`],['Phone',r=>r.phone?`<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>`:'–'],['Subject',r=>esc(r.subject||'–')],['Message',r=>`<span class="clip">${esc(r.message)}</span>`]],
+  csv:[['Received','created_at'],['Name','name'],['Email','email'],['Phone','phone'],['Subject','subject'],['Message','message'],['Status','status'],['Admin note','admin_note']],
+  text:r=>[r.name,r.email,r.phone,r.subject,r.message].join(' ')}};
+async function wLoad(k,force){if(W[k]&&!force)return;W.err[k]='';
+ try{if(k==='plans')W.plans=await AS.rest('plans?select=*&order=sort.asc');
+  else if(k==='content'){W.content={};(await AS.rest('site_content?select=key,value')).forEach(r=>W.content[r.key]=r.value)}
+  else{W[k]=await AS.all(WT[k].table+'?select=*&order=created_at.desc');W.cnt[k]=W[k].filter(r=>r.status==='New').length;buildNav()}}
+ catch(e){W.err[k]=e.message||'Could not load data.'}}
+async function wCounts(){if(!SBON)return;for(const k of['demos','messages'])try{const r=await AS.rest(WT[k].table+'?select=id&status=eq.New');W.cnt[k]=r.length}catch(e){}buildNav()}
+const wState=(k,cols)=>!SBON?`<div class="empty"><h3>Sign in required</h3><p>Website data is stored in Supabase. <a href="../login.html?as=admin">Sign in as administrator</a>.</p></div>`:W.err[k]?`<div class="empty" role="alert"><h3>Could not load this data</h3><p>${esc(W.err[k])}</p><button class="btn pri" data-w="reload" data-k="${k}">Try again</button></div>`:W[k]==null?`<div class="empty" role="status"><span class="spin"></span> Loading…</div>`:'';
+function inbox(k){const T=WT[k],f=W.f[k];return pageHead(T.title,T.sub,`<button class="btn" data-w="reload" data-k="${k}">Refresh</button><button class="btn" data-w="csv" data-k="${k}">Export CSV</button>`)+`<div class="card filters"><div class="fld grow"><label for="wq-${k}">Search</label><input id="wq-${k}" type="search" data-wf="${k}:q" value="${esc(f.q)}" placeholder="Name, company, email, phone"></div><div class="fld"><label for="ws-${k}">Status</label><select id="ws-${k}" data-wf="${k}:st">${opt(T.sts,f.st,'All')}</select></div></div><div id="wt-${k}">${wState(k)||''}</div>`}
+function inboxRows(k){const T=WT[k],f=W.f[k],q=f.q.toLowerCase();return(W[k]||[]).filter(r=>(!f.st||r.status===f.st)&&(!q||T.text(r).toLowerCase().includes(q)))}
+function inboxTable(k){const el=$('#wt-'+k);if(!el)return;const s=wState(k);if(s){el.innerHTML=s;return}const T=WT[k],rows=inboxRows(k);
+ el.innerHTML=!W[k].length?`<div class="card empty"><h3>No ${T.title.toLowerCase()} yet</h3><p>New submissions from the website will appear here.</p></div>`:!rows.length?`<div class="card empty"><h3>No matching records</h3><p>Change the search or status filter.</p></div>`:
+ `<div class="card pad0"><div class="tw"><table><thead><tr>${T.cols.map(c=>`<th>${c[0]}</th>`).join('')}<th>Status</th><th>Actions</th></tr></thead><tbody>${rows.map(r=>`<tr>${T.cols.map(c=>`<td>${c[1](r)}</td>`).join('')}<td><label class="sr" for="st-${k}-${r.id}">Status</label><select id="st-${k}-${r.id}" data-wst="${k}" data-id="${r.id}">${opt(T.sts,r.status)}</select></td><td><div class="row gap"><button class="btn sm" data-w="view" data-k="${k}" data-id="${r.id}">View</button><button class="btn sm danger" data-w="del" data-k="${k}" data-id="${r.id}">Delete</button></div></td></tr>`).join('')}</tbody></table></div></div><p class="muted sm">${rows.length} of ${W[k].length} shown.</p>`}
+PAGES.demos=()=>inbox('demos');AFTER.demos=()=>{inboxTable('demos');wLoad('demos').then(()=>inboxTable('demos'))};
+PAGES.messages=()=>inbox('messages');AFTER.messages=()=>{inboxTable('messages');wLoad('messages').then(()=>inboxTable('messages'))};
+function wView(k,id){const T=WT[k],r=W[k].find(x=>String(x.id)===String(id));if(!r)return;
+ openModal(`<form id="wnote" data-k="${k}" data-id="${r.id}"><div class="mh"><div><h2>${esc(k==='demos'?r.company:r.name)}</h2><p class="muted">Received ${wdt(r.created_at)}</p></div><button type="button" class="x" data-a="close" aria-label="Close">✕</button></div><div class="mb">
+ <div class="tiles">${T.csv.filter(c=>!['created_at','status','admin_note'].includes(c[1])).map(c=>tile(c[0],r[c[1]]||'–')).join('')}</div>
+ <div class="fld"><label for="wst">Status</label><select id="wst" name="status">${opt(T.sts,r.status)}</select></div>
+ <div class="fld"><label for="wan">Internal note <span class="muted">(only admins see this)</span></label><textarea id="wan" name="admin_note" rows="3">${esc(r.admin_note||'')}</textarea></div></div>
+ <div class="mf"><a class="btn" href="mailto:${esc(r.email)}">Reply by email</a><div class="row gap"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn pri">Save</button></div></div></form>`)}
+async function wPatch(k,id,body){await AS.rest(WT[k].table+'?id=eq.'+id,{method:'PATCH',body,prefer:'return=minimal'});const r=W[k].find(x=>String(x.id)===String(id));Object.assign(r,body);W.cnt[k]=W[k].filter(x=>x.status==='New').length;buildNav()}
+// Plans
+PAGES.plans=()=>pageHead('Plans','Subscription plans shown on the public Plans page. Changes appear on the website immediately.',`<button class="btn" data-w="reload" data-k="plans">Refresh</button><button class="btn pri" data-w="pedit">Add plan</button>`)+`<div id="wt-plans">${wState('plans')}</div>`;
+AFTER.plans=()=>wLoad('plans').then(plansTable);
+const rs=n=>n==null?'–':'₹'+Number(n).toLocaleString('en-IN');
+function plansTable(){const el=$('#wt-plans');if(!el)return;const s=wState('plans');if(s){el.innerHTML=s;return}
+ el.innerHTML=!W.plans.length?`<div class="card empty"><h3>No plans yet</h3><p>The Plans page will ask visitors to contact you until you add a plan.</p><button class="btn pri" data-w="pedit">Add plan</button></div>`:`<div class="card pad0"><div class="tw"><table><thead><tr><th>Order</th><th>Plan</th><th>6 Month</th><th>1 Year</th><th>2 Year</th><th>Mail IDs</th><th>Mail frequency</th><th>Shown on website</th><th>Actions</th></tr></thead><tbody>${W.plans.map(p=>`<tr><td>${p.sort}</td><td><b>${esc(p.name)}</b> ${p.popular?badge('Popular'):''}</td><td>${rs(p.price_6m)}</td><td>${rs(p.price_1y)}</td><td>${rs(p.price_2y)}</td><td>${p.mail_ids}</td><td>${esc(p.mail_frequency)}</td><td>${p.active?badge('Live'):badge('Hidden')}</td><td><div class="row gap"><button class="btn sm" data-w="pedit" data-id="${esc(p.id)}">Edit</button><button class="btn sm danger" data-w="pdel" data-id="${esc(p.id)}">Delete</button></div></td></tr>`).join('')}</tbody></table></div></div>`}
+function planForm(id){const p=(id&&W.plans.find(x=>x.id===id))||{id:'',name:'',price_6m:'',price_1y:'',price_2y:'',mail_ids:1,mail_frequency:'Mail Every 15 days',popular:false,active:true,sort:(W.plans||[]).length+1};
+ const num=(n,l,v)=>`<div class="fld"><label for="pf-${n}">${l}</label><input id="pf-${n}" name="${n}" type="number" min="0" step="1" inputmode="numeric" value="${v??''}"><p class="err" id="pf-${n}-e"></p></div>`;
+ openModal(`<form id="planf" data-id="${esc(p.id)}" novalidate><div class="mh"><h2>${id?'Edit plan':'Add plan'}</h2><button type="button" class="x" data-a="close" aria-label="Close">✕</button></div><div class="mb"><div class="fg">
+ <div class="fld"><label for="pf-name">Plan name <span class="req">*</span></label><input id="pf-name" name="name" value="${esc(p.name)}" required><p class="err" id="pf-name-e"></p></div>
+ ${num('price_6m','6 Month price (₹)',p.price_6m)}${num('price_1y','1 Year price (₹)',p.price_1y)}${num('price_2y','2 Year price (₹)',p.price_2y)}${num('mail_ids','Mail IDs',p.mail_ids)}
+ <div class="fld"><label for="pf-mf">Mail frequency</label><input id="pf-mf" name="mail_frequency" value="${esc(p.mail_frequency)}"></div>${num('sort','Display order',p.sort)}</div>
+ <label class="radio"><input type="checkbox" name="popular" ${p.popular?'checked':''}> Mark as “Popular”</label><label class="radio"><input type="checkbox" name="active" ${p.active?'checked':''}> Show on the website</label></div>
+ <div class="mf"><span></span><div class="row gap"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn pri" id="pfs">Save plan</button></div></div></form>`)}
+async function savePlan(f){const v=Object.fromEntries(new FormData(f)),er={};const n=k=>v[k]===''?null:Math.round(+v[k]);
+ if(!v.name.trim())er.name='Enter the plan name.';['price_6m','price_1y','price_2y'].forEach(k=>{if(v[k]!==''&&!(+v[k]>=0))er[k]='Enter a price of 0 or more.'});if(!(+v.mail_ids>=1))er.mail_ids='Enter at least 1.';
+ $$('.err',f).forEach(e=>e.textContent='');Object.entries(er).forEach(([k,m])=>{const e=$('#pf-'+k+'-e');if(e)e.textContent=m});if(Object.keys(er).length)return;
+ const id=f.dataset.id||v.name.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'plan-'+Date.now();
+ const row={id,name:v.name.trim(),price_6m:n('price_6m'),price_1y:n('price_1y'),price_2y:n('price_2y'),mail_ids:n('mail_ids'),mail_frequency:v.mail_frequency.trim()||'Mail Every 15 days',popular:!!v.popular,active:!!v.active,sort:n('sort')||0,updated_at:new Date().toISOString()};
+ if(!f.dataset.id&&W.plans.some(p=>p.id===id)){$('#pf-name-e').textContent='A plan with this name already exists.';return}
+ const b=$('#pfs');b.disabled=true;b.textContent='Saving…';
+ try{await AS.rest('plans',{method:'POST',body:row,prefer:'resolution=merge-duplicates,return=minimal'});closeModal();toast('Plan saved. The website now shows the update.');await wLoad('plans',true);plansTable()}
+ catch(e){b.disabled=false;b.textContent='Save plan';toast('Could not save: '+e.message,'err')}}
+// Website content
+PAGES.website=()=>pageHead('Website content','Text shown on the public website. Saved changes appear for visitors on their next page load.',`<button class="btn" data-w="reload" data-k="content">Refresh</button><a class="btn" href="../index.html" target="_blank" rel="noopener">Open website ↗</a>`)+`<div id="wt-content">${wState('content')}</div>`;
+AFTER.website=()=>wLoad('content').then(contentForm);
+const cf=(id,l,v,o={})=>`<div class="fld ${o.wide?'wide':''}"><label for="${id}">${l}${o.req?' <span class="req">*</span>':''}</label>${o.area?`<textarea id="${id}" rows="${o.rows||2}">${esc(v||'')}</textarea>`:`<input id="${id}" value="${esc(v||'')}"${o.type?` type="${o.type}"`:''}>`}<p class="err" id="${id}-e"></p></div>`;
+function contentForm(){const el=$('#wt-content');if(!el)return;const s=wState('content');if(s){el.innerHTML=s;return}const C=W.content,h=C.hero||{},c=C.contact||{},st=C.stats||[],t=C.testimonials||[];
+ el.innerHTML=`<form id="webf" novalidate>
+ <div class="card"><h3>Home page hero</h3><div class="fg">${cf('h-title','Headline',h.title,{wide:1,req:1})}${cf('h-sub','Supporting line',h.subtitle,{wide:1,area:1})}</div></div>
+ <div class="card"><h3>Contact details</h3><p class="muted sm">Shown in the header, footer, Contact page and the map.</p><div class="fg">${cf('c-phone','Phone (for dialling, with country code)',c.phone,{req:1,type:'tel'})}${cf('c-pd','Phone (as displayed)',c.phoneDisplay,{req:1})}${cf('c-email','Email',c.email,{req:1,type:'email'})}${cf('c-addr','Address',c.address,{wide:1,area:1,req:1})}</div></div>
+ <div class="card"><div class="row between"><h3>Market insight figures</h3><button type="button" class="btn sm" data-w="addrow" data-t="stats">Add figure</button></div><div id="statrows">${st.map(statRow).join('')}</div></div>
+ <div class="card"><div class="row between"><h3>Testimonials</h3><button type="button" class="btn sm" data-w="addrow" data-t="testimonials">Add testimonial</button></div><div id="testrows">${t.map(testRow).join('')}</div></div>
+ <div class="row end gap"><button class="btn pri" id="webs">Save website content</button></div></form>`}
+let rid=0;
+const statRow=s=>{const i=++rid;return`<div class="fg wrow" data-row="stat">${cf('sv'+i,'Figure',s.value)}${cf('sl'+i,'Label',s.label)}${cf('sn'+i,'Note',s.note)}<div class="fld"><span class="sr">Remove</span><button type="button" class="btn sm danger" data-w="rmrow" style="margin-top:22px">Remove</button></div></div>`};
+const testRow=t=>{const i=++rid;return`<div class="fg wrow" data-row="test">${cf('tq'+i,'Quote',t.quote,{wide:1,area:1})}${cf('tn'+i,'Name',t.name)}${cf('tr'+i,'Role / company',t.role)}<div class="fld"><span class="sr">Remove</span><button type="button" class="btn sm danger" data-w="rmrow" style="margin-top:22px">Remove</button></div></div>`};
+async function saveContent(f){const g=id=>($('#'+id)?.value||'').trim(),er={};
+ [['h-title','Enter a headline.'],['c-phone','Enter the phone number.'],['c-pd','Enter the displayed phone number.'],['c-addr','Enter the address.']].forEach(([id,m])=>{if(!g(id))er[id]=m});
+ if(!g('c-email'))er['c-email']='Enter the email address.';else if(!EMAIL.test(g('c-email')))er['c-email']='Enter a valid email address.';
+ if(g('c-phone')&&!/^\+?[\d\s-]{10,16}$/.test(g('c-phone')))er['c-phone']='Use digits only, for example +918269294031.';
+ $$('.err',f).forEach(e=>e.textContent='');Object.entries(er).forEach(([k,m])=>$('#'+k+'-e').textContent=m);if(Object.keys(er).length){$('#'+Object.keys(er)[0]).focus();return}
+ const vals=r=>$$('input,textarea',r).map(i=>i.value.trim());
+ const stats=$$('[data-row=stat]',f).map(vals).filter(v=>v[0]||v[1]).map(([value,label,note])=>({value,label,note}));
+ const tests=$$('[data-row=test]',f).map(vals).filter(v=>v[0]&&v[1]).map(([quote,name,role])=>({quote,name,role}));
+ const rows=[{key:'hero',value:{title:g('h-title'),subtitle:g('h-sub')}},{key:'contact',value:{phone:g('c-phone').replace(/[\s-]/g,''),phoneDisplay:g('c-pd'),email:g('c-email').toLowerCase(),address:g('c-addr')}},{key:'stats',value:stats},{key:'testimonials',value:tests}].map(r=>({...r,updated_at:new Date().toISOString()}));
+ const b=$('#webs');b.disabled=true;b.textContent='Saving…';
+ try{await AS.rest('site_content',{method:'POST',body:rows,prefer:'resolution=merge-duplicates,return=minimal'});rows.forEach(r=>W.content[r.key]=r.value);toast('Website content saved.')}
+ catch(e){toast('Could not save: '+e.message,'err')}finally{b.disabled=false;b.textContent='Save website content'}}
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-w]');if(!a)return;const d=a.dataset,k=d.k;
+ switch(d.w){
+  case'reload':W[k==='content'?'content':k]=null;W.err[k]='';render();break;
+  case'csv':{const T=WT[k],rows=inboxRows(k);download(T.table+'.csv',csv(T.csv.map(c=>c[0]),rows.map(r=>T.csv.map(c=>r[c[1]]))));toast(`Exported ${rows.length} records.`);break}
+  case'view':wView(k,d.id);break;
+  case'del':{const r=W[k].find(x=>String(x.id)===d.id);if(!await confirmBox(`Delete this ${k==='demos'?'demo request':'message'} from ${k==='demos'?r.company:r.name}? This cannot be undone.`))return;
+   try{await AS.rest(WT[k].table+'?id=eq.'+d.id,{method:'DELETE',prefer:'return=minimal'});W[k]=W[k].filter(x=>String(x.id)!==d.id);W.cnt[k]=W[k].filter(x=>x.status==='New').length;buildNav();inboxTable(k);toast('Deleted.')}catch(x){toast('Could not delete: '+x.message,'err')}break}
+  case'pedit':planForm(d.id);break;
+  case'pdel':{const p=W.plans.find(x=>x.id===d.id);if(!await confirmBox(`Delete the ${p.name} plan? It will disappear from the website. To hide it temporarily, edit it and untick “Show on the website” instead.`))return;
+   try{await AS.rest('plans?id=eq.'+encodeURIComponent(d.id),{method:'DELETE',prefer:'return=minimal'});await wLoad('plans',true);plansTable();toast('Plan deleted.')}catch(x){toast('Could not delete: '+x.message,'err')}break}
+  case'addrow':{const box=$(d.t==='stats'?'#statrows':'#testrows');box.insertAdjacentHTML('beforeend',d.t==='stats'?statRow({}):testRow({}));box.lastElementChild.querySelector('input,textarea').focus();break}
+  case'rmrow':a.closest('.wrow').remove();break;
+  case'signout':AS.out();try{sessionStorage.removeItem('aw_sb_admin')}catch(x){}location.href='../login.html?as=admin';break}});
+document.addEventListener('change',async e=>{const s=e.target;
+ if(s.dataset.wst){const k=s.dataset.wst;try{await wPatch(k,s.dataset.id,{status:s.value});toast('Status updated.')}catch(x){toast('Could not update: '+x.message,'err');inboxTable(k)}}});
+document.addEventListener('input',e=>{const s=e.target.dataset?.wf;if(!s)return;const[k,f]=s.split(':');W.f[k][f]=e.target.value;inboxTable(k)});
+document.addEventListener('submit',async e=>{const f=e.target;
+ if(f.id==='wnote'){e.preventDefault();try{await wPatch(f.dataset.k,f.dataset.id,{status:f.status.value,admin_note:f.admin_note.value.trim()||null});closeModal();inboxTable(f.dataset.k);toast('Saved.')}catch(x){toast('Could not save: '+x.message,'err')}}
+ if(f.id==='planf'){e.preventDefault();savePlan(f)}
+ if(f.id==='webf'){e.preventDefault();saveContent(f)}},true);
+
 // ---------- events ----------
 function render(){const{name,params}=route(),n=NAV.find(x=>x[0]===name)||NAV[0],m=$('#main');$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===n[0]));$('#title').textContent=n[1];document.title=n[1]+' · Askworx Admin';
  buildNav();if(!can(PERM[n[0]])){m.innerHTML=`<div class="empty"><h3>You do not have access to this page</h3><p>Your role (${esc(S.role)}) cannot open ${n[1]}.</p><a class="btn pri" href="#/dashboard">Back to dashboard</a></div>`;return}
  if(n[0]!=='create')F=null;m.innerHTML=PAGES[n[0]](params);AFTER[n[0]]?.();$('#side').classList.remove('open');$('#scrim').hidden=true;window.scrollTo(0,0)}
-function buildNav(){$('#nav').innerHTML=NAV.filter(n=>can(PERM[n[0]])).map(n=>`<a href="#/${n[0]}" data-r="${n[0]}" class="${route().name===n[0]?'on':''}" ${route().name===n[0]?'aria-current="page"':''}>${ico(n[2])}<span>${n[1]}</span></a>`).join('');$('#role').textContent=S.role;$('#adm').textContent=S.cfg.admin.name;$('#av').textContent=S.cfg.admin.name[0]}
+function buildNav(){$('#nav').innerHTML=NAV.filter(n=>can(PERM[n[0]])).map(n=>`<a href="#/${n[0]}" data-r="${n[0]}" class="${route().name===n[0]?'on':''}" ${route().name===n[0]?'aria-current="page"':''}>${ico(n[2])}<span>${n[1]}</span>${typeof W!=='undefined'&&W.cnt[n[0]]?`<b class="nb" aria-label="${W.cnt[n[0]]} new">${W.cnt[n[0]]}</b>`:''}</a>`).join('');$('#role').textContent=S.role;$('#adm').textContent=S.cfg.admin.name;$('#av').textContent=S.cfg.admin.name[0]}
 const refresh={cred:()=>credTable(),users:()=>uTable(),projects:()=>pTable(),crm:()=>cTable(),reports:()=>rPreview()};
 async function setStatus(id,v){const u=cust(id);if(!u||u.status===v)return;await API.upsert('users',{...u,status:v});toast(`${u.company} is now ${v}.`);render()}
 async function delUser(id){const u=cust(id);if(S.cfg.security.confirmDelete&&!await confirmBox(`Delete ${u.company}? Linked projects and CRM records stay, but lose their customer link.`))return;await API.remove('users',id);S.crm.forEach(c=>{if(c.userId===id)c.userId=null});persist();closeModal();toast(`${u.company} was deleted.`);render()}

@@ -21,5 +21,16 @@ window.AWSB=function(storeKey){
   async setPassword(password){const r=await fetch(URL_+'/auth/v1/user',{method:'PUT',headers:await H(),body:JSON.stringify({password})});if(!r.ok)throw await fail(r)},
   async rest(path,o={}){const h=await H();if(o.prefer)h.Prefer=o.prefer;const r=await fetch(URL_+'/rest/v1/'+path,{method:o.method||'GET',headers:h,body:o.body===undefined?undefined:JSON.stringify(o.body)});if(!r.ok)throw await fail(r);const t=await r.text();return t?JSON.parse(t):null},
   async all(path){let out=[],i=0;for(;;){const h=await H();h['Range-Unit']='items';h.Range=i+'-'+(i+999);const r=await fetch(URL_+'/rest/v1/'+path,{headers:h});if(!r.ok)throw await fail(r);const j=await r.json();out=out.concat(j);if(j.length<1000)break;i+=1000}return out},
+  url:URL_,
   async fn(body){const r=await fetch(URL_+'/functions/v1/admin-customers',{method:'POST',headers:await H(),body:JSON.stringify(body)});if(!r.ok)throw await fail(r);return r.json()}
  }};
+/* Public (signed-out) access: read published plans/content and submit the demo and contact forms.
+   Row Level Security only lets visitors INSERT form rows and READ plans/content – nothing else. */
+window.AWPUB=(function(){
+ const URL_='https://yihunhyxgrfaqbzelxmo.supabase.co',KEY='sb_publishable_DlrCcSC4GMXQ9hMwXhfUAA_cMvUbBxP',H={apikey:KEY,'Content-Type':'application/json'};
+ const tmo=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
+ async function fail(r){let j={};try{j=await r.json()}catch(e){}return Object.assign(new Error(j.message||j.msg||('Request failed ('+r.status+')')),{status:r.status})}
+ return{
+  async get(path){const r=await fetch(URL_+'/rest/v1/'+path,{headers:H,signal:tmo(10000)});if(!r.ok)throw await fail(r);return r.json()},
+  async insert(table,row){const r=await fetch(URL_+'/rest/v1/'+table,{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify(row),signal:tmo(15000)});if(!r.ok)throw await fail(r);return true}
+ }})();

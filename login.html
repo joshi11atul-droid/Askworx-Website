@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login – AskWorx</title>
+<meta name="description" content="Customer and administrator login for Askworx.">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#2F2752">
+<meta property="og:title" content="Login – AskWorx"><meta property="og:description" content="Customer and administrator login for Askworx."><meta property="og:image" content="assets/logo.png">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar"><div class="w"><a data-tel href="tel:+918269294031"><span aria-hidden="true">☎</span> <span data-c="contact.phoneDisplay">+91 82692 94031</span></a><a data-mail href="mailto:contact@askworx.com"><span aria-hidden="true">✉</span> <span data-c="contact.email">contact@askworx.com</span></a></div></div>
+<header class="hdr"><div class="w">
+<a class="brand" href="index.html" aria-label="AskWorx home"><img src="assets/logo.png" alt="AskWorx – ensures your customer" width="117" height="52"></a>
+<button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menu"><span></span></button>
+<nav id="nav" class="nav" aria-label="Main"><a href="index.html">Home</a><a href="services.html">Services</a><a href="plans.html">Plans</a><a href="contact.html">Contact</a><a id="navlogin" class="btn gold" data-root="" href="login.html" aria-current="page">Login</a></nav>
+</div></header>
+<main id="main" tabindex="-1">
+
+<section class="phero" style="padding-bottom:24px"><div class="w center reveal">
+<span class="eyebrow">Account</span>
+<h1>Log in to AskWorx</h1>
+<p class="lead">Customers see the project leads in their plan. Administrators manage the website, plans, customers and enquiries.</p>
+</div></section>
+<section style="padding-top:8px"><div class="w">
+<div class="auth formcard reveal">
+<div class="tabs" role="tablist" aria-label="Choose account type">
+<button type="button" role="tab" id="t-public" aria-controls="authpanel" aria-selected="true" data-role="public">Public login<small>Customers &amp; subscribers</small></button>
+<button type="button" role="tab" id="t-admin" aria-controls="authpanel" aria-selected="false" data-role="admin" tabindex="-1">Admin login<small>AskWorx team</small></button>
+</div>
+<div id="authpanel" role="tabpanel" aria-labelledby="t-public">
+
+<form id="loginform" novalidate>
+<h2 id="lt" style="font-size:1.5rem;margin-bottom:4px">Customer login</h2>
+<p class="muted" id="ls">Use the email and password sent to you by AskWorx.</p>
+<div class="fld"><label for="le">Email</label><input id="le" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="le-e" required><span class="err" id="le-e" aria-live="polite"></span></div>
+<div class="fld"><label for="lp">Password</label><div class="pw"><input id="lp" type="password" autocomplete="current-password" aria-describedby="lp-e" required><button type="button" data-show="lp" aria-label="Show password">Show</button></div><span class="err" id="lp-e" aria-live="polite"></span></div>
+<button class="btn gold" type="submit" id="lgo" style="width:100%">Log in</button>
+<p style="margin:16px 0 0;text-align:center"><button type="button" class="linkbtn" id="tofg">Forgot password?</button></p>
+<div class="fmsg" id="lmsg" role="status" aria-live="polite" tabindex="-1"></div>
+</form>
+
+<form id="forgotform" novalidate hidden>
+<h2 style="font-size:1.5rem;margin-bottom:4px">Reset your password</h2>
+<p class="muted">Enter the email address of your account. We will email you a link to set a new password.</p>
+<div class="fld"><label for="fe">Email</label><input id="fe" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="fe-e" required><span class="err" id="fe-e" aria-live="polite"></span></div>
+<button class="btn gold" type="submit" id="fgo" style="width:100%">Send reset link</button>
+<p style="margin:16px 0 0;text-align:center"><button type="button" class="linkbtn" id="tologin">Back to login</button></p>
+<div class="fmsg" id="fmsg" role="status" aria-live="polite" tabindex="-1"></div>
+</form>
+
+<form id="newpwform" novalidate hidden>
+<h2 style="font-size:1.5rem;margin-bottom:4px">Set a new password</h2>
+<p class="muted">Choose a password with at least 8 characters.</p>
+<div class="fld"><label for="np">New password</label><div class="pw"><input id="np" type="password" autocomplete="new-password" minlength="8" aria-describedby="np-e" required><button type="button" data-show="np" aria-label="Show password">Show</button></div><span class="err" id="np-e" aria-live="polite"></span></div>
+<div class="fld"><label for="np2">Confirm new password</label><input id="np2" type="password" autocomplete="new-password" aria-describedby="np2-e" required><span class="err" id="np2-e" aria-live="polite"></span></div>
+<button class="btn gold" type="submit" id="npgo" style="width:100%">Save new password</button>
+<div class="fmsg" id="npmsg" role="status" aria-live="polite" tabindex="-1"></div>
+</form>
+
+</div>
+</div>
+<p class="center muted" style="margin-top:22px">New to AskWorx? <a href="index.html#demo">Ask for a demo</a> or <a href="plans.html">see our plans</a>.</p>
+</div></section>
+<script src="assets/sb.js" defer></script>
+<script src="assets/login.js" defer></script>
+
+</main>
+<footer class="site"><div class="w">
+<div class="cols">
+<div><a class="flogo" href="index.html" aria-label="AskWorx home"><img src="assets/logo.png" alt="AskWorx" width="90" height="40" loading="lazy"></a><p>We help our clients succeed with our smart insights.</p></div>
+<div><h4>Company</h4><ul><li><a href="index.html#about">About Us</a></li><li><a href="services.html">Our Services</a></li><li><a href="plans.html">Plans</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="login.html">Login</a></li></ul></div>
+<div><h4>Sectors</h4><ul><li><a href="services.html#industrial">Industrial Project</a></li><li><a href="services.html#residential">Residential Project</a></li><li><a href="services.html#commercial">Commercial Project</a></li><li><a href="services.html#government">Government Projects</a></li></ul></div>
+<div><h4>Contact</h4><ul><li><a data-tel href="tel:+918269294031" data-c="contact.phoneDisplay">+91 82692 94031</a></li><li><a data-mail href="mailto:contact@askworx.com" data-c="contact.email">contact@askworx.com</a></li><li data-c="contact.address">1104 Veer Savarkar Heights, Ognaj Road, Gota, Ahmedabad - 380060</li></ul></div>
+</div>
+<div class="legal"><span>© <span data-year>2026</span> Ask Worx. All rights reserved.</span><span>Market intelligence for upcoming projects across India.</span></div>
+</div></footer>
+<noscript><p class="noscript">Turn on JavaScript to send forms and see the latest plans.</p></noscript>
+<script src="assets/site.js" defer></script>
+</body>
+</html>
