@@ -386,3 +386,11 @@ figure.quote{margin:0}.ticks+p{margin-top:16px}
 .orbit .cdef small{white-space:nowrap;letter-spacing:.12em;font-size:.6rem}
 @media (max-width:600px){.orb .t{font-size:.64rem;max-width:9ch}}
 @media (max-width:600px){.orbit{--C:var(--c)}}
+.tabs[hidden]{display:none}.swap{margin:18px 0 0;text-align:center;color:var(--muted);font-size:.92rem}
+/* attribute circles: larger so every word sits comfortably inside */
+.orbit{--o:clamp(98px,26.5%,140px);--C:clamp(112px,48%,262px)}
+.orb button{padding:12%;gap:5px}
+.orb .ic{width:calc(var(--o)*.28);height:calc(var(--o)*.28)}
+.orb .t{font-size:clamp(.68rem,1.5vw,.82rem);line-height:1.22;max-width:11ch;text-align:center}
+@media (max-width:600px){.orbit{--o:clamp(90px,26vw,104px);--C:var(--c)}.orb .t{font-size:.66rem;max-width:10ch}}
+.orb .ic{margin:0!important}.orb .t{max-width:9.5ch}

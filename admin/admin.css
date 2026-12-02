@@ -142,3 +142,5 @@ dialog[open]{animation:pin .25s ease}@keyframes pin{from{opacity:0;transform:tra
 button.pi{width:100%;text-align:left;background:none;border:0;font:inherit;cursor:pointer}
 select[data-wst]{min-width:120px}
 
+
+#pickwrap{align-self:start}.pk{position:relative}.pk .plist{top:calc(100% + 4px)}

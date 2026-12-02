@@ -227,13 +227,13 @@ const CS=AWSB("aw_sb");
 async function trySb(id,pw){let s;try{s=await CS.signIn(id,pw)}catch(x){return x.status===400||x.status===422?null:null}
  return loadSb()}
 async function loadSb(){if(CS.isAdmin()){CS.out();return null}
- const me=(await CS.rest("customers?select=company,status,end_date&id=eq."+CS.user().id))[0];if(!me){CS.out();return null}
- const pr=await CS.all("projects?select=id,data&order=id");return{status:me.status,end:me.end_date,name:me.company,leads:pr.map(p=>({...p.data,id:p.id}))}}
+ const me=(await CS.rest("customers?select=company,status,end_date,type&id=eq."+CS.user().id))[0];if(!me){CS.out();return null}
+ const pr=await CS.all("projects?select=id,data&order=id");return{status:me.status,end:me.end_date,name:me.company,trial:me.type!=="Paid",leads:pr.map(p=>({...p.data,id:p.id}))}}
 async function tryBundle(id,pw){const h=await sha(id.toLowerCase()),e=(window.AW_CUSTOMERS||[]).find(x=>x.i===h);if(!e)return null;
  try{const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]),key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64d(e.s),iterations:150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
   const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.v)},key,b64d(e.c))));return{status:"Active",...d}}catch(x){return null}}
 function setLeads(a){P.splice(0,P.length,...a.map(l=>({...l,cost:+l.cost||0,cats:l.cats||(l.category?[l.category]:[])})));MAXC=Math.max(1,...P.map(p=>p.cost));CFG.forEach(c=>SEL[c[0]].clear());buildFilters()}
-function authUI(){$("auth").textContent=sess?"Logout":"Login";$("who").textContent=sess?sess.name:"";$("xbtn").hidden=!sess}
+function authUI(){$("auth").textContent=sess?"Logout":"Login";$("who").textContent=sess?sess.name:"";$("xbtn").hidden=!sess||!!sess.trial}
 function applySess(){setLeads(sess?sess.leads:[]);authUI();shown=new Set();render()}
 $("auth").addEventListener("click",()=>{if(sess||CS.session()){sess=null;CS.out();try{sessionStorage.removeItem(SK)}catch(e){}}location.href="../login.html"});
 $("lc").addEventListener("click",()=>$("ldlg").close());
@@ -272,7 +272,7 @@ function makeXlsx(head,rows,widths){const cell=(v,r,c,st)=>typeof v==="number"?`
  ["xl/_rels/workbook.xml.rels",H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
  ["xl/styles.xml",H+`<styleSheet ${NS}><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2E2751"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
  ["xl/worksheets/sheet1.xml",sheet]])}
-$("xbtn").addEventListener("click",()=>{if(!sess||!CUR.length)return;const head=["Project Code","Project Title","Status","Industry","Project Value (₹ Cr)","Product","Capacity","Country","State","City","Place of Work","Contact Details","Contractor","Constructor","Architect","Expected Closure Date","Updated Date","Category","Project Details"],
+$("xbtn").addEventListener("click",()=>{if(!sess||sess.trial||!CUR.length)return;const head=["Project Code","Project Title","Status","Industry","Project Value (₹ Cr)","Product","Capacity","Country","State","City","Place of Work","Contact Details","Contractor","Constructor","Architect","Expected Closure Date","Updated Date","Category","Project Details"],
  rows=CUR.map(p=>[p.code,p.title,p.status,p.industry||"",p.cost||0,p.product||"",p.cap||"",p.country||"",p.state||"",p.city||"",p.place||"",p.contact||"",p.contractor||"",p.constr||"",p.architect||"",p.close?dt(p.close):"",dt(p.upd),(p.cats||[]).join(", "),p.details||""]);
  const a=document.createElement("a");a.href=URL.createObjectURL(makeXlsx(head,rows,[14,46,18,30,16,26,16,12,16,16,28,50,24,24,24,16,14,28,60]));a.download="askworx-project-leads-"+new Date().toISOString().slice(0,10)+".xlsx";document.body.append(a);a.click();a.remove()});
 function render(){
@@ -297,7 +297,7 @@ $("q").addEventListener("input",render);$("sort").addEventListener("change",rend
  if(sess)applySess();else{authUI();$("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><h3>Loading your project leads…</h3><p>Fetching the latest projects in your plan.</p></div>'}
  try{const r=await loadSb();const today=new Date().toISOString().slice(0,10);
   if(!r||r.status!=="Active"||(r.end&&r.end<today)){CS.out();sess=null;try{sessionStorage.removeItem(SK)}catch(e){}location.replace("../login.html");return}
-  sess={id:(CS.user()||{}).email,name:r.name,end:r.end,leads:r.leads};try{sessionStorage.setItem(SK,JSON.stringify(sess))}catch(x){}applySess()}
+  sess={id:(CS.user()||{}).email,name:r.name,end:r.end,trial:!!r.trial,leads:r.leads};try{sessionStorage.setItem(SK,JSON.stringify(sess))}catch(x){}applySess()}
  catch(x){if(x&&x.status===401){CS.out();sess=null;try{sessionStorage.removeItem(SK)}catch(e){}location.replace("../login.html");return}
   if(!sess)$("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="alert"><h3>We could not load your projects</h3><p>Please check your internet connection and try again.</p><button class="btn gold" onclick="location.reload()">Try again</button></div>'}
 })();
