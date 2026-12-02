@@ -1,0 +1,1 @@
+Function source is deployed on Supabase as 'admin-customers' (verify_jwt on; admin role checked inside).

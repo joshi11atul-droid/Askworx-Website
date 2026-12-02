@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Askworx Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../assets/logo.png">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="app">
+  <aside id="side" class="side" aria-label="Sidebar">
+    <a class="brand" href="#/dashboard" aria-label="Askworx dashboard"><img src="../assets/logo.png" alt="Askworx – ensures your customer"></a>
+    <nav id="nav" aria-label="Main navigation"></nav>
+    <a class="site" href="../index.html">View public website ↗</a>
+  </aside>
+  <div id="scrim" class="scrim" hidden></div>
+  <div class="col-main">
+    <header class="top">
+      <button id="burger" class="btn icon" aria-label="Open menu">☰</button>
+      <a class="toplogo" href="#/dashboard" aria-label="Askworx dashboard"><img src="../assets/logo.png" alt="Askworx"></a>
+      <h1 id="title">Dashboard</h1>
+      <div class="gs"><label class="sr" for="gsq">Search customers, projects and CRM</label><input id="gsq" type="search" placeholder="Search everything…" autocomplete="off"><div id="gsp" class="pop" hidden></div></div>
+      <div class="rel"><button class="btn icon" data-toggle="bellp" aria-label="Notifications">🔔<span id="nbadge" class="nbadge"></span></button><div id="bellp" class="pop right" hidden></div></div>
+      <div class="rel"><button class="btn prof" data-toggle="profp" aria-label="Administrator menu"><span id="av" class="av">A</span><span class="pn"><span id="adm">Administrator</span><small id="role">Super Admin</small></span></button>
+        <div id="profp" class="pop right" hidden><div class="pad"><label for="roleSel">Viewing as</label><select id="roleSel" data-f="role"><option>Super Admin</option><option>Admin</option><option>Manager</option><option>Viewer</option></select><p class="muted sm">Preview how each role sees the panel.</p></div><a class="pi" href="#/settings?sec=admin">Administrator profile</a><a class="pi" href="#/settings">Settings</a><a class="pi" href="../index.html">Public website</a></div></div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-label="Details"></dialog>
+<dialog id="cdlg" aria-label="Confirmation"></dialog>
+<script src="../data/states.js"></script>
+<script src="seed-leads.js"></script>
+<script src="../assets/sb.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
