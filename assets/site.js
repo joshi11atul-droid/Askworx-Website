@@ -102,10 +102,9 @@ if($('[data-c],#stats,#quotes,#map'))loadContent();
 /* ---------- plans ---------- */
 const DUR=[['price_6m','6 Month'],['price_1y','1 Year'],['price_2y','2 Year']];
 let PLANS=null,dur='price_1y';
-function planCard(p,i){const n=p.mail_ids;return`<article class="card lift plan reveal in ${p.popular?'pop':''}" style="--d:${i*.08}s" aria-labelledby="pl-${esc(p.id)}">${p.popular?'<span class="badge">Popular</span>':''}
+function planCard(p,i){return`<article class="card lift plan reveal in ${p.popular?'pop':''}" style="--d:${i*.08}s" aria-labelledby="pl-${esc(p.id)}">${p.popular?'<span class="badge">Popular</span>':''}
  <h3 id="pl-${esc(p.id)}">${esc(p.name)}</h3><p class="muted" style="margin:0">Subscription coverage: ${esc(p.name)}</p>
  <div class="price"><b data-price="${esc(p.id)}">${p[dur]!=null?inr(p[dur]):'—'}</b><span>/ <span data-durlabel>${DUR.find(d=>d[0]===dur)[1]}</span></span></div>
- <ul class="ticks"><li>${n} Mail ID${n>1?'s':''}</li><li>${esc(p.mail_frequency)}</li></ul>
  <a class="btn ${p.popular?'gold':'ghost'}" href="contact.html?plan=${encodeURIComponent(p.name)}" data-plan="${esc(p.name)}">Get Started <span class="arr" aria-hidden="true">→</span></a></article>`}
 function renderPlans(){const box=$('#plans');if(!box||!PLANS)return;
  if(!PLANS.length){box.innerHTML='<div class="state-box" style="grid-column:1/-1">Our plans are being updated. Please <a href="contact.html">contact us</a> for current pricing.</div>';$('#cmp')&&($('#cmp').innerHTML='');return}
@@ -118,11 +117,11 @@ function setDur(k){dur=k;$$('.dur button').forEach(b=>b.setAttribute('aria-press
 function movePill(){const on=$('.dur button[aria-pressed="true"]'),pill=$('.dur .pill');if(on&&pill){pill.style.width=on.offsetWidth+'px';pill.style.transform=`translateX(${on.offsetLeft-5}px)`}}
 $$('.dur button').forEach(b=>b.addEventListener('click',()=>setDur(b.dataset.k)));addEventListener('resize',movePill);
 async function loadPlans(){const box=$('#plans');PLANS=JSON.parse($('#plans-default')?.textContent||'[]');
- try{const rows=await AWPUB.get('plans?select=id,name,price_6m,price_1y,price_2y,mail_ids,mail_frequency,popular,sort&active=eq.true&order=sort.asc');PLANS=rows}catch(e){const n=$('#plans-note');if(n){n.hidden=false}}
+ try{const rows=await AWPUB.get('plans?select=id,name,price_6m,price_1y,price_2y,popular,sort&active=eq.true&order=sort.asc');PLANS=rows}catch(e){const n=$('#plans-note');if(n){n.hidden=false}}
  renderPlans();movePill();box&&box.setAttribute('aria-busy','false')}
 if($('#plans')||$('#planpick'))loadPlans();
 
-/* ---------- forms (demo request + contact) ---------- */
+/* ---------- forms (trial request) ---------- */
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RULES={
  required:(v,l)=>v.trim()?'':`Enter your ${l}.`,
@@ -135,7 +134,7 @@ function check(f,inp){const fld=inp.closest('.fld'),err=fld.querySelector('.err'
 $$('form[data-table]').forEach(f=>{
  const msg=f.querySelector('.fmsg'),btn=f.querySelector('button[type=submit]'),label=btn.innerHTML;
  $$('input,textarea',f).forEach(i=>{i.addEventListener('blur',()=>{if(i.value||i.dataset.touched)check(f,i);i.dataset.touched=1});i.addEventListener('input',()=>{if(i.closest('.fld').classList.contains('bad'))check(f,i)})});
- const q=new URLSearchParams(location.search).get('plan');if(q&&f.elements.subject&&!f.elements.subject.value)f.elements.subject.value=`Enquiry about the ${q} plan`;
+ const q=new URLSearchParams(location.search).get('plan');if(q&&f.elements.remark&&!f.elements.remark.value)f.elements.remark.value=`Enquiry about the ${q} plan.`;
  f.addEventListener('submit',async e=>{e.preventDefault();msg.className='fmsg';msg.textContent='';
   const ins=$$('input:not([type=hidden]),textarea',f);const ok=ins.map(i=>check(f,i)).every(Boolean);
   if(!ok){const first=f.querySelector('[aria-invalid="true"]');first&&first.focus();msg.className='fmsg bad show';msg.textContent='Please correct the highlighted fields.';return}

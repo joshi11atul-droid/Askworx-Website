@@ -17,11 +17,12 @@ DO IN THE SUPABASE DASHBOARD (cannot be set from code)
 5. Change the admin password: Authentication > Users > admin@askworx.com.
 
 WEBSITE TABLES (migration 002_website.sql, applied)
-- demo_requests, contact_messages: visitors can only insert; admins read/update/delete.
+- demo_requests (trial requests from the Home and Contact pages): visitors can only insert; admins read/update/delete.
+- contact_messages: no longer written to or shown (the contact-message form and its admin inbox were removed); existing rows are kept.
 - plans, site_content: everyone reads (active plans only); admins edit from the admin panel.
 
 CRM TABLES (migration 003_crm.sql, applied)
 - crm_leads, crm_conversations, crm_meetings, crm_stage_log, crm_custom_fields, crm_settings, crm_meta: administrators only (RLS + grants); customers and visitors have no access.
 - Every demo_requests insert fires trigger demo_requests_to_crm, which creates a CRM lead (or adds a note to the lead with the same phone/email) and stores its id in demo_requests.crm_lead_id.
-- crm_upsert_enquiry(): used by the admin "Add to CRM" button on contact messages.
+- crm_upsert_enquiry(): used by the admin "Add to CRM" button on a trial request.
 - crm_meta.v is bumped on every CRM change; open CRM pages poll it so changes made on another device appear within ~20 seconds.
