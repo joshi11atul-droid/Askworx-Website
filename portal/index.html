@@ -64,6 +64,18 @@ details[open] summary::after{content:"–"}
 .bar h2{margin:0;font-size:18px;letter-spacing:-.01em}
 .bar h2 span{color:var(--gold)}
 .bar select{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 10px;font-size:14px}
+main{min-width:0}
+.bar>div{flex-wrap:wrap}
+.bar select{max-width:100%}
+.pgbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 4px}
+.pgs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pgs button{min-width:36px;height:36px;padding:0 10px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:9px;font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.pgs button:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.pgs button[aria-current="page"]{background:var(--gold);border-color:var(--gold);color:#fff}
+.pgs button:disabled{opacity:.45;cursor:not-allowed}
+.pgs .dots{color:var(--muted);padding:0 2px}
+.pgbar .info{color:var(--muted);font-size:14px}
+@media (max-width:560px){.pgs button{min-width:32px;height:32px;padding:0 8px}}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 16px}
 .chip{background:var(--gold-soft);color:var(--gold);border:0;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer}
 .grid{display:grid;grid-template-columns:1fr;gap:14px}
@@ -169,9 +181,10 @@ body.drawer .scrim{display:block;position:fixed;inset:0;background:rgba(20,18,31
 <main>
 <div class="bar"><h2><span id="cnt">0</span> project leads found</h2>
 <div style="display:flex;gap:8px;align-items:center"><button class="btn fb" onclick="document.body.classList.add('drawer')"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filters</button>
-<button class="btn" id="xbtn" type="button" hidden>Export to Excel</button><select id="sort" aria-label="Sort projects"><option value="15">Project update – 15 days</option><option value="30">Project update – 1 Month</option><option value="90">Project update – 3 Months</option><option value="180">Project update – 6 Months</option><option value="hi">Project Cost – High to Low</option><option value="lo">Project Cost – Low to High</option><option value="upd" selected>Recently Updated</option></select></div></div>
+<button class="btn" id="xbtn" type="button" hidden>Export to Excel</button><select id="per" aria-label="Projects per page"><option value="10" selected>10 per page</option><option value="25">25 per page</option><option value="50">50 per page</option></select><select id="sort" aria-label="Sort projects"><option value="15">Project update – 15 days</option><option value="30">Project update – 1 Month</option><option value="90">Project update – 3 Months</option><option value="180">Project update – 6 Months</option><option value="hi">Project Cost – High to Low</option><option value="lo">Project Cost – Low to High</option><option value="upd" selected>Recently Updated</option></select></div></div>
 <div class="chips" id="chips"></div>
 <div class="grid" id="grid"></div>
+<div class="pgbar" id="pgbar" hidden></div>
 </main></div>
 
 <footer id="about"><div class="w"><div><b>AskWorx</b><br>Subscription-based upcoming project leads for State, Multi-state and Pan-India businesses.</div><div><b>Contact</b><br>+91 82692 94031 · contact@askworx.com<br>101, Ashray-10, New Ranip, Ahmedabad - 382480, Gujarat</div></div></footer>
@@ -217,7 +230,7 @@ function openLead(c){
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
 const SK="aw_session";let sess=null;try{sess=JSON.parse(sessionStorage.getItem(SK)||"null")}catch(e){}
 if(sess&&sess.end&&sess.end<new Date().toISOString().slice(0,10))sess=null;
-let CUR=[];
+let CUR=[],PG=1,PER=10;
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
 async function tryLocal(id,pw){let A;try{A=JSON.parse(localStorage.getItem("awAdmin.v1")||"null")}catch(e){}if(!A||!A.users)return null; /* same-browser preview of the admin data */
@@ -281,16 +294,31 @@ function render(){
   const s=$("sort").value;
   L.sort((a,b)=>s==="hi"?b.cost-a.cost:s==="lo"?a.cost-b.cost:b.upd.localeCompare(a.upd));
   CUR=L;$("cnt").textContent=L.length;$("xbtn").disabled=!L.length;
-  $("grid").innerHTML=L.length?L.map((p,i)=>tile(p,i)).join(""):`<div class="empty" style="grid-column:1/-1"><h3>No matching projects</h3><p>Try a different keyword or remove a few filters.</p><button class="btn gold" onclick="resetAll()">Reset Filters</button></div>`;
+  const pages=Math.max(1,Math.ceil(L.length/PER));if(PG>pages)PG=pages;if(PG<1)PG=1;
+  const rows=L.slice((PG-1)*PER,PG*PER);
+  $("grid").innerHTML=L.length?rows.map((p,i)=>tile(p,i)).join(""):`<div class="empty" style="grid-column:1/-1"><h3>No matching projects</h3><p>Try a different keyword or remove a few filters.</p><button class="btn gold" onclick="resetAll()">Reset Filters</button></div>`;
   document.querySelectorAll("[data-n]").forEach(e=>{const [k,v]=e.dataset.n.split("|");const vv=v.replace(/&amp;/g,"&");e.textContent=P.filter(p=>match(p,k)&&[].concat(val(p,k)).includes(vv)).length});
   const ch=[];CFG.forEach(([k])=>SEL[k].forEach(v=>ch.push(`<button class="chip" data-k="${k}" data-v="${esc(v)}">${esc(v)} ✕</button>`)));
-  $("chips").innerHTML=ch.join("");shown=new Set(L.map(p=>p.code));
+  $("chips").innerHTML=ch.join("");shown=new Set(rows.map(p=>p.code));
+  pgbar(L.length,pages);
 }
-function resetAll(){CFG.forEach(([k])=>SEL[k].clear());document.querySelectorAll("#filters input").forEach(i=>i.checked=false);$("q").value="";render()}
+/* page numbers: 1 2 3 … with the first and last page always reachable */
+function pageList(cur,pages){const out=[];if(pages<=7){for(let i=1;i<=pages;i++)out.push(i);return out}
+  let a=Math.max(2,cur-1),b=Math.min(pages-1,cur+1);if(cur<=3){a=2;b=4}if(cur>=pages-2){a=pages-3;b=pages-1}
+  out.push(1);if(a>2)out.push("…");for(let i=a;i<=b;i++)out.push(i);if(b<pages-1)out.push("…");out.push(pages);return out}
+function pgbar(total,pages){const el=$("pgbar");el.hidden=!total;if(!total)return;
+  el.innerHTML=`<span class="info">Showing ${(PG-1)*PER+1}–${Math.min(total,PG*PER)} of ${total} project leads</span>`+
+   (pages>1?`<nav class="pgs" aria-label="Pagination"><button type="button" data-pg="${PG-1}" ${PG<=1?"disabled":""} aria-label="Previous page">‹</button>`+
+    pageList(PG,pages).map(n=>n==="…"?`<span class="dots">…</span>`:`<button type="button" data-pg="${n}" ${n===PG?'aria-current="page"':""} aria-label="Page ${n}">${n}</button>`).join("")+
+    `<button type="button" data-pg="${PG+1}" ${PG>=pages?"disabled":""} aria-label="Next page">›</button></nav>`:"")}
+$("pgbar").addEventListener("click",e=>{const b=e.target.closest("button[data-pg]");if(!b||b.disabled)return;PG=+b.dataset.pg;render();
+  const t=document.querySelector("main .bar");t&&t.scrollIntoView({behavior:"smooth",block:"start"})});
+$("per").addEventListener("change",()=>{PER=+$("per").value;PG=1;render()});
+function resetAll(){CFG.forEach(([k])=>SEL[k].clear());document.querySelectorAll("#filters input").forEach(i=>i.checked=false);$("q").value="";PG=1;render()}
 buildFilters();
-$("filters").addEventListener("change",e=>{const i=e.target;const v=i.value.replace(/&amp;/g,"&");i.checked?SEL[i.dataset.k].add(v):SEL[i.dataset.k].delete(v);render()});
-$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const v=b.dataset.v.replace(/&amp;/g,"&");SEL[b.dataset.k].delete(v);document.querySelectorAll("#filters input").forEach(i=>{if(i.dataset.k===b.dataset.k&&i.value.replace(/&amp;/g,"&")===v)i.checked=false});render()});
-$("q").addEventListener("input",render);$("sort").addEventListener("change",render);$("reset").addEventListener("click",resetAll);
+$("filters").addEventListener("change",e=>{const i=e.target;const v=i.value.replace(/&amp;/g,"&");i.checked?SEL[i.dataset.k].add(v):SEL[i.dataset.k].delete(v);PG=1;render()});
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const v=b.dataset.v.replace(/&amp;/g,"&");SEL[b.dataset.k].delete(v);document.querySelectorAll("#filters input").forEach(i=>{if(i.dataset.k===b.dataset.k&&i.value.replace(/&amp;/g,"&")===v)i.checked=false});PG=1;render()});
+$("q").addEventListener("input",()=>{PG=1;render()});$("sort").addEventListener("change",()=>{PG=1;render()});$("reset").addEventListener("click",resetAll);
 /* Signed in on the Login page (Supabase): always load the latest projects from the database so admin changes show up straight away. */
 (async function boot(){
  if(!CS.session()){applySess();return}
