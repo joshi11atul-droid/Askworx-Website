@@ -144,3 +144,9 @@ select[data-wst]{min-width:120px}
 
 
 #pickwrap{align-self:start}.pk{position:relative}.pk .plist{top:calc(100% + 4px)}
+
+.pgs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pgs .btn.sm{min-width:34px;justify-content:center;padding:6px 9px}
+.pgs .dots{color:var(--muted);padding:0 2px}
+.perpage{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;white-space:nowrap}
+.perpage select{border:1px solid var(--line);background:var(--card,#fff);color:inherit;border-radius:8px;padding:5px 8px;font:inherit}

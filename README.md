@@ -18,6 +18,8 @@ Static site, no build step. Everything uses one Supabase backend (project **ASKW
 - Customers created in the admin are Supabase logins; the portal reads only their assigned projects.
 - Row Level Security: visitors can only *insert* form rows and *read* plans/content; customers read only their own data; only accounts with `app_metadata.role = "admin"` can read enquiries or change plans/content. Only the public (publishable) key is in the browser.
 
+- Long lists are paged: the customer portal, the admin **Projects** page, **Settings → Project data**, **Customers** and **Credentials** show **10, 25 or 50** per page with numbered pages. Filters, search and sorting always return to page 1; Export to Excel still exports everything that matches the filters, not just the page on screen.
+
 ## CRM (admin only)
 The Askworx telesales CRM lives in `admin/crm/` and opens inside the admin panel (**CRM** in the left menu; it also works full-screen at `/admin/crm/`). It saves to Supabase (`crm_leads`, `crm_conversations`, `crm_meetings`, `crm_stage_log`, `crm_custom_fields`, `crm_settings`), so everything is the same on every device. Row Level Security gives access to administrators only; customers and visitors cannot read or change it.
 - **Website to CRM:** every trial request becomes a CRM lead automatically (a database trigger; a repeat enquiry with the same phone/email adds a note to the existing lead). Each request also has an **Add to CRM** button if the automatic link ever fails.
