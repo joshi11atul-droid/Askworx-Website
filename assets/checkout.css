@@ -85,3 +85,14 @@ dialog.cx[open]{animation:cxIn .28s cubic-bezier(.2,.7,.2,1)}
 .cx-edit{border:0;background:none;color:var(--indigo);font:700 .82rem/1 var(--body);text-decoration:underline;cursor:pointer;padding:0;margin-bottom:6px;text-transform:none;letter-spacing:0}
 .cx-edit:hover{color:var(--bronze-ink)}
 .cx-tax{text-transform:none;letter-spacing:0;font-weight:600;font-size:.78rem}
+
+.cx-tsum{display:block;padding:16px 18px;background:linear-gradient(135deg,#fff,var(--bg2))}
+.cx-tl{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.cx-badge{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--ok);color:#fff;font:700 .8rem/1 var(--body);letter-spacing:.04em}
+.cx-tl .cx-edit{margin:0}
+.cx-tchips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cx-tchips li{padding:10px 14px;border-radius:12px;background:#fff;border:1.5px solid var(--line);display:flex;flex-direction:column;gap:3px;min-width:0}
+.cx-tchips small{font:700 .7rem/1 var(--body);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.cx-tchips b{color:var(--ink);font-size:.95rem;overflow-wrap:anywhere}
+.cx-nopay{margin:12px 0 0;font-size:.85rem;color:var(--muted)}
+@media (max-width:640px){.cx-tchips{grid-template-columns:1fr}}
