@@ -34,6 +34,7 @@ function buyer(b: Record<string, unknown>, paid: boolean): Buyer | { error: stri
   if (o.states.some((s) => !STATES.includes(s))) return { error: 'One of the selected states is not valid.' };
   if (o.coverage === 'State' && o.states.length !== 1) return { error: 'Select one state.' };
   if (o.coverage === 'Multi-State' && o.states.length < 2) return { error: 'Select at least two states for Multi-State.' };
+  if (o.coverage === 'Multi-State' && o.states.length > 5) return { error: 'Multi-State allows up to 5 states. For more, choose Pan India.' };
   if (o.coverage === 'Pan India') o.states = [];
   if (!o.categories.length || o.categories.some((c) => !CATS.includes(c))) return { error: 'Select at least one category.' };
   if (paid) {
@@ -43,6 +44,17 @@ function buyer(b: Record<string, unknown>, paid: boolean): Buyer | { error: stri
     if (o.start < t || o.start > addDays(t, 90)) return { error: 'The start date must be within the next 90 days.' };
   }
   return o;
+}
+/* ---- phone OTP (Twilio Verify). Switched on only when the three TWILIO_* secrets exist. ---- */
+const TW_SID = Deno.env.get('TWILIO_ACCOUNT_SID') ?? '', TW_TOKEN = Deno.env.get('TWILIO_AUTH_TOKEN') ?? '', TW_VERIFY = Deno.env.get('TWILIO_VERIFY_SID') ?? '';
+const OTP_ON = !!(TW_SID && TW_TOKEN && TW_VERIFY);
+const e164 = (p: string) => { const d = p.replace(/[^\d+]/g, ''); return d.startsWith('+') ? d : d.length === 10 ? '+91' + d : d.length === 12 && d.startsWith('91') ? '+' + d : '+' + d; };
+const OTP_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+async function otpSign(phone: string, exp: number) { return exp + '.' + await hmac(OTP_KEY, 'otp|' + e164(phone) + '|' + exp); }
+async function otpValid(phone: string, tok: string) { const [e] = String(tok).split('.'); const exp = Number(e); if (!exp || exp < Date.now()) return false; return same(await otpSign(phone, exp), String(tok)); }
+async function twilio(path: string, form: Record<string, string>) {
+  const r = await fetch(`https://verify.twilio.com/v2/Services/${TW_VERIFY}/${path}`, { method: 'POST', headers: { Authorization: 'Basic ' + btoa(TW_SID + ':' + TW_TOKEN), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form) });
+  return { ok: r.ok, j: await r.json().catch(() => ({})) };
 }
 const person = (o: { first_name: string; last_name: string }) => (o.first_name + ' ' + o.last_name).trim();
 
@@ -70,10 +82,31 @@ Deno.serve(async (req) => {
   let b: Record<string, unknown> = {}; try { b = JSON.parse(raw || '{}'); } catch { return J({ error: 'Invalid request.' }, 400); }
   const action = b.action;
 
+  if (action === 'otp_status') return J({ required: OTP_ON });
+  if (action === 'send_otp') {
+    if (!OTP_ON) return J({ error: 'Phone verification is not switched on.' }, 503);
+    const ph = clean(b.phone, 20).replace(/[\s()-]/g, ''); if (!/^\+?\d{10,15}$/.test(ph)) return J({ error: 'Enter a valid phone number.' }, 400);
+    const ip = (req.headers.get('x-forwarded-for') ?? 'unknown').split(',')[0].trim();
+    const { count } = await admin.from('signup_log').select('id', { count: 'exact', head: true }).eq('ip', ip).eq('kind', 'otp').gte('at', new Date(Date.now() - 3600e3).toISOString());
+    if ((count ?? 0) >= 8) return J({ error: 'Too many OTP requests. Please try again in an hour.' }, 429);
+    await admin.from('signup_log').insert({ ip, kind: 'otp' });
+    const r = await twilio('Verifications', { To: e164(ph), Channel: 'sms' });
+    return r.ok ? J({ ok: true }) : J({ error: 'We could not send the OTP. Please check the number and try again.' }, 502);
+  }
+  if (action === 'verify_otp') {
+    if (!OTP_ON) return J({ error: 'Phone verification is not switched on.' }, 503);
+    const ph = clean(b.phone, 20).replace(/[\s()-]/g, ''), code = clean(b.code, 10);
+    const r = await twilio('VerificationCheck', { To: e164(ph), Code: code });
+    if (!r.ok || r.j.status !== 'approved') return J({ error: 'That code is not correct or has expired.' }, 400);
+    return J({ token: await otpSign(ph, Date.now() + 20 * 60e3) });
+  }
+  const needOtp = async (ph: string) => OTP_ON && !(await otpValid(ph.replace(/[\s()-]/g, ''), clean(b.otp_token, 200)));
+
   /* ---- 1. create a Razorpay order for a paid subscription ---- */
   if (action === 'create_order') {
     if (!KEY || !SECRET) return J({ error: 'Online payment is not switched on yet. Please contact us to subscribe.' }, 503);
     const o = buyer(b, true); if ('error' in o) return J(o, 400);
+    if (await needOtp(o.phone)) return J({ error: 'Please verify your phone number with the OTP.' }, 403);
     const { data: plan } = await admin.from('plans').select('*').eq('id', PLAN_ID[o.coverage]).eq('active', true).maybeSingle();
     const price = plan?.[DUR[o.duration].col];
     if (!price || price < 1) return J({ error: 'This plan and duration is not available online. Please contact us.' }, 400);
@@ -98,6 +131,7 @@ Deno.serve(async (req) => {
   /* ---- 3. free trial: 3 days, no payment ---- */
   if (action === 'trial') {
     const o = buyer(b, false); if ('error' in o) return J(o, 400);
+    if (await needOtp(o.phone)) return J({ error: 'Please verify your phone number with the OTP.' }, 403);
     const ip = (req.headers.get('x-forwarded-for') ?? 'unknown').split(',')[0].trim();
     const since = new Date(Date.now() - 3600e3).toISOString();
     const { count } = await admin.from('signup_log').select('id', { count: 'exact', head: true }).eq('ip', ip).eq('kind', 'trial').gte('at', since);
