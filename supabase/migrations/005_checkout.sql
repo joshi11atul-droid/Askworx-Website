@@ -72,3 +72,10 @@ revoke all on function public.assign_projects(uuid) from public, anon, authentic
 revoke all on function public.phone_taken(text) from public, anon, authenticated;
 grant execute on function public.assign_projects(uuid) to service_role;
 grant execute on function public.phone_taken(text) to service_role;
+
+-- 18% GST on online subscriptions (applied as migration "orders_gst")
+alter table public.orders alter column amount type numeric(12,2);
+alter table public.orders add column if not exists base_amount numeric(12,2);
+alter table public.orders add column if not exists tax_amount numeric(12,2);
+alter table public.orders add column if not exists tax_rate smallint not null default 18;
+comment on column public.orders.amount is 'Total charged in rupees, including GST';

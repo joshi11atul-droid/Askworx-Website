@@ -400,3 +400,15 @@ figure.quote{margin:0}.ticks+p{margin-top:16px}
 .orb button{padding:14%}
 @media (max-width:600px){.orb .t{font-size:.56rem;max-width:8ch;letter-spacing:.03em}}
 .orbit .cdet b{text-transform:uppercase;letter-spacing:.05em;font-size:.95rem}
+
+.trialcard{margin-top:6px}
+.tsteps{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:12px}
+.tsteps li{display:flex;gap:14px;align-items:center;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font-weight:600}
+.tsteps b{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--bronze);color:#fff;font:700 .9rem/1 var(--body)}
+/* attribute circles: bold heading centred in the circle */
+.orb button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12%}
+.orb .t{width:100%;max-width:100%!important;margin:0 auto;text-align:center;font-weight:800!important;color:var(--ink);letter-spacing:.045em;text-wrap:balance;-webkit-font-smoothing:antialiased}
+.orb.on .t{color:#fff}
+
+.taxnote{display:block;font-size:.74rem;color:var(--muted);font-weight:600;margin:0 0 26px}
+.price+.taxnote+.btn,.price+.taxnote+a{margin-top:6px}

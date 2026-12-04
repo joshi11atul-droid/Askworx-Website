@@ -104,7 +104,7 @@ const DUR=[['price_6m','6 Month'],['price_1y','1 Year'],['price_2y','2 Year']];
 let PLANS=null,dur='price_1y';
 function planCard(p,i){return`<article class="card lift plan reveal in ${p.popular?'pop':''}" style="--d:${i*.08}s" aria-labelledby="pl-${esc(p.id)}">${p.popular?'<span class="badge">Popular</span>':''}
  <h3 id="pl-${esc(p.id)}">${esc(p.name)}</h3><p class="muted" style="margin:0">Subscription coverage: ${esc(p.name)}</p>
- <div class="price"><b data-price="${esc(p.id)}">${p[dur]!=null?inr(p[dur]):'—'}</b><span>/ <span data-durlabel>${DUR.find(d=>d[0]===dur)[1]}</span></span></div>
+ <div class="price"><b data-price="${esc(p.id)}">${p[dur]!=null?inr(p[dur]):'—'}</b><span>/ <span data-durlabel>${DUR.find(d=>d[0]===dur)[1]}</span></span></div><small class="taxnote">Tax extra (18% GST)</small>
  <a class="btn ${p.popular?'gold':'ghost'}" href="contact.html?plan=${encodeURIComponent(p.name)}" data-plan="${esc(p.name)}" data-subscribe="${esc(({'state':'State','multi-state':'Multi-State','india':'Pan India'})[p.id]||'State')}">Subscribe <span class="arr" aria-hidden="true">→</span></a></article>`}
 function renderPlans(){const box=$('#plans');if(!box||!PLANS)return;
  if(!PLANS.length){box.innerHTML='<div class="state-box" style="grid-column:1/-1">Our plans are being updated. Please <a href="contact.html">contact us</a> for current pricing.</div>';$('#cmp')&&($('#cmp').innerHTML='');return}
