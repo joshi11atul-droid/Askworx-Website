@@ -420,3 +420,16 @@ figure.quote{margin:0}.ticks+p{margin-top:16px}
 .herobg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(251,248,243,.95) 0%,rgba(251,248,243,.88) 42%,rgba(251,248,243,.2) 72%,rgba(251,248,243,0) 100%),linear-gradient(180deg,rgba(251,248,243,0) 70%,var(--bg) 100%),radial-gradient(900px 480px at 100% 0%,rgba(172,117,41,.14),transparent 60%)}
 @media (max-width:900px){.herobg video{opacity:.85}.herobg::after{background:linear-gradient(180deg,rgba(251,248,243,.78),rgba(251,248,243,.45) 55%,var(--bg) 100%)}}
 @media (prefers-reduced-motion:reduce){.herobg video{display:none}.herobg{background:url(media/hero-poster.jpg) 50% 70%/cover;opacity:.4;mix-blend-mode:multiply}}
+
+/* hero is text only; the attributes orbit now sits beside the seven reasons */
+.hero .w{grid-template-columns:minmax(0,760px)}
+.rsplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.rsplit .tline{max-width:none;margin:0}
+.rsplit .tline::before{left:29px}
+.rsplit .tline li{grid-template-columns:58px 1fr;gap:14px}
+.rsplit .tline .node{grid-column:1}
+.rsplit .tline .tcard,.rsplit .tline li:nth-child(even) .tcard{grid-column:2;justify-self:stretch;max-width:none}
+.rsplit .tline .tcard::after,.rsplit .tline li:nth-child(even) .tcard::after{right:auto;left:-8px;background:#fff;transform:translateY(-50%) rotate(-135deg)}
+.rsplit .tline li.reveal,.rsplit .tline li.reveal:nth-child(even){transform:translateY(18px)}.rsplit .tline li.reveal.in{transform:none}
+.rorbit{position:sticky;top:110px}
+@media (max-width:900px){.rsplit{grid-template-columns:1fr}.rorbit{position:static;margin-top:8px}}
