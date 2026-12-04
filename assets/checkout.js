@@ -61,7 +61,7 @@ function step1Html(){const paid=S.mode==='paid',dm=(DURS.find(d=>d[0]===S.durati
 function step2Html(){const paid=S.mode==='paid',btn=paid?'Pay securely':'Start my free trial';
  return`<form novalidate>${head(2,paid?'Your details':'Your contact and company details',paid?'Your login is created as soon as the payment succeeds.':'We create your free trial login straight away.')}
  ${sumHtml(true)}
- <section aria-labelledby="cx-s1"><h3 id="cx-s1">Company and personal details</h3><div class="fgrid">${fld('company','Company name',{req:1,full:1,ac:'organization'})}${fld('first','First name',{req:1,ac:'given-name',max:100})}${fld('last','Last name',{req:1,ac:'family-name',max:100})}${fld('phone','Phone',{req:1,type:'tel',ac:'tel',im:'tel',max:20})}${fld('email','Email (your login ID)',{req:1,type:'email',ac:'email'})}${paid?fld('email2','Secondary email',{opt:1,type:'email',full:1}):`<div class="fld full"><label for="cx-remark">Remark <span class="opt">(optional)</span></label><textarea id="cx-remark" data-k="remark" rows="2" maxlength="1000">${esc(S.remark)}</textarea></div>`}</div></section>
+ <section aria-labelledby="cx-s1"><h3 id="cx-s1">Company and personal details</h3><div class="fgrid">${fld('company','Company name',{req:1,full:1,ac:'organization'})}${fld('first','First name',{req:1,ac:'given-name',max:100})}${fld('last','Last name',{req:1,ac:'family-name',max:100})}${fld('phone','Phone',{req:1,type:'tel',ac:'tel',im:'tel',max:20})}${fld('email','Email (your login ID)',{req:1,type:'email',ac:'email'})}${fld('email2','Secondary email',{opt:1,type:'email',full:1})}</div></section>
  ${msgBox()}
  <footer class="cx-f"><button type="button" class="btn ghost" data-a="back" ${S.busy?'disabled':''}>← Back</button><button type="submit" class="btn gold" id="cx-go" ${S.busy?'disabled':''}>${S.busy?'<span class="spin" aria-hidden="true"></span> '+(paid?'Please wait…':'Creating your trial…'):esc(btn)+' <span class="arr" aria-hidden="true">→</span>'}</button></footer>
  ${paid?'<p class="cx-sec muted sm">Payments are processed by Razorpay (UPI, cards, net banking). Askworx never sees your card details.</p>':''}</form>`}
@@ -101,7 +101,7 @@ function validate2(){const e={},ph=S.phone.replace(/[\s()-]/g,'');
  if(!S.company.trim())e.company='Enter the company name.';if(!S.first.trim())e.first='Enter your first name.';if(!S.last.trim())e.last='Enter your last name.';
  if(!/^\+?\d{10,15}$/.test(ph))e.phone='Enter a valid phone number with 10 to 15 digits.';
  if(!EMAIL.test(S.email.trim()))e.email='Enter a valid email address, for example name@company.com.';
- if(S.mode==='paid'&&S.email2.trim()&&!EMAIL.test(S.email2.trim()))e.email2='Enter a valid email address.';
+ if(S.email2.trim()&&!EMAIL.test(S.email2.trim()))e.email2='Enter a valid email address.';
  return e}
 const payload=()=>({company:S.company.trim(),first_name:S.first.trim(),last_name:S.last.trim(),phone:S.phone.replace(/[\s()-]/g,''),email:S.email.trim().toLowerCase(),email2:S.email2.trim().toLowerCase(),coverage:S.coverage,states:S.coverage==='Pan India'?[]:S.states,categories:S.cats,duration:S.duration,start:S.start,remark:S.remark.trim()});
 function fail(m){S.busy=false;S.msg=esc(m);keepRender()}
