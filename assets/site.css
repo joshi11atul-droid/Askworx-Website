@@ -412,3 +412,11 @@ figure.quote{margin:0}.ticks+p{margin-top:16px}
 
 .taxnote{display:block;font-size:.74rem;color:var(--muted);font-weight:600;margin:0 0 26px}
 .price+.taxnote+.btn,.price+.taxnote+a{margin-top:6px}
+
+/* hero background video: blueprint skyline blended into the cream page colour */
+.hero{isolation:isolate;background-color:var(--bg)}
+.herobg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.herobg video{position:absolute;left:0;top:-8%;width:100%;height:128%;object-fit:cover;object-position:50% 30%;mix-blend-mode:multiply;opacity:.8;filter:sepia(.3) saturate(1.1) contrast(1.15)}
+.herobg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(251,248,243,.95) 0%,rgba(251,248,243,.88) 42%,rgba(251,248,243,.2) 72%,rgba(251,248,243,0) 100%),linear-gradient(180deg,rgba(251,248,243,0) 70%,var(--bg) 100%),radial-gradient(900px 480px at 100% 0%,rgba(172,117,41,.14),transparent 60%)}
+@media (max-width:900px){.herobg video{opacity:.85}.herobg::after{background:linear-gradient(180deg,rgba(251,248,243,.78),rgba(251,248,243,.45) 55%,var(--bg) 100%)}}
+@media (prefers-reduced-motion:reduce){.herobg video{display:none}.herobg{background:url(media/hero-poster.jpg) 50% 70%/cover;opacity:.4;mix-blend-mode:multiply}}
