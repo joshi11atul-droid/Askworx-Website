@@ -28,14 +28,24 @@ const priceOf=(cov,dur)=>{const p=(PLANS||[]).find(x=>x.id===PLAN_ID[cov]),col=(
 function fresh(o){const p=o.prefill||{};return{mode:o.mode,coverage:o.coverage||'State',states:[],cats:[],duration:o.duration||'1 Year',start:todayS(),company:p.company||'',first:p.first_name||'',last:p.last_name||'',phone:p.phone||'',email:p.email||'',email2:'',remark:p.remark||'',q:'',form:o.form||null,errs:{},busy:false,view:'form',step:1,result:null,msg:''}}
 
 /* ---------- dialog shell ---------- */
-function ensure(){if(dlg)return;dlg=document.createElement('dialog');dlg.className='cx';dlg.setAttribute('aria-labelledby','cx-title');document.body.append(dlg);
+let popup=null,wired=new WeakSet();
+function wire(el){if(wired.has(el))return;wired.add(el);
+ el.addEventListener('click',onClick);el.addEventListener('input',onInput);el.addEventListener('change',onInput);el.addEventListener('submit',e=>{e.preventDefault();go()});el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cx-q')e.preventDefault()})}
+function ensure(){if(popup){dlg=popup;return}popup=dlg=document.createElement('dialog');dlg.className='cx';dlg.setAttribute('aria-labelledby','cx-title');document.body.append(dlg);
  dlg.addEventListener('cancel',e=>{if(S&&S.busy)e.preventDefault()});
- dlg.addEventListener('close',()=>{if(S&&S.view==='done'&&S.form)try{S.form.reset()}catch(e){}S=null;lastFocus&&lastFocus.focus&&lastFocus.focus()});
- dlg.addEventListener('click',onClick);dlg.addEventListener('input',onInput);dlg.addEventListener('change',onInput);dlg.addEventListener('submit',e=>{e.preventDefault();go()});dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cx-q')e.preventDefault()});
+ dlg.addEventListener('close',()=>{if(S&&S.view==='done'&&S.form)try{S.form.reset()}catch(e){}const was=S&&S.form;S=null;lastFocus&&lastFocus.focus&&lastFocus.focus();remountInline()});
+ wire(dlg);
  dlg.addEventListener('mousedown',e=>{if(e.target===dlg&&!(S&&S.busy))dlg.close()})}
+/* the Get free Plan card on the page shows step 1 inline; Next moves on to the pop-up */
+let inlineHost=null;
+function mountInline(el){inlineHost=el;el.classList.add('cx','cx-inline');wire(el);dlg=el;
+ const q=new URLSearchParams(location.search).get('plan'),cov=q?({'State':'State','Multi State':'Multi-State','Multi-State':'Multi-State','India':'Pan India','Pan India':'Pan India'})[q]:undefined;
+ S=fresh({mode:'trial',coverage:cov||'State'});S.inline=true;el.innerHTML='<div class="cx-load"><span class="spin" aria-hidden="true"></span> Loading…</div>';
+ loadPlans().then(()=>{if(S&&S.inline&&dlg===el)render()})}
+function remountInline(){if(inlineHost&&!(popup&&popup.open))mountInline(inlineHost)}
 
-async function open(o){lastFocus=document.activeElement;ensure();S=fresh(o);dlg.innerHTML='<div class="cx-load"><span class="spin" aria-hidden="true"></span> Loading…</div>';if(!dlg.open)dlg.showModal();document.documentElement.classList.add('cx-open');await loadPlans();if(S)render()}
-function close(){dlg&&dlg.open&&dlg.close();document.documentElement.classList.remove('cx-open')}
+async function open(o){lastFocus=document.activeElement;if(inlineHost)inlineHost.innerHTML='';ensure();S=fresh(o);dlg.innerHTML='<div class="cx-load"><span class="spin" aria-hidden="true"></span> Loading…</div>';if(!dlg.open)dlg.showModal();document.documentElement.classList.add('cx-open');await loadPlans();if(S)render()}
+function close(){if(dlg===inlineHost)return;dlg&&dlg.open&&dlg.close();document.documentElement.classList.remove('cx-open')}
 
 /* ---------- views ---------- */
 const fld=(k,l,o={})=>`<div class="fld${S.errs[k]?' bad':''}${o.full?' full':''}"><label for="cx-${k}">${l}${o.req?' <span class="req" aria-hidden="true">*</span>':o.opt?' <span class="opt">(optional)</span>':''}</label><input id="cx-${k}" data-k="${k}" type="${o.type||'text'}" value="${esc(S[k])}" maxlength="${o.max||200}" ${o.ac?`autocomplete="${o.ac}"`:''} ${o.im?`inputmode="${o.im}"`:''} ${o.req?'required aria-required="true"':''} ${S.errs[k]?`aria-invalid="true" aria-describedby="cx-e-${k}"`:''}><span class="err" id="cx-e-${k}" aria-live="polite">${esc(S.errs[k]||'')}</span></div>`;
@@ -108,9 +118,9 @@ function validate2(){const e={},ph=S.phone.replace(/[\s()-]/g,'');
 const payload=()=>({company:S.company.trim(),first_name:S.first.trim(),last_name:S.last.trim(),phone:S.phone.replace(/[\s()-]/g,''),email:S.email.trim().toLowerCase(),email2:S.email2.trim().toLowerCase(),coverage:S.coverage,states:S.coverage==='Pan India'?[]:S.states,categories:S.cats,duration:S.duration,start:S.start,remark:S.remark.trim()});
 function fail(m){S.busy=false;S.msg=esc(m);keepRender()}
 function keepRender(){const y=dlg.scrollTop;render();dlg.scrollTop=y;const first=dlg.querySelector('.fld.bad input,.bad input,#cx-msg.show');first&&first.focus&&first.focus({preventScroll:false})}
-function top(){const t=$('#cx-title');dlg.scrollTop=0;t&&t.focus({preventScroll:true})}
+function top(){const t=$('#cx-title');if(dlg===inlineHost)return;dlg.scrollTop=0;t&&t.focus({preventScroll:true})}
 async function go(){if(!S||S.busy)return;S.msg='';
- if(S.step===1){S.errs=validate1();if(Object.keys(S.errs).length){S.msg='Please correct the highlighted fields.';keepRender();return}S.step=2;S.errs={};render();top();return}
+ if(S.step===1){S.errs=validate1();if(Object.keys(S.errs).length){S.msg='Please correct the highlighted fields.';keepRender();return}S.step=2;S.errs={};if(S.inline){S.inline=false;S.form=null;const keep=S;if(inlineHost)inlineHost.innerHTML='<div class="cx-load">Continue in the window that just opened…</div>';ensure();S=keep;dlg=popup;lastFocus=document.activeElement;dlg.innerHTML='';if(!dlg.open)dlg.showModal();document.documentElement.classList.add('cx-open')}render();top();return}
  S.errs=validate2();
  if(Object.keys(S.errs).length){S.msg='Please correct the highlighted fields.';keepRender();return}
  const e1=validate1();if(Object.keys(e1).length){S.step=1;S.errs=e1;S.msg='Please check your plan and coverage.';render();top();return}
@@ -144,5 +154,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-subscribe]
 document.addEventListener('click',e=>{const t=e.target.closest('[data-trial-open]');if(!t||e.defaultPrevented||e.metaKey||e.ctrlKey)return;e.preventDefault();
  const q=new URLSearchParams(location.search).get('plan'),cov=q?({'State':'State','Multi State':'Multi-State','Multi-State':'Multi-State','India':'Pan India','Pan India':'Pan India'})[q]:undefined;
  open({mode:'trial',coverage:cov||'State',form:t.closest('.trialcard')})},true);
+document.querySelectorAll('.trialcard').forEach(mountInline);
 window.AWCHECKOUT={open,close};
 })();
