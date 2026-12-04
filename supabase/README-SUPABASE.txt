@@ -33,3 +33,8 @@ ONLINE SUBSCRIPTION AND 3-DAY TRIAL (migration 005_checkout.sql, applied; edge f
 - Ask for a Trial (Home and Contact): same pop-up without payment; creates a Trial login valid for 3 days, a Trial requests row (status Converted) and a CRM lead in stage Demo. One trial per email and phone; 5 per hour per network.
 - Prices come from the plans table on the server. Passwords are shown once on screen and stay visible to admins on the Credentials page.
 - TO SWITCH PAYMENTS ON: add secrets RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET (Supabase > Edge Functions > Secrets), use Razorpay TEST keys first. Optional but recommended: Razorpay webhook (see supabase/functions/public-checkout/NOTE.txt) so accounts are also created if the customer closes the browser after paying.
+
+PHONE OTP (optional, switches on by itself)
+Add these three function secrets (Twilio Verify service): TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_VERIFY_SID.
+Once they exist, the free trial and Subscribe pop-ups ask every customer to verify their phone number with an SMS OTP
+before continuing, and the server refuses requests without a valid OTP token. Without them the OTP step is skipped.

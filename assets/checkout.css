@@ -103,3 +103,21 @@ dialog.cx[open]{animation:cxIn .28s cubic-bezier(.2,.7,.2,1)}
 .cx-inline .cx-f .btn{flex:1 1 100%}
 .cx-inline .cx-msg.show{margin-top:12px}
 .cx-inline .cx-sum{display:none}
+
+dialog.cx-sp{width:min(520px,100% - 24px)}
+.cx-sp-in{padding:24px clamp(18px,4vw,28px) 22px}
+.cx-sp .cx-h h2{font-size:1.5rem}
+.cx-sp #sp-q{width:100%;min-height:44px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;color:var(--ink);background:#fff;margin-top:6px}
+.cx-sp #sp-q:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 4px rgba(47,39,82,.12)}
+.cx-splist{max-height:min(46vh,340px)}
+.cx-sp .cx-f .btn{min-width:140px}
+.cx-choose{min-height:36px;padding:6px 14px;font-size:.85rem}
+.cx-otp{margin-top:-4px}
+.cx-otprow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cx-otprow input{width:170px;min-height:44px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;font:600 1.05rem/1 var(--body);letter-spacing:.2em;color:var(--ink);background:#fff}
+.cx-otprow input:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 4px rgba(47,39,82,.12)}
+.cx-otprow .btn.sm{min-height:44px;padding:8px 18px;font-size:.88rem}
+.cx-otpmsg{display:block;margin-top:6px;font-size:.85rem;color:var(--ok);font-weight:600}
+.cx-otpmsg.bad{color:var(--err)}
+.cx-ver{display:inline-block;padding:7px 14px;border-radius:999px;background:#E3F3EA;color:var(--ok);font-weight:700;font-size:.88rem}
+@media (max-width:640px){.cx-steps li{padding:7px 10px;font-size:.76rem}.cx-steps{gap:6px}}
