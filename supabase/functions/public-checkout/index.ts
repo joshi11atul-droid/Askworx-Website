@@ -9,6 +9,8 @@ const CATS = ['Industrial', 'Residential', 'Commercial', 'Government'];
 const PLAN_ID: Record<string, string> = { 'State': 'state', 'Multi-State': 'multi-state', 'Pan India': 'india' };
 const DUR: Record<string, { col: string; months: number }> = { '6 Months': { col: 'price_6m', months: 6 }, '1 Year': { col: 'price_1y', months: 12 }, '2 Years': { col: 'price_2y', months: 24 } };
 const TRIAL_DAYS = 3;
+const GST = 18; // percent, added on top of the plan price
+const taxOf = (base: number) => Math.round(base * GST) / 100;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const clean = (v: unknown, max: number) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
@@ -76,12 +78,13 @@ Deno.serve(async (req) => {
     const price = plan?.[DUR[o.duration].col];
     if (!price || price < 1) return J({ error: 'This plan and duration is not available online. Please contact us.' }, 400);
     const end = addMonths(o.start, DUR[o.duration].months), ref = crypto.randomUUID();
-    const r = await fetch('https://api.razorpay.com/v1/orders', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Basic ' + btoa(KEY + ':' + SECRET) }, body: JSON.stringify({ amount: Math.round(price * 100), currency: 'INR', receipt: ref.slice(0, 40), notes: { company: o.company, plan: o.coverage, duration: o.duration } }) });
+    const tax = taxOf(price), total = Math.round((price + tax) * 100) / 100;
+    const r = await fetch('https://api.razorpay.com/v1/orders', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Basic ' + btoa(KEY + ':' + SECRET) }, body: JSON.stringify({ amount: Math.round(total * 100), currency: 'INR', receipt: ref.slice(0, 40), notes: { company: o.company, plan: o.coverage, duration: o.duration, base: String(price), gst: String(tax) } }) });
     const rj = await r.json().catch(() => ({}));
     if (!r.ok || !rj.id) return J({ error: 'The payment gateway could not start the payment. Please try again.' }, 502);
-    const { error } = await admin.from('orders').insert({ id: ref, razorpay_order_id: rj.id, amount: price, plan: o.coverage, duration: o.duration, coverage: o.coverage, states: o.states, categories: o.categories, company: o.company, contact: person(o), phone: o.phone, email: o.email, email2: o.email2 || null, start_date: o.start, end_date: end, note: o.remark || null });
+    const { error } = await admin.from('orders').insert({ id: ref, razorpay_order_id: rj.id, amount: total, base_amount: price, tax_amount: tax, tax_rate: GST, plan: o.coverage, duration: o.duration, coverage: o.coverage, states: o.states, categories: o.categories, company: o.company, contact: person(o), phone: o.phone, email: o.email, email2: o.email2 || null, start_date: o.start, end_date: end, note: o.remark || null });
     if (error) return J({ error: 'Could not save the order. Please try again.' }, 500);
-    return J({ key: KEY, order_id: rj.id, amount: Math.round(price * 100), currency: 'INR', price, start: o.start, end, name: person(o), email: o.email, phone: o.phone });
+    return J({ key: KEY, order_id: rj.id, amount: Math.round(total * 100), currency: 'INR', price, tax, total, start: o.start, end, name: person(o), email: o.email, phone: o.phone });
   }
 
   /* ---- 2. the browser reports a finished payment: verify the signature, then create the account ---- */
@@ -159,7 +162,7 @@ async function fulfil(admin: ReturnType<typeof createClient>, rzOrder: string, p
     await admin.rpc('assign_projects', { p_customer: cid });
     let lid: string | null = null;
     try {
-      const d = `Paid subscription Rs ${o.amount} (${o.coverage}${o.states?.length ? ' - ' + o.states.join(', ') : ''}; ${o.categories.join(', ')}; ${o.duration}). Razorpay payment ${paymentId}. ${existing ? 'Existing account renewed.' : 'Account created.'}`;
+      const d = `Paid subscription Rs ${o.amount} incl. ${o.tax_rate ?? 18}% GST (${o.coverage}${o.states?.length ? ' - ' + o.states.join(', ') : ''}; ${o.categories.join(', ')}; ${o.duration}). Razorpay payment ${paymentId}. ${existing ? 'Existing account renewed.' : 'Account created.'}`;
       const r = await admin.rpc('crm_upsert_enquiry', { p_company: o.company, p_person: o.contact ?? '', p_phone: o.phone, p_email: email, p_details: d, p_source: 'Website subscription', p_next: 'Onboarding call' });
       lid = r.data as string | null;
       if (lid) { await admin.from('crm_leads').update({ stage: 'Won', customer_id: cid, next_fu: null }).eq('id', lid); await admin.from('crm_stage_log').insert({ lead_id: lid, to_stage: 'Won' }); }

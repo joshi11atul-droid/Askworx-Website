@@ -25,7 +25,7 @@ async function loadPlans(){if(PLANS)return PLANS;
  return PLANS}
 const priceOf=(cov,dur)=>{const p=(PLANS||[]).find(x=>x.id===PLAN_ID[cov]),col=(DURS.find(d=>d[0]===dur)||[])[1];return p&&col&&p[col]!=null?+p[col]:null};
 
-function fresh(o){const p=o.prefill||{};return{mode:o.mode,coverage:o.coverage||'State',states:[],cats:[],duration:o.duration||'1 Year',start:todayS(),company:p.company||'',first:p.first_name||'',last:p.last_name||'',phone:p.phone||'',email:p.email||'',email2:'',remark:p.remark||'',q:'',form:o.form||null,errs:{},busy:false,view:'form',result:null,msg:''}}
+function fresh(o){const p=o.prefill||{};return{mode:o.mode,coverage:o.coverage||'State',states:[],cats:[],duration:o.duration||'1 Year',start:todayS(),company:p.company||'',first:p.first_name||'',last:p.last_name||'',phone:p.phone||'',email:p.email||'',email2:'',remark:p.remark||'',q:'',form:o.form||null,errs:{},busy:false,view:'form',step:1,result:null,msg:''}}
 
 /* ---------- dialog shell ---------- */
 function ensure(){if(dlg)return;dlg=document.createElement('dialog');dlg.className='cx';dlg.setAttribute('aria-labelledby','cx-title');document.body.append(dlg);
@@ -45,30 +45,38 @@ function pickHtml(){const multi=S.coverage==='Multi-State';
  return`<div class="cx-pick${S.errs.states?' bad':''}" id="cx-pick"><div class="cx-lab">${multi?'Choose two or more states':'Choose your state'} <span class="req" aria-hidden="true">*</span></div><div class="cx-chips">${S.states.map(s=>`<span class="cx-chip on">${esc(s)}<button type="button" data-a="unstate" data-v="${esc(s)}" aria-label="Remove ${esc(s)}">×</button></span>`).join('')||`<span class="muted sm">${multi?'No states selected yet':'No state selected yet'}</span>`}</div>
  <input type="search" id="cx-q" data-q placeholder="Search a state…" value="${esc(S.q)}" autocomplete="off" aria-label="Search states"><ul class="cx-list" role="listbox" aria-multiselectable="${multi}" aria-label="States">${list.map(s=>`<li><label><input type="${multi?'checkbox':'radio'}" name="cx-state" data-a="state" value="${esc(s)}" ${S.states.includes(s)?'checked':''}> ${esc(s)}</label></li>`).join('')||'<li class="muted sm" style="padding:8px 10px">No matching state</li>'}</ul><span class="err" id="cx-e-states" aria-live="polite">${esc(S.errs.states||'')}</span></div>`}
 const catsHtml=()=>`<div class="cx-cats${S.errs.cats?' bad':''}" id="cx-cats" role="group" aria-labelledby="cx-catlab"><div class="cx-lab" id="cx-catlab">Category <span class="req" aria-hidden="true">*</span> <span class="muted sm">choose one or more</span></div><div class="cx-chips">${CATS.map(c=>`<button type="button" class="cx-chip tg${S.cats.includes(c)?' on':''}" data-a="cat" data-v="${c}" aria-pressed="${S.cats.includes(c)}">${S.cats.includes(c)?'✓ ':''}${c}</button>`).join('')}</div><span class="err" id="cx-e-cats" aria-live="polite">${esc(S.errs.cats||'')}</span></div>`;
-function sumHtml(){const paid=S.mode==='paid',price=paid?priceOf(S.coverage,S.duration):null,end=paid?addMonths(S.start,(DURS.find(d=>d[0]===S.duration)||[0,0,12])[2]):addDays(todayS(),TRIAL_DAYS);
+function sumHtml(edit){const paid=S.mode==='paid',price=paid?priceOf(S.coverage,S.duration):null,end=paid?addMonths(S.start,(DURS.find(d=>d[0]===S.duration)||[0,0,12])[2]):addDays(todayS(),TRIAL_DAYS);
  const states_=S.coverage==='Pan India'?'All states & UTs':(S.states.join(', ')||'–');
  return`<div class="cx-sum" id="cx-sum" aria-live="polite"><dl><div><dt>Plan</dt><dd>${esc(S.coverage)}</dd></div><div><dt>Coverage</dt><dd>${esc(states_)}</dd></div><div><dt>Category</dt><dd>${esc(S.cats.join(', ')||'–')}</dd></div>${paid?`<div><dt>Valid</dt><dd>${fmtD(S.start)} – ${fmtD(end)}</dd></div>`:`<div><dt>Trial ends</dt><dd>${fmtD(end)} (${TRIAL_DAYS} days)</dd></div>`}</dl>
- <div class="cx-total">${paid?(price!=null?`<span>Total</span><b>${inr(price)}</b>`:'<span>Price unavailable online</span>'):'<span>Cost</span><b>Free</b>'}</div></div>`}
-function formHtml(){const paid=S.mode==='paid',btn=paid?'Pay securely':'Start my free trial';
- return`<form novalidate>
- <header class="cx-h"><div><span class="eyebrow">${paid?'Subscribe':'Ask for a trial'}</span><h2 id="cx-title">${paid?'Subscribe to Askworx':'Start your '+TRIAL_DAYS+'-day free trial'}</h2><p class="muted">${paid?'Fill in your details, choose your coverage, then pay securely. Your login is created as soon as the payment succeeds.':'Tell us what you want to see. We create your trial login straight away and it works for '+TRIAL_DAYS+' days.'}</p></div><button type="button" class="cx-x" data-a="close" aria-label="Close">×</button></header>
- <section aria-labelledby="cx-s1"><h3 id="cx-s1">Your details</h3><div class="fgrid">${fld('company','Company name',{req:1,full:1,ac:'organization'})}${fld('first','First name',{req:1,ac:'given-name',max:100})}${fld('last','Last name',{req:1,ac:'family-name',max:100})}${fld('phone','Phone',{req:1,type:'tel',ac:'tel',im:'tel',max:20})}${fld('email','Email (your login ID)',{req:1,type:'email',ac:'email'})}${paid?fld('email2','Secondary email',{opt:1,type:'email',full:1}):''}</div></section>
- <section aria-labelledby="cx-s2"><h3 id="cx-s2">Plan and coverage</h3><fieldset class="cx-cov"><legend class="sr">Plan</legend>${COVS.map(([v,l,s])=>`<label class="cx-opt${S.coverage===v?' on':''}"><input type="radio" name="cx-cov" data-a="cov" value="${v}" ${S.coverage===v?'checked':''}><b>${l}</b><small>${s}${paid&&priceOf(v,S.duration)!=null?' · '+inr(priceOf(v,S.duration)):''}</small></label>`).join('')}</fieldset>${pickHtml()}${catsHtml()}</section>
- ${paid?`<section aria-labelledby="cx-s3"><h3 id="cx-s3">Subscription</h3><div class="fgrid"><div class="fld"><label for="cx-duration">Duration</label><select id="cx-duration" data-k="duration">${DURS.map(([l,c])=>`<option value="${l}" ${S.duration===l?'selected':''}>${l}${priceOf(S.coverage,l)!=null?' – '+inr(priceOf(S.coverage,l)):''}</option>`).join('')}</select></div><div class="fld"><label for="cx-type">Account type</label><input id="cx-type" value="Paid" readonly aria-readonly="true"></div><div class="fld${S.errs.start?' bad':''}"><label for="cx-start">Subscription start date <span class="req" aria-hidden="true">*</span></label><input id="cx-start" data-k="start" type="date" min="${todayS()}" max="${addDays(todayS(),90)}" value="${S.start}"><span class="err" aria-live="polite">${esc(S.errs.start||'')}</span></div><div class="fld"><label for="cx-end">Subscription end date</label><input id="cx-end" type="date" value="${addMonths(S.start,(DURS.find(d=>d[0]===S.duration)||[0,0,12])[2])}" readonly aria-readonly="true"><span class="hint muted sm">Worked out from the start date and duration.</span></div></div></section>`:`<section><div class="fld full"><label for="cx-remark">Remark <span class="opt">(optional)</span></label><textarea id="cx-remark" data-k="remark" rows="2" maxlength="1000">${esc(S.remark)}</textarea></div></section>`}
- ${sumHtml()}
- <div class="cx-msg${S.msg?' bad show':''}" role="alert" id="cx-msg">${S.msg}</div>
- <footer class="cx-f"><button type="button" class="btn ghost" data-a="close" ${S.busy?'disabled':''}>Cancel</button><button type="submit" class="btn gold" id="cx-go" ${S.busy?'disabled':''}>${S.busy?'<span class="spin" aria-hidden="true"></span> '+(paid?'Please wait…':'Creating your trial…'):esc(btn)+' <span class="arr" aria-hidden="true">→</span>'}</button></footer>
+ <div class="cx-total">${edit?'<button type="button" class="cx-edit" data-a="back">Change plan</button>':''}${paid?(price!=null?`<span class="cx-tax">Subtotal ${inr(price)} + GST 18% ${inr(Math.round(price*18)/100)}</span><span>Total payable</span><b>${inr(Math.round(price*118)/100)}</b>`:'<span>Price unavailable online</span>'):'<span>Cost</span><b>Free</b>'}</div></div>`}
+const stepBar=n=>`<ol class="cx-steps" aria-label="Progress"><li class="${n===1?'cur':'done'}" ${n===1?'aria-current="step"':''}><i>${n>1?'✓':'1'}</i> Plan &amp; coverage</li><li class="${n===2?'cur':''}" ${n===2?'aria-current="step"':''}><i>2</i> ${S.mode==='paid'?'Your details &amp; payment':'Your details'}</li></ol>`;
+const head=(n,title,sub)=>`<header class="cx-h"><div><span class="eyebrow">${S.mode==='paid'?'Subscribe':'Free trial'} · Step ${n} of 2</span><h2 id="cx-title" tabindex="-1">${title}</h2><p class="muted">${sub}</p></div><button type="button" class="cx-x" data-a="close" aria-label="Close">×</button></header>${stepBar(n)}`;
+const msgBox=()=>`<div class="cx-msg${S.msg?' bad show':''}" role="alert" id="cx-msg">${S.msg}</div>`;
+function step1Html(){const paid=S.mode==='paid',dm=(DURS.find(d=>d[0]===S.duration)||[0,0,12])[2];
+ return`<form novalidate>${head(1,paid?'Choose your plan':'Get free Plan',paid?'Pick your coverage, category and subscription period. You will enter your details and pay on the next page.':'Tell us what you want to see. Your free trial login works for '+TRIAL_DAYS+' days.')}
+ <section aria-labelledby="cx-s2"><h3 id="cx-s2">Plan and coverage</h3><fieldset class="cx-cov"><legend class="sr">Plan</legend>${COVS.map(([v,l,sm])=>`<label class="cx-opt${S.coverage===v?' on':''}"><input type="radio" name="cx-cov" data-a="cov" value="${v}" ${S.coverage===v?'checked':''}><b>${l}</b><small>${sm}${paid&&priceOf(v,S.duration)!=null?' · '+inr(priceOf(v,S.duration))+' + tax':''}</small></label>`).join('')}</fieldset>${pickHtml()}${catsHtml()}</section>
+ ${paid?`<section aria-labelledby="cx-s3"><h3 id="cx-s3">Subscription</h3><div class="fgrid"><div class="fld"><label for="cx-duration">Duration</label><select id="cx-duration" data-k="duration">${DURS.map(([l])=>`<option value="${l}" ${S.duration===l?'selected':''}>${l}${priceOf(S.coverage,l)!=null?' – '+inr(priceOf(S.coverage,l)):''}</option>`).join('')}</select></div><div class="fld"><label for="cx-type">Account type</label><input id="cx-type" value="Paid" readonly aria-readonly="true"></div><div class="fld${S.errs.start?' bad':''}"><label for="cx-start">Subscription start date <span class="req" aria-hidden="true">*</span></label><input id="cx-start" data-k="start" type="date" min="${todayS()}" max="${addDays(todayS(),90)}" value="${S.start}"><span class="err" aria-live="polite">${esc(S.errs.start||'')}</span></div><div class="fld"><label for="cx-end">Subscription end date</label><input id="cx-end" type="date" value="${addMonths(S.start,dm)}" readonly aria-readonly="true"><span class="hint muted sm">Worked out from the start date and duration.</span></div></div>${S.errs.duration?`<span class="err">${esc(S.errs.duration)}</span>`:''}</section>`:''}
+ ${sumHtml()}${msgBox()}
+ <footer class="cx-f"><button type="button" class="btn ghost" data-a="close">Cancel</button><button type="submit" class="btn gold" id="cx-go">Next <span class="arr" aria-hidden="true">→</span></button></footer></form>`}
+function step2Html(){const paid=S.mode==='paid',btn=paid?'Pay securely':'Start my free trial';
+ return`<form novalidate>${head(2,paid?'Your details':'Your contact and company details',paid?'Your login is created as soon as the payment succeeds.':'We create your free trial login straight away.')}
+ ${sumHtml(true)}
+ <section aria-labelledby="cx-s1"><h3 id="cx-s1">Company and personal details</h3><div class="fgrid">${fld('company','Company name',{req:1,full:1,ac:'organization'})}${fld('first','First name',{req:1,ac:'given-name',max:100})}${fld('last','Last name',{req:1,ac:'family-name',max:100})}${fld('phone','Phone',{req:1,type:'tel',ac:'tel',im:'tel',max:20})}${fld('email','Email (your login ID)',{req:1,type:'email',ac:'email'})}${paid?fld('email2','Secondary email',{opt:1,type:'email',full:1}):`<div class="fld full"><label for="cx-remark">Remark <span class="opt">(optional)</span></label><textarea id="cx-remark" data-k="remark" rows="2" maxlength="1000">${esc(S.remark)}</textarea></div>`}</div></section>
+ ${msgBox()}
+ <footer class="cx-f"><button type="button" class="btn ghost" data-a="back" ${S.busy?'disabled':''}>← Back</button><button type="submit" class="btn gold" id="cx-go" ${S.busy?'disabled':''}>${S.busy?'<span class="spin" aria-hidden="true"></span> '+(paid?'Please wait…':'Creating your trial…'):esc(btn)+' <span class="arr" aria-hidden="true">→</span>'}</button></footer>
  ${paid?'<p class="cx-sec muted sm">Payments are processed by Razorpay (UPI, cards, net banking). Askworx never sees your card details.</p>':''}</form>`}
-function doneHtml(){const r=S.result||{},paid=S.mode==='paid';
- return`<div class="cx-done"><button type="button" class="cx-x" data-a="close" aria-label="Close">×</button><div class="cx-ok" aria-hidden="true">✓</div><h2 id="cx-title">${paid?(r.existing?'Subscription renewed':'Payment successful'):'Your trial is ready'}</h2>
- <p>${paid?(r.existing?'Your subscription is extended until <b>'+fmtD(r.end)+'</b>. Log in with your existing password.':'Your Askworx account is active until <b>'+fmtD(r.end)+'</b>. Here are your login details:'):'Your trial login works for '+TRIAL_DAYS+' days, until <b>'+fmtD(r.end)+'</b>. Here are your login details:'}</p>
- ${r.password?`<dl class="cx-cred"><div><dt>Login ID (email)</dt><dd><code id="cx-c-e">${esc(r.email)}</code><button type="button" class="btn sm ghost" data-a="copy" data-t="cx-c-e">Copy</button></dd></div><div><dt>Password</dt><dd><code id="cx-c-p">${esc(r.password)}</code><button type="button" class="btn sm ghost" data-a="copy" data-t="cx-c-p">Copy</button></dd></div></dl><p class="muted sm">Please save these now. You can change the password after you log in.${paid?'':' Trial accounts can view projects but cannot download them to Excel.'}</p>`:`<dl class="cx-cred"><div><dt>Login ID (email)</dt><dd><code>${esc(r.email)}</code></dd></div></dl>`}
+const formHtml=()=>S.step===2?step2Html():step1Html();
+function doneHtml(){const r=S.result||{},paid=S.mode==='paid',hi=esc(S.first||'there');
+ return`<div class="cx-done"><button type="button" class="cx-x" data-a="close" aria-label="Close">×</button><div class="cx-ok" aria-hidden="true">✓</div><h2 id="cx-title" tabindex="-1">${paid?(r.existing?'Subscription renewed':'Payment successful'):'Your free plan is ready'}</h2>
+ <p>${paid?(r.existing?'Hi '+hi+', your subscription is extended until <b>'+fmtD(r.end)+'</b>. Log in with your existing password.':'Hi '+hi+', thank you for subscribing. Your Askworx account is active until <b>'+fmtD(r.end)+'</b>. Here are your login details:'):'Hi '+hi+', welcome to Askworx! Your free trial is active for <b>'+TRIAL_DAYS+' days</b>, until <b>'+fmtD(r.end)+'</b>. Log in with the details below and explore the upcoming projects in your plan.'}</p>
+ ${r.password?`<dl class="cx-cred"><div><dt>Login ID (email)</dt><dd><code id="cx-c-e">${esc(r.email)}</code><button type="button" class="btn sm ghost" data-a="copy" data-t="cx-c-e">Copy</button></dd></div><div><dt>Password</dt><dd><code id="cx-c-p">${esc(r.password)}</code><button type="button" class="btn sm ghost" data-a="copy" data-t="cx-c-p">Copy</button></dd></div></dl><p class="muted sm">Please save these now. You can change the password after you log in.${paid?'':' Trial accounts can view projects but cannot download them to Excel. Our team will call you soon to help you get the most from your trial.'}</p>`:`<dl class="cx-cred"><div><dt>Login ID (email)</dt><dd><code>${esc(r.email)}</code></dd></div></dl>`}
  <div class="cx-f"><a class="btn gold" href="${esc((window.AW_ROOT||'')+'login.html')}">Go to login <span class="arr" aria-hidden="true">→</span></a></div></div>`}
 function render(){if(!dlg||!S)return;dlg.innerHTML=S.view==='done'?doneHtml():formHtml()}
 
 /* ---------- events ---------- */
 function onClick(e){const b=e.target.closest('[data-a]');if(!b||!S||S.busy&&b.dataset.a!=='copy')return;const a=b.dataset.a;
  if(a==='close')close();
+ else if(a==='back'){if(S.busy)return;S.step=1;S.errs={};S.msg='';render();top()}
  else if(a==='cat'){const v=b.dataset.v;S.cats=S.cats.includes(v)?S.cats.filter(x=>x!==v):CATS.filter(x=>x===v||S.cats.includes(x));delete S.errs.cats;$('#cx-cats').outerHTML=catsHtml();upd()}
  else if(a==='unstate'){S.states=S.states.filter(s=>s!==b.dataset.v);$('#cx-pick').outerHTML=pickHtml();upd()}
  else if(a==='copy'){const t=document.getElementById(b.dataset.t);try{navigator.clipboard.writeText(t.textContent);b.textContent='Copied'}catch(x){const r=document.createRange();r.selectNodeContents(t);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Selected'}setTimeout(()=>b.textContent='Copy',1600)}}
@@ -79,25 +87,31 @@ function onInput(e){const t=e.target;if(!S)return;
  const k=t.dataset.k;if(!k)return;S[k]=t.value;if(S.msg){S.msg='';const mm=$('#cx-msg');if(mm){mm.className='cx-msg';mm.textContent=''}}if(S.errs[k]){delete S.errs[k];const f=t.closest('.fld');f&&f.classList.remove('bad');const er=f&&f.querySelector('.err');er&&(er.textContent='')}
  if(k==='duration'||k==='start'){const end=addMonths(S.start||todayS(),(DURS.find(d=>d[0]===S.duration)||[0,0,12])[2]);const el=$('#cx-end');if(el)el.value=end;refreshPrices();upd()}}
 function upd(){const el=$('#cx-sum');if(el)el.outerHTML=sumHtml()}
-function refreshPrices(){if(S.mode!=='paid')return;$$('.cx-opt',dlg).forEach(l=>{const v=l.querySelector('input').value,sm=l.querySelector('small'),base=(COVS.find(c=>c[0]===v)||[])[2];if(sm)sm.textContent=base+(priceOf(v,S.duration)!=null?' · '+inr(priceOf(v,S.duration)):'')});
+function refreshPrices(){if(S.mode!=='paid')return;$$('.cx-opt',dlg).forEach(l=>{const v=l.querySelector('input').value,sm=l.querySelector('small'),base=(COVS.find(c=>c[0]===v)||[])[2];if(sm)sm.textContent=base+(priceOf(v,S.duration)!=null?' · '+inr(priceOf(v,S.duration))+' + tax':'')});
  const d=$('#cx-duration');if(d)[...d.options].forEach(o=>{const p=priceOf(S.coverage,o.value);o.textContent=o.value+(p!=null?' – '+inr(p):'')})}
 
 /* ---------- validate / submit ---------- */
-function validate(){const e={},ph=S.phone.replace(/[\s()-]/g,'');
+function validate1(){const e={};
+ if(S.coverage==='State'&&S.states.length!==1)e.states='Select one state.';
+ if(S.coverage==='Multi-State'&&S.states.length<2)e.states='Select at least two states.';
+ if(!S.cats.length)e.cats='Select at least one category.';
+ if(S.mode==='paid'){if(!S.start||S.start<todayS()||S.start>addDays(todayS(),90))e.start='Choose a date within the next 90 days.';if(priceOf(S.coverage,S.duration)==null)e.duration='This plan is not available online. Please contact us.'}
+ return e}
+function validate2(){const e={},ph=S.phone.replace(/[\s()-]/g,'');
  if(!S.company.trim())e.company='Enter the company name.';if(!S.first.trim())e.first='Enter your first name.';if(!S.last.trim())e.last='Enter your last name.';
  if(!/^\+?\d{10,15}$/.test(ph))e.phone='Enter a valid phone number with 10 to 15 digits.';
  if(!EMAIL.test(S.email.trim()))e.email='Enter a valid email address, for example name@company.com.';
  if(S.mode==='paid'&&S.email2.trim()&&!EMAIL.test(S.email2.trim()))e.email2='Enter a valid email address.';
- if(S.coverage==='State'&&S.states.length!==1)e.states='Select one state.';
- if(S.coverage==='Multi-State'&&S.states.length<2)e.states='Select at least two states.';
- if(!S.cats.length)e.cats='Select at least one category.';
- if(S.mode==='paid'){if(!S.start||S.start<todayS()||S.start>addDays(todayS(),90))e.start='Choose a date within the next 90 days.';if(priceOf(S.coverage,S.duration)==null)e.duration='This plan is not available online.'}
  return e}
 const payload=()=>({company:S.company.trim(),first_name:S.first.trim(),last_name:S.last.trim(),phone:S.phone.replace(/[\s()-]/g,''),email:S.email.trim().toLowerCase(),email2:S.email2.trim().toLowerCase(),coverage:S.coverage,states:S.coverage==='Pan India'?[]:S.states,categories:S.cats,duration:S.duration,start:S.start,remark:S.remark.trim()});
 function fail(m){S.busy=false;S.msg=esc(m);keepRender()}
 function keepRender(){const y=dlg.scrollTop;render();dlg.scrollTop=y;const first=dlg.querySelector('.fld.bad input,.bad input,#cx-msg.show');first&&first.focus&&first.focus({preventScroll:false})}
-async function go(){if(!S||S.busy)return;S.errs=validate();S.msg='';
+function top(){const t=$('#cx-title');dlg.scrollTop=0;t&&t.focus({preventScroll:true})}
+async function go(){if(!S||S.busy)return;S.msg='';
+ if(S.step===1){S.errs=validate1();if(Object.keys(S.errs).length){S.msg='Please correct the highlighted fields.';keepRender();return}S.step=2;S.errs={};render();top();return}
+ S.errs=validate2();
  if(Object.keys(S.errs).length){S.msg='Please correct the highlighted fields.';keepRender();return}
+ const e1=validate1();if(Object.keys(e1).length){S.step=1;S.errs=e1;S.msg='Please check your plan and coverage.';render();top();return}
  S.busy=true;render();
  try{if(!window.AWPUB||!AWPUB.fn)throw new Error('offline');
   if(S.mode==='trial'){const r=await AWPUB.fn('public-checkout',{action:'trial',...payload()});
@@ -125,5 +139,8 @@ async function razorpay(o){try{await loadRzp()}catch(e){return fail('The payment
 document.addEventListener('click',e=>{const t=e.target.closest('[data-subscribe]');if(!t||e.defaultPrevented||e.metaKey||e.ctrlKey)return;e.preventDefault();
  const k=document.querySelector('.dur button[aria-pressed="true"]'),dur=k?{price_6m:'6 Months',price_1y:'1 Year',price_2y:'2 Years'}[k.dataset.k]:null;
  open({mode:'paid',coverage:t.dataset.subscribe||'State',duration:dur||'1 Year'})},true);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-trial-open]');if(!t||e.defaultPrevented||e.metaKey||e.ctrlKey)return;e.preventDefault();
+ const q=new URLSearchParams(location.search).get('plan'),cov=q?({'State':'State','Multi State':'Multi-State','Multi-State':'Multi-State','India':'Pan India','Pan India':'Pan India'})[q]:undefined;
+ open({mode:'trial',coverage:cov||'State',form:t.closest('.trialcard')})},true);
 window.AWCHECKOUT={open,close};
 })();

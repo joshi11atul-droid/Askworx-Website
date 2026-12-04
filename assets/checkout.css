@@ -74,3 +74,14 @@ dialog.cx[open]{animation:cxIn .28s cubic-bezier(.2,.7,.2,1)}
  .cx-f .btn{flex:1 1 100%}
  .cx-sec{text-align:left}
 }
+
+.cx-steps{list-style:none;display:flex;gap:10px;margin:14px 0 0;padding:0;flex-wrap:wrap}
+.cx-steps li{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--bg2);color:var(--muted);font:700 .84rem/1 var(--body)}
+.cx-steps i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px solid var(--line);font-style:normal;font-size:.75rem}
+.cx-steps li.cur{background:var(--bronze-soft);color:var(--bronze-ink)}
+.cx-steps li.cur i{background:var(--bronze);border-color:var(--bronze);color:#fff}
+.cx-steps li.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.cx-h h2:focus{outline:none}
+.cx-edit{border:0;background:none;color:var(--indigo);font:700 .82rem/1 var(--body);text-decoration:underline;cursor:pointer;padding:0;margin-bottom:6px;text-transform:none;letter-spacing:0}
+.cx-edit:hover{color:var(--bronze-ink)}
+.cx-tax{text-transform:none;letter-spacing:0;font-weight:600;font-size:.78rem}

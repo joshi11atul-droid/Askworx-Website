@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#2F2752">
 <meta property="og:title" content="Contact Us – AskWorx"><meta property="og:description" content="Call, email or visit Askworx in Ranip, Ahmedabad, or ask for a trial."><meta property="og:image" content="assets/logo.png">
 <link rel="icon" href="assets/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/checkout.css">
 </head>
@@ -39,20 +39,13 @@
 <div class="map"><iframe id="map" title="Map showing the AskWorx office in Ranip, Ahmedabad" src="https://www.google.com/maps?q=101%2C%20Ashray-10%2C%20New%20Ranip%2C%20Ahmedabad%20-%20382480%2C%20Gujarat&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
 </div>
 <div class="formcard reveal" style="--d:.1s">
-<h2 style="font-size:1.7rem">Ask for a Trial</h2>
-<p class="muted">Fields marked <span style="color:var(--err)">*</span> are required. We reply by email or phone.</p>
-<form id="trialform" data-table="demo_requests" data-trial data-ok="Thank you! Your trial request has been received. Our team will contact you shortly." novalidate>
-<div class="fgrid">
-<div class="fld full"><label for="f-company">Company name <span class="req" aria-hidden="true">*</span></label><input id="f-company" name="company" type="text" maxlength="200" data-label="company name" autocomplete="organization" aria-describedby="company-e" required aria-required="true"><span class="err" id="company-e" aria-live="polite"></span></div>
-<div class="fld"><label for="f-first_name">First name <span class="req" aria-hidden="true">*</span></label><input id="f-first_name" name="first_name" type="text" maxlength="100" data-label="first name" autocomplete="given-name" aria-describedby="first_name-e" required aria-required="true"><span class="err" id="first_name-e" aria-live="polite"></span></div>
-<div class="fld"><label for="f-last_name">Last name <span class="req" aria-hidden="true">*</span></label><input id="f-last_name" name="last_name" type="text" maxlength="100" data-label="last name" autocomplete="family-name" aria-describedby="last_name-e" required aria-required="true"><span class="err" id="last_name-e" aria-live="polite"></span></div>
-<div class="fld"><label for="f-phone">Phone <span class="req" aria-hidden="true">*</span></label><input id="f-phone" name="phone" type="tel" maxlength="20" data-label="phone" autocomplete="tel" aria-describedby="phone-e" required aria-required="true" inputmode="tel"><span class="err" id="phone-e" aria-live="polite"></span></div>
-<div class="fld"><label for="f-email">Email <span class="req" aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" maxlength="200" data-label="email" autocomplete="email" aria-describedby="email-e" required aria-required="true" autocapitalize="none" spellcheck="false"><span class="err" id="email-e" aria-live="polite"></span></div>
-<div class="fld full"><label for="f-remark">Remark <span class="opt">(optional)</span></label><textarea id="f-remark" name="remark" rows="2" maxlength="2000" data-label="remark" aria-describedby="remark-e"></textarea><span class="err" id="remark-e" aria-live="polite"></span></div>
+<h2 style="font-size:1.7rem">Get free Plan</h2>
+<p class="muted">Start a free 3-day trial in two quick steps. We also reply by email or phone.</p>
+<div id="trialform" class="trialcard">
+<ol class="tsteps"><li><b>1</b> Choose your plan, state and category</li><li><b>2</b> Add your company and contact details</li><li><b>3</b> Get your login for <strong>3 days free</strong> instantly</li></ol>
+<button class="btn gold" type="button" data-trial-open style="margin-top:6px;width:100%">Get free Plan <span class="arr" aria-hidden="true">→</span></button>
+<p class="muted sm" style="margin:12px 0 0;text-align:center">No payment needed. Trial accounts can view projects but cannot download Excel.</p>
 </div>
-<button class="btn gold" type="submit" style="margin-top:8px;width:100%">Continue to choose my trial <span class="arr" aria-hidden="true">→</span></button>
-<div class="fmsg" role="status" aria-live="polite" tabindex="-1"></div>
-</form>
 </div>
 </div></section>
 
