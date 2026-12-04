@@ -33,5 +33,6 @@ window.AWPUB=(function(){
  async function fail(r){let j={};try{j=await r.json()}catch(e){}return Object.assign(new Error(j.message||j.msg||('Request failed ('+r.status+')')),{status:r.status})}
  return{
   async get(path){const r=await fetch(URL_+'/rest/v1/'+path,{headers:H,signal:tmo(10000)});if(!r.ok)throw await fail(r);return r.json()},
+  async fn(name,body){const r=await fetch(URL_+'/functions/v1/'+name,{method:'POST',headers:H,body:JSON.stringify(body),signal:tmo(45000)});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,data:j}},
   async insert(table,row){const r=await fetch(URL_+'/rest/v1/'+table,{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify(row),signal:tmo(15000)});if(!r.ok)throw await fail(r);return true}
  }})();

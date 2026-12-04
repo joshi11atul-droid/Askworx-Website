@@ -26,3 +26,10 @@ CRM TABLES (migration 003_crm.sql, applied)
 - Every demo_requests insert fires trigger demo_requests_to_crm, which creates a CRM lead (or adds a note to the lead with the same phone/email) and stores its id in demo_requests.crm_lead_id.
 - crm_upsert_enquiry(): used by the admin "Add to CRM" button on a trial request.
 - crm_meta.v is bumped on every CRM change; open CRM pages poll it so changes made on another device appear within ~20 seconds.
+
+
+ONLINE SUBSCRIPTION AND 3-DAY TRIAL (migration 005_checkout.sql, applied; edge function "public-checkout")
+- Subscribe pop-up (Home hero and every plan card): details, plan, state(s), category, duration, start date; pays with Razorpay; after the payment is verified on the server a customer login is created, projects are assigned, a CRM lead is marked Won and the order is saved (Admin > Orders).
+- Ask for a Trial (Home and Contact): same pop-up without payment; creates a Trial login valid for 3 days, a Trial requests row (status Converted) and a CRM lead in stage Demo. One trial per email and phone; 5 per hour per network.
+- Prices come from the plans table on the server. Passwords are shown once on screen and stay visible to admins on the Credentials page.
+- TO SWITCH PAYMENTS ON: add secrets RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET (Supabase > Edge Functions > Secrets), use Razorpay TEST keys first. Optional but recommended: Razorpay webhook (see supabase/functions/public-checkout/NOTE.txt) so accounts are also created if the customer closes the browser after paying.

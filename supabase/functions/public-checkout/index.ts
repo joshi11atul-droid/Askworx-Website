@@ -1,0 +1,178 @@
+import { createClient } from 'npm:@supabase/supabase-js@2';
+/* public-checkout: online subscription (Razorpay) and 3-day trial sign-up.
+   Secrets needed for payments: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET (and RAZORPAY_WEBHOOK_SECRET for the webhook).
+   Prices always come from the `plans` table, never from the browser. */
+const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-razorpay-signature', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+const J = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
+const STATES: string[] = ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"];
+const CATS = ['Industrial', 'Residential', 'Commercial', 'Government'];
+const PLAN_ID: Record<string, string> = { 'State': 'state', 'Multi-State': 'multi-state', 'Pan India': 'india' };
+const DUR: Record<string, { col: string; months: number }> = { '6 Months': { col: 'price_6m', months: 6 }, '1 Year': { col: 'price_1y', months: 12 }, '2 Years': { col: 'price_2y', months: 24 } };
+const TRIAL_DAYS = 3;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const clean = (v: unknown, max: number) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+const istToday = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+const addDays = (d: string, n: number) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const addMonths = (d: string, n: number) => { const x = new Date(d + 'T00:00:00Z'), day = x.getUTCDate(); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() + n); const last = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate(); x.setUTCDate(Math.min(day, last)); return x.toISOString().slice(0, 10); };
+const genPw = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(10)); return Array.from(r, (x) => a[x % a.length]).join(''); };
+const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('');
+async function hmac(secret: string, msg: string) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg))); }
+const same = (a: string, b: string) => { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
+
+type Buyer = { company: string; first_name: string; last_name: string; phone: string; email: string; email2: string; coverage: string; states: string[]; categories: string[]; duration: string; start: string; remark: string };
+function buyer(b: Record<string, unknown>, paid: boolean): Buyer | { error: string } {
+  const o: Buyer = { company: clean(b.company, 200), first_name: clean(b.first_name, 100), last_name: clean(b.last_name, 100), phone: clean(b.phone, 20), email: clean(b.email, 200).toLowerCase(), email2: clean(b.email2, 200).toLowerCase(), coverage: clean(b.coverage, 20), states: Array.isArray(b.states) ? [...new Set((b.states as unknown[]).map((x) => clean(x, 40)))] : [], categories: Array.isArray(b.categories) ? [...new Set((b.categories as unknown[]).map((x) => clean(x, 20)))] : [], duration: clean(b.duration, 12), start: clean(b.start, 10), remark: clean(b.remark, 1000) };
+  if (!o.company) return { error: 'Enter the company name.' };
+  if (!o.first_name || !o.last_name) return { error: 'Enter your first and last name.' };
+  if (!/^\+?\d{10,15}$/.test(o.phone.replace(/[\s()-]/g, ''))) return { error: 'Enter a valid phone number with 10 to 15 digits.' };
+  if (!EMAIL.test(o.email)) return { error: 'Enter a valid email address.' };
+  if (o.email2 && !EMAIL.test(o.email2)) return { error: 'The secondary email is not valid.' };
+  if (!PLAN_ID[o.coverage]) return { error: 'Choose a plan: State, Multi-State or Pan India.' };
+  if (o.states.some((s) => !STATES.includes(s))) return { error: 'One of the selected states is not valid.' };
+  if (o.coverage === 'State' && o.states.length !== 1) return { error: 'Select one state.' };
+  if (o.coverage === 'Multi-State' && o.states.length < 2) return { error: 'Select at least two states for Multi-State.' };
+  if (o.coverage === 'Pan India') o.states = [];
+  if (!o.categories.length || o.categories.some((c) => !CATS.includes(c))) return { error: 'Select at least one category.' };
+  if (paid) {
+    if (!DUR[o.duration]) return { error: 'Choose a duration.' };
+    const t = istToday();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.start)) o.start = t;
+    if (o.start < t || o.start > addDays(t, 90)) return { error: 'The start date must be within the next 90 days.' };
+  }
+  return o;
+}
+const person = (o: { first_name: string; last_name: string }) => (o.first_name + ' ' + o.last_name).trim();
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (req.method !== 'POST') return J({ error: 'POST only' }, 405);
+  const url = Deno.env.get('SUPABASE_URL')!;
+  const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  const KEY = Deno.env.get('RAZORPAY_KEY_ID') ?? '', SECRET = Deno.env.get('RAZORPAY_KEY_SECRET') ?? '', WH = Deno.env.get('RAZORPAY_WEBHOOK_SECRET') ?? '';
+  const raw = await req.text();
+
+  /* ---- Razorpay webhook: fulfils the order even if the customer closed the browser ---- */
+  const sig = req.headers.get('x-razorpay-signature');
+  if (sig) {
+    if (!WH || !same(await hmac(WH, raw), sig)) return J({ error: 'bad signature' }, 400);
+    let ev: any = {}; try { ev = JSON.parse(raw); } catch { return J({ error: 'bad json' }, 400); }
+    const pay = ev?.payload?.payment?.entity;
+    if ((ev.event === 'payment.captured' || ev.event === 'order.paid') && (pay?.order_id || ev?.payload?.order?.entity?.id)) {
+      const r = await fulfil(admin, pay?.order_id ?? ev.payload.order.entity.id, pay?.id ?? '');
+      if ('error' in r) return J(r, 500);
+    }
+    return J({ ok: true });
+  }
+
+  let b: Record<string, unknown> = {}; try { b = JSON.parse(raw || '{}'); } catch { return J({ error: 'Invalid request.' }, 400); }
+  const action = b.action;
+
+  /* ---- 1. create a Razorpay order for a paid subscription ---- */
+  if (action === 'create_order') {
+    if (!KEY || !SECRET) return J({ error: 'Online payment is not switched on yet. Please contact us to subscribe.' }, 503);
+    const o = buyer(b, true); if ('error' in o) return J(o, 400);
+    const { data: plan } = await admin.from('plans').select('*').eq('id', PLAN_ID[o.coverage]).eq('active', true).maybeSingle();
+    const price = plan?.[DUR[o.duration].col];
+    if (!price || price < 1) return J({ error: 'This plan and duration is not available online. Please contact us.' }, 400);
+    const end = addMonths(o.start, DUR[o.duration].months), ref = crypto.randomUUID();
+    const r = await fetch('https://api.razorpay.com/v1/orders', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Basic ' + btoa(KEY + ':' + SECRET) }, body: JSON.stringify({ amount: Math.round(price * 100), currency: 'INR', receipt: ref.slice(0, 40), notes: { company: o.company, plan: o.coverage, duration: o.duration } }) });
+    const rj = await r.json().catch(() => ({}));
+    if (!r.ok || !rj.id) return J({ error: 'The payment gateway could not start the payment. Please try again.' }, 502);
+    const { error } = await admin.from('orders').insert({ id: ref, razorpay_order_id: rj.id, amount: price, plan: o.coverage, duration: o.duration, coverage: o.coverage, states: o.states, categories: o.categories, company: o.company, contact: person(o), phone: o.phone, email: o.email, email2: o.email2 || null, start_date: o.start, end_date: end, note: o.remark || null });
+    if (error) return J({ error: 'Could not save the order. Please try again.' }, 500);
+    return J({ key: KEY, order_id: rj.id, amount: Math.round(price * 100), currency: 'INR', price, start: o.start, end, name: person(o), email: o.email, phone: o.phone });
+  }
+
+  /* ---- 2. the browser reports a finished payment: verify the signature, then create the account ---- */
+  if (action === 'verify') {
+    const oid = clean(b.razorpay_order_id, 60), pid = clean(b.razorpay_payment_id, 60), sg = clean(b.razorpay_signature, 128);
+    if (!SECRET || !oid || !pid || !sg || !same(await hmac(SECRET, oid + '|' + pid), sg)) return J({ error: 'The payment could not be verified.' }, 400);
+    const r = await fulfil(admin, oid, pid);
+    return 'error' in r ? J(r, 500) : J(r);
+  }
+
+  /* ---- 3. free trial: 3 days, no payment ---- */
+  if (action === 'trial') {
+    const o = buyer(b, false); if ('error' in o) return J(o, 400);
+    const ip = (req.headers.get('x-forwarded-for') ?? 'unknown').split(',')[0].trim();
+    const since = new Date(Date.now() - 3600e3).toISOString();
+    const { count } = await admin.from('signup_log').select('id', { count: 'exact', head: true }).eq('ip', ip).eq('kind', 'trial').gte('at', since);
+    if ((count ?? 0) >= 5) return J({ error: 'Too many trial requests from this network. Please try again later or contact us.' }, 429);
+    const { data: ex } = await admin.from('customers').select('id').eq('email', o.email).maybeSingle();
+    if (ex) return J({ error: 'This email already has an Askworx account. Please log in, or contact us if you forgot the password.' }, 409);
+    const { data: taken } = await admin.rpc('phone_taken', { p: o.phone });
+    if (taken) return J({ error: 'A trial or account already exists for this phone number. Please contact us.' }, 409);
+    await admin.from('signup_log').insert({ ip, kind: 'trial' });
+    const password = genPw(), start = istToday(), end = addDays(start, TRIAL_DAYS);
+    const { data: u, error: ue } = await admin.auth.admin.createUser({ email: o.email, password, email_confirm: true });
+    if (ue || !u?.user) return J({ error: /registered|exists/i.test(ue?.message ?? '') ? 'This email already has an Askworx account. Please log in.' : 'Could not create the trial account. Please try again.' }, 400);
+    const cid = u.user.id;
+    const { error: ce } = await admin.from('customers').upsert({ id: cid, email: o.email, company: o.company, contact: person(o), phone: o.phone, email2: o.email2 || null, duration: '', coverage: o.coverage, states: o.states, categories: o.categories, type: 'Trial', status: 'Active', start_date: start, end_date: end, notes: 'Self-service trial from the website.' });
+    if (ce) { await admin.auth.admin.deleteUser(cid); return J({ error: 'Could not create the trial account. Please try again.' }, 500); }
+    await admin.from('customer_credentials').upsert({ customer_id: cid, password });
+    await admin.rpc('assign_projects', { p_customer: cid });
+    const remark = `Trial (${TRIAL_DAYS} days): ${o.coverage}${o.states.length ? ' - ' + o.states.join(', ') : ''}; ${o.categories.join(', ')}.` + (o.remark ? ' ' + o.remark : '');
+    const { data: dr } = await admin.from('demo_requests').insert({ company: o.company, first_name: o.first_name, last_name: o.last_name, phone: o.phone, email: o.email, remark, status: 'Converted', coverage: o.coverage, states: o.states, categories: o.categories, customer_id: cid }).select('id, crm_lead_id').single();
+    if (dr?.crm_lead_id) {
+      await admin.from('crm_leads').update({ stage: 'Demo', customer_id: cid, next_act: 'Trial follow-up call' }).eq('id', dr.crm_lead_id);
+      await admin.from('crm_stage_log').insert({ lead_id: dr.crm_lead_id, to_stage: 'Demo' });
+      await admin.from('crm_conversations').insert({ lead_id: dr.crm_lead_id, at: new Date().toISOString(), details: `Trial account issued automatically (${TRIAL_DAYS} days, until ${end}). ${remark}`, next: 'Trial follow-up call' });
+    }
+    return J({ email: o.email, password, start, end, days: TRIAL_DAYS });
+  }
+  return J({ error: 'Unknown action' }, 400);
+});
+
+/* creates (or renews) the customer once Razorpay has confirmed the payment; safe to call twice */
+async function fulfil(admin: ReturnType<typeof createClient>, rzOrder: string, paymentId: string): Promise<Record<string, unknown>> {
+  const { data: claimed } = await admin.from('orders').update({ status: 'Processing', razorpay_payment_id: paymentId || null }).eq('razorpay_order_id', rzOrder).eq('status', 'Created').select('*').maybeSingle();
+  let o = claimed as any;
+  if (!o) {
+    for (let i = 0; i < 8; i++) {
+      const { data } = await admin.from('orders').select('*').eq('razorpay_order_id', rzOrder).maybeSingle();
+      if (!data) return { error: 'Order not found.' };
+      if (data.status === 'Paid') return await credsOf(admin, data);
+      await sleep(1500);
+    }
+    return { error: 'Your payment is being processed. Please check again in a minute.' };
+  }
+  try {
+    const email = String(o.email).toLowerCase(), months = DUR[o.duration]?.months ?? 12;
+    const { data: ex } = await admin.from('customers').select('*').eq('email', email).maybeSingle();
+    let cid: string, password: string | null = null, end = o.end_date as string, existing = false;
+    if (ex) {
+      existing = true; cid = ex.id;
+      const base = ex.end_date && ex.end_date > o.start_date ? ex.end_date : o.start_date;
+      end = addMonths(base, months);
+      const pan = ex.coverage === 'Pan India' || o.coverage === 'Pan India';
+      await admin.from('customers').update({ type: 'Paid', status: 'Active', duration: o.duration, coverage: pan ? 'Pan India' : (ex.states?.length || 0) + (o.states?.length || 0) > 1 ? 'Multi-State' : o.coverage, states: pan ? [] : [...new Set([...(ex.states ?? []), ...(o.states ?? [])])], categories: [...new Set([...(ex.categories ?? []), ...(o.categories ?? [])])], end_date: end, start_date: ex.start_date ?? o.start_date }).eq('id', cid);
+    } else {
+      password = genPw();
+      const { data: u, error: ue } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+      if (ue || !u?.user) throw new Error(ue?.message ?? 'could not create login');
+      cid = u.user.id;
+      const { error: ce } = await admin.from('customers').upsert({ id: cid, email, company: o.company, contact: o.contact, phone: o.phone, email2: o.email2, duration: o.duration, coverage: o.coverage, states: o.states, categories: o.categories, type: 'Paid', status: 'Active', start_date: o.start_date, end_date: end, notes: 'Online subscription (Razorpay ' + (paymentId || o.razorpay_payment_id || '') + ').' });
+      if (ce) { await admin.auth.admin.deleteUser(cid); throw new Error(ce.message); }
+      await admin.from('customer_credentials').upsert({ customer_id: cid, password });
+    }
+    await admin.rpc('assign_projects', { p_customer: cid });
+    let lid: string | null = null;
+    try {
+      const d = `Paid subscription Rs ${o.amount} (${o.coverage}${o.states?.length ? ' - ' + o.states.join(', ') : ''}; ${o.categories.join(', ')}; ${o.duration}). Razorpay payment ${paymentId}. ${existing ? 'Existing account renewed.' : 'Account created.'}`;
+      const r = await admin.rpc('crm_upsert_enquiry', { p_company: o.company, p_person: o.contact ?? '', p_phone: o.phone, p_email: email, p_details: d, p_source: 'Website subscription', p_next: 'Onboarding call' });
+      lid = r.data as string | null;
+      if (lid) { await admin.from('crm_leads').update({ stage: 'Won', customer_id: cid, next_fu: null }).eq('id', lid); await admin.from('crm_stage_log').insert({ lead_id: lid, to_stage: 'Won' }); }
+    } catch (_e) { /* CRM sync is best effort; the account is already created */ }
+    await admin.from('orders').update({ status: 'Paid', paid_at: new Date().toISOString(), customer_id: cid, crm_lead_id: lid, end_date: end, note: existing ? 'Existing account renewed' : o.note }).eq('id', o.id);
+    return { email, password, end, existing, amount: o.amount };
+  } catch (e) {
+    await admin.from('orders').update({ status: 'Created', note: 'Fulfilment failed: ' + String((e as Error).message).slice(0, 200) }).eq('id', o.id);
+    return { error: 'Your payment was received but the account could not be set up automatically. Please contact us with order ' + o.id + '.' };
+  }
+}
+async function credsOf(admin: ReturnType<typeof createClient>, o: any): Promise<Record<string, unknown>> {
+  const existing = String(o.note ?? '').startsWith('Existing');
+  const { data } = await admin.from('customer_credentials').select('password').eq('customer_id', o.customer_id).maybeSingle();
+  return { email: o.email, password: existing ? null : data?.password ?? null, end: o.end_date, existing, amount: o.amount };
+}
