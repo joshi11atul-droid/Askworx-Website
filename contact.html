@@ -11,6 +11,7 @@
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/checkout.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +41,7 @@
 <div class="formcard reveal" style="--d:.1s">
 <h2 style="font-size:1.7rem">Ask for a Trial</h2>
 <p class="muted">Fields marked <span style="color:var(--err)">*</span> are required. We reply by email or phone.</p>
-<form id="trialform" data-table="demo_requests" data-ok="Thank you! Your trial request has been received. Our team will contact you shortly." novalidate>
+<form id="trialform" data-table="demo_requests" data-trial data-ok="Thank you! Your trial request has been received. Our team will contact you shortly." novalidate>
 <div class="fgrid">
 <div class="fld full"><label for="f-company">Company name <span class="req" aria-hidden="true">*</span></label><input id="f-company" name="company" type="text" maxlength="200" data-label="company name" autocomplete="organization" aria-describedby="company-e" required aria-required="true"><span class="err" id="company-e" aria-live="polite"></span></div>
 <div class="fld"><label for="f-first_name">First name <span class="req" aria-hidden="true">*</span></label><input id="f-first_name" name="first_name" type="text" maxlength="100" data-label="first name" autocomplete="given-name" aria-describedby="first_name-e" required aria-required="true"><span class="err" id="first_name-e" aria-live="polite"></span></div>
@@ -49,7 +50,7 @@
 <div class="fld"><label for="f-email">Email <span class="req" aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" maxlength="200" data-label="email" autocomplete="email" aria-describedby="email-e" required aria-required="true" autocapitalize="none" spellcheck="false"><span class="err" id="email-e" aria-live="polite"></span></div>
 <div class="fld full"><label for="f-remark">Remark <span class="opt">(optional)</span></label><textarea id="f-remark" name="remark" rows="2" maxlength="2000" data-label="remark" aria-describedby="remark-e"></textarea><span class="err" id="remark-e" aria-live="polite"></span></div>
 </div>
-<button class="btn gold" type="submit" style="margin-top:8px;width:100%">Request my trial <span class="arr" aria-hidden="true">→</span></button>
+<button class="btn gold" type="submit" style="margin-top:8px;width:100%">Continue to choose my trial <span class="arr" aria-hidden="true">→</span></button>
 <div class="fmsg" role="status" aria-live="polite" tabindex="-1"></div>
 </form>
 </div>
@@ -67,6 +68,8 @@
 </div></footer>
 <noscript><p class="noscript">Turn on JavaScript to send forms and see the latest plans.</p></noscript>
 <script src="assets/sb.js" defer></script>
+<script src="data/states.js" defer></script>
 <script src="assets/site.js" defer></script>
+<script src="assets/checkout.js" defer></script>
 </body>
 </html>
