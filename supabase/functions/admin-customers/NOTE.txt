@@ -1,1 +1,3 @@
 Function source is deployed on Supabase as 'admin-customers' (verify_jwt on; admin role checked inside).
+
+v2 (Dec 2026): create/update now also store `categories` (filtered to Industrial, Residential, Commercial, Government).
