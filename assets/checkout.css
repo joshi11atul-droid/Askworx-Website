@@ -121,3 +121,22 @@ dialog.cx-sp{width:min(520px,100% - 24px)}
 .cx-otpmsg.bad{color:var(--err)}
 .cx-ver{display:inline-block;padding:7px 14px;border-radius:999px;background:#E3F3EA;color:var(--ok);font-weight:700;font-size:.88rem}
 @media (max-width:640px){.cx-steps li{padding:7px 10px;font-size:.76rem}.cx-steps{gap:6px}}
+
+/* ---- Free-trial header: premium navy band with a "3 days free" seal ---- */
+.cx form{--pt:28px;--px:clamp(18px,4vw,34px)}
+.cx-inline form{--pt:clamp(20px,3vw,28px);--px:var(--pt)}
+#demo .formcard{overflow:hidden}
+.cx-h.tr{position:relative;align-items:center;margin:calc(-1 * var(--pt)) calc(-1 * var(--px)) 18px;padding:calc(var(--pt) + 2px) var(--px) 22px;color:#fff;
+ background:radial-gradient(420px 200px at 100% 0%,rgba(226,184,115,.28),transparent 70%),linear-gradient(135deg,#2F2752 0%,#3E3470 100%)}
+.cx-h.tr .eyebrow{color:#E9C48F}.cx-h.tr .eyebrow::before{background:#E9C48F}
+.cx-h.tr h2{color:#fff;margin:.4em 0 .25em}
+.cx-h.tr p.muted{color:#D8D3EF}
+.cx-h.tr .cx-x{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
+.cx-perks{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:14px 0 0;padding:0}
+.cx-perks li{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font:600 .8rem/1 var(--body);color:#fff}
+.cx-perks li::before{content:"✓";color:#E2B873;font-weight:800}
+.cx-seal{flex:none;display:grid;place-items:center;align-content:center;width:84px;height:84px;border-radius:50%;text-align:center;color:#2F2752;
+ background:radial-gradient(circle at 30% 25%,#F3D9AE,#D9A35A 70%);box-shadow:0 0 0 4px rgba(226,184,115,.25),0 10px 24px rgba(0,0,0,.25)}
+.cx-seal b{font:700 1.9rem/1 var(--display)}
+.cx-seal small{font:800 .62rem/1.1 var(--body);letter-spacing:.08em;text-transform:uppercase}
+@media (max-width:520px){.cx-seal{display:none}.cx-perks li{font-size:.74rem}}
