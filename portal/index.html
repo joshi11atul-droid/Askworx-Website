@@ -78,7 +78,9 @@ main{min-width:0}
 @media (max-width:560px){.pgs button{min-width:32px;height:32px;padding:0 8px}}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 16px}
 .chip{background:var(--gold-soft);color:var(--gold);border:0;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer}
-.grid{display:grid;grid-template-columns:1fr;gap:14px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px;transition:opacity .15s}
+.grid.busy{opacity:.45;pointer-events:none}
+.bar h2 small{font-size:13px;font-weight:500;color:var(--muted);margin-left:8px}
 .code{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.03em}
 .badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
 .s-Upcoming{background:#e8f0fe;color:#2b4a99}.s-Planning{background:var(--gold-soft);color:var(--gold)}.s-Under-Construction{background:#e3f4ea;color:#1f7a48}.s-Completed{background:var(--grey);color:var(--muted)}
@@ -172,14 +174,14 @@ body.drawer .scrim{display:block;position:fixed;inset:0;background:rgba(20,18,31
 <span class="eyebrow">Project intelligence</span>
 <h1>Upcoming Project Leads</h1>
 <p>Verified project information and direct promoter contacts, so you can reach decision-makers before your competition does.</p>
-<div class="search"><label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search by project title, code, product, company, state or city" autocomplete="off"></label><button class="btn gold" onclick="document.getElementById('list').scrollIntoView()">Search</button></div>
+<div class="search"><label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search by project title, code, product, company, state or city" autocomplete="off"></label><button class="btn gold" id="qgo" type="button">Search</button></div>
 </div></section>
 
 <div class="w layout" id="list">
 <aside id="side"><div class="fh"><h2>Filters</h2><button class="link" id="reset">Reset Filters</button></div><div id="filters"></div></aside>
 <div class="scrim" onclick="document.body.classList.remove('drawer')"></div>
 <main>
-<div class="bar"><h2><span id="cnt">0</span> project leads found</h2>
+<div class="bar"><h2><span id="cnt">0</span> project leads found<small id="busy" role="status" aria-live="polite"></small></h2>
 <div style="display:flex;gap:8px;align-items:center"><button class="btn fb" onclick="document.body.classList.add('drawer')"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filters</button>
 <button class="btn" id="xbtn" type="button" hidden>Export to Excel</button><select id="per" aria-label="Projects per page"><option value="10" selected>10 per page</option><option value="25">25 per page</option><option value="50">50 per page</option></select><select id="sort" aria-label="Sort projects"><option value="15">Project update – 15 days</option><option value="30">Project update – 1 Month</option><option value="90">Project update – 3 Months</option><option value="180">Project update – 6 Months</option><option value="hi">Project Cost – High to Low</option><option value="lo">Project Cost – Low to High</option><option value="upd" selected>Recently Updated</option></select></div></div>
 <div class="chips" id="chips"></div>
@@ -199,7 +201,7 @@ const IC={doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',cal:'<rect x
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
 const P=[];
 /* Server mode (Supabase login): the database filters, sorts and pages; the browser only ever holds the chunks it has opened. */
-const CHUNK=100,SRV={on:false,ready:false,opts:null,sig:"",chunks:new Map(),total:null,byId:new Map(),facets:new Map(),req:0};
+const SRV={on:false,ready:false,opts:null,pages:new Map(),byId:new Map(),facets:new Map(),req:0,ctl:null,fctl:null};
 const dt=s=>new Date(s).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
 const COST=[["Under ₹100 Cr",c=>c<100],["₹100 – 500 Cr",c=>c>=100&&c<500],["₹500 – 1,000 Cr",c=>c>=500&&c<1000],["Above ₹1,000 Cr",c=>c>=1000]];
 const CFG=[["state","State",1],["city","City",0],["status","Project Status",1],["cost","Project Cost Range",0],["category","Project Category",0]];
@@ -212,12 +214,10 @@ function opts(k){if(SRV.on)return k==="cost"?COST.map(x=>x[0]):Object.keys((SRV.
 function buildFilters(){
   $("filters").innerHTML=CFG.map(([k,l,o])=>`<details ${o?"open":""}><summary>${l}</summary><div class="opts">${opts(k).map(v=>`<label class="opt"><input type="checkbox" data-k="${k}" value="${esc(v)}"><span>${esc(v)}</span><span class="n" data-n="${k}|${esc(v)}"></span></label>`).join("")}</div></details>`).join("");
 }
-function match(p,skip){
-  const q=$("q").value.trim().toLowerCase();
-  const pd={"15":15,"30":30,"90":90,"180":180}[$("sort").value];if(pd&&(Date.now()-Date.parse(p.upd))/864e5>pd)return false;
-  if(q&&![p.title,p.code,p.product,p.contact,p.state,p.city,p.industry].some(s=>String(s||"").toLowerCase().includes(q)))return false;
-  return CFG.every(([k])=>k===skip||!SEL[k].size||[].concat(val(p,k)).some(v=>SEL[k].has(v)));
-}
+function lstate(){return{q:$("q").value.trim().toLowerCase(),pd:{"15":15,"30":30,"90":90,"180":180}[$("sort").value],now:Date.now()}}
+const hay=p=>p._h||(p._h=[p.title,p.code,p.product,p.contact,p.state,p.city,p.industry].map(s=>String(s||"")).join(" ").toLowerCase());
+function baseOk(p,st){if(st.pd&&(st.now-Date.parse(p.upd))/864e5>st.pd)return false;return !st.q||hay(p).includes(st.q)}
+function match(p,skip,st=lstate()){return baseOk(p,st)&&CFG.every(([k])=>k===skip||!SEL[k].size||[].concat(val(p,k)).some(v=>SEL[k].has(v)))}
 let shown=new Set();
 let MAXC=1;
 const isNew=p=>(Date.now()-Date.parse(p.upd))/864e5<=15,sc=p=>p.status.replace(/ /g,"-");
@@ -253,45 +253,51 @@ function authUI(){$("auth").textContent=sess?"Logout":"Login";$("who").textConte
 const normRow=l=>({...l,cost:+l.cost||0,cats:l.cats||(l.category?[l.category]:[])});
 function params(){const sv=$("sort").value,d={"15":15,"30":30,"90":90,"180":180}[sv];
  return{q:$("q").value.trim(),sort:sv==="hi"||sv==="lo"?sv:"upd",days:d||null,state:[...SEL.state].sort(),city:[...SEL.city].sort(),status:[...SEL.status].sort(),cost:[...SEL.cost].sort(),category:[...SEL.category].sort()}}
-const rpc=b=>CS.rest("rpc/portal_query",{method:"POST",body:{p:b}});
-async function srvInit(){SRV.on=true;CFG.forEach(c=>SEL[c[0]].clear());SRV.chunks=new Map();SRV.byId=new Map();SRV.facets=new Map();SRV.sig="";SRV.total=null;
+const rpc=(b,signal)=>CS.rest("rpc/portal_query",{method:"POST",body:{p:b},signal});
+const BASE={q:"",sort:"upd",days:null,state:[],city:[],status:[],cost:[],category:[]};
+function busy(on,txt){$("grid").classList.toggle("busy",on&&!!$("grid").querySelector(".tile"));$("busy").textContent=on?(txt||"Updating…"):"";$("list").setAttribute("aria-busy",on)}
+function fillCounts(f){document.querySelectorAll("[data-n]").forEach(e=>{const [k,v]=e.dataset.n.split("|");e.textContent=(f[k]||{})[v.replace(/&amp;/g,"&")]||0})}
+async function srvInit(){SRV.on=true;CFG.forEach(c=>SEL[c[0]].clear());SRV.pages=new Map();SRV.byId=new Map();SRV.facets=new Map();
  $("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><h3>Loading your project leads…</h3><p>Fetching the latest projects in your plan.</p></div>';
- const base={q:"",sort:"upd",days:null,state:[],city:[],status:[],cost:[],category:[]};
- const [f,r0]=await Promise.all([rpc({...base,mode:"facets"}),rpc({...base,mode:"rows",offset:0,limit:CHUNK})]);
- SRV.opts=f;SRV.facets.set(JSON.stringify(base),f);SRV.sig=JSON.stringify(base);SRV.total=r0.total;SRV.chunks.set(0,r0.rows.map(normRow));r0.rows.forEach(r=>SRV.byId.set(r.id,normRow(r)));
- buildFilters();SRV.ready=true}
-async function getChunk(par,i){if(SRV.chunks.has(i))return SRV.chunks.get(i);
- const r=await rpc({...par,mode:"rows",offset:i*CHUNK,limit:CHUNK});if(JSON.stringify(par)!==SRV.sig)return r.rows.map(normRow);
- const rows=r.rows.map(normRow);SRV.total=r.total;SRV.chunks.set(i,rows);rows.forEach(x=>SRV.byId.set(x.id,x));return rows}
-async function pageRows(par,pg){const a=(pg-1)*PER,b=pg*PER-1,out=[];
- for(let i=Math.floor(a/CHUNK);i<=Math.floor(b/CHUNK);i++){const ch=await getChunk(par,i);for(let k=Math.max(a,i*CHUNK);k<=Math.min(b,i*CHUNK+ch.length-1);k++)out.push(ch[k-i*CHUNK])}
- return out}
+ /* the filter list arrives on its own; the first page of projects never waits for it */
+ const sig=JSON.stringify(BASE),fp=rpc({...BASE,mode:"facets"});SRV.facets.set(sig,fp);
+ fp.then(f=>{SRV.opts=f;buildFilters();facetsFor(params()).then(fillCounts).catch(()=>{})}).catch(()=>SRV.facets.delete(sig));
+ SRV.ready=true}
+/* one request = exactly the page on screen (10/25/50 rows), cached per search + page */
+function fetchPage(par,pg,per,signal){const key=JSON.stringify(par)+"|"+pg+"|"+per;let p=SRV.pages.get(key);if(p)return p;
+ p=rpc({...par,mode:"rows",offset:(pg-1)*per,limit:per},signal).then(r=>{const rows=r.rows.map(normRow);rows.forEach(x=>SRV.byId.set(x.id,x));p.done=true;return{total:r.total,rows}});
+ p.catch(()=>SRV.pages.delete(key));SRV.pages.set(key,p);
+ if(SRV.pages.size>80)SRV.pages.delete(SRV.pages.keys().next().value);return p}
+function facetsFor(par){const sig=JSON.stringify(par);let p=SRV.facets.get(sig);if(p)return p;
+ if(SRV.fctl)SRV.fctl.abort();const c=SRV.fctl=new AbortController();
+ p=rpc({...par,mode:"facets"},c.signal);p.catch(()=>SRV.facets.delete(sig));SRV.facets.set(sig,p);return p}
 function applySess(){authUI();shown=new Set();
- if(sess&&sess.server){if(SRV.ready){render();return}(SRV.p=SRV.p||srvInit()).then(render).catch(srvFail);return}
+ if(sess&&sess.server){if(!SRV.ready)srvInit();render();return}
  SRV.on=false;setLeads(sess?sess.leads:[]);render()}
 function srvFail(x){if(x&&x.status===401){CS.out();sess=null;try{sessionStorage.removeItem(SK)}catch(e){}location.replace("../login.html");return}
  $("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="alert"><h3>We could not load your projects</h3><p>Please check your internet connection and try again.</p><button class="btn gold" onclick="location.reload()">Try again</button></div>'}
 async function renderSrv(){
- const my=++SRV.req,par=params(),sig=JSON.stringify(par);
- if(sig!==SRV.sig){SRV.sig=sig;SRV.chunks=new Map();SRV.total=null}
- const cached=SRV.chunks.has(Math.floor((PG-1)*PER/CHUNK));
- if(!cached)$("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><h3>Loading…</h3></div>';
- try{
-  let rows=await pageRows(par,PG);if(my!==SRV.req)return;
-  const total=SRV.total||0,pages=Math.max(1,Math.ceil(total/PER));
-  if(PG>pages){PG=pages;rows=await pageRows(par,PG);if(my!==SRV.req)return}
-  if(PG<1)PG=1;
-  $("cnt").textContent=total;$("xbtn").disabled=!total;
-  $("grid").innerHTML=total?rows.map((p,i)=>tile(p,i)).join(""):`<div class="empty" style="grid-column:1/-1"><h3>No matching projects</h3><p>Try a different keyword or remove a few filters.</p><button class="btn gold" onclick="resetAll()">Reset Filters</button></div>`;
-  const ch=[];CFG.forEach(([k])=>SEL[k].forEach(v=>ch.push(`<button class="chip" data-k="${k}" data-v="${esc(v)}">${esc(v)} ✕</button>`)));
-  $("chips").innerHTML=ch.join("");shown=new Set(rows.map(p=>p.code));pgbar(total,pages);
-  /* filter counts for the current search come in the background; the list never waits for them */
-  let f=SRV.facets.get(sig);if(!f){try{f=await rpc({...par,mode:"facets"});SRV.facets.set(sig,f)}catch(e){f=null}}
-  if(my!==SRV.req||!f)return;
-  document.querySelectorAll("[data-n]").forEach(e=>{const [k,v]=e.dataset.n.split("|");const vv=v.replace(/&amp;/g,"&");e.textContent=(f[k]||{})[vv]||0});
-  /* warm the next block of 100 so paging onward feels instant */
-  const nx=Math.floor((PG*PER)/CHUNK);if(nx*CHUNK<total&&!SRV.chunks.has(nx))getChunk(par,nx).catch(()=>{})
- }catch(x){if(my===SRV.req)srvFail(x)}}
+ const my=++SRV.req,par=params(),key=JSON.stringify(par)+"|"+PG+"|"+PER;
+ let p=SRV.pages.get(key);
+ if(!p){
+  if(SRV.ctl)SRV.ctl.abort();                 /* drop the request for the previous keystroke */
+  const c=SRV.ctl=new AbortController();
+  if(!$("grid").querySelector(".tile"))$("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><h3>Loading…</h3></div>';
+  busy(true,par.q?"Searching…":"Updating…");
+  p=fetchPage(par,PG,PER,c.signal)}
+ else if(!p.done)busy(true,par.q?"Searching…":"Updating…");   /* same page already on its way: wait for it, never cancel it */
+ let pg;try{pg=await p}catch(x){if(my!==SRV.req||(x&&x.name==="AbortError"))return;busy(false);return srvFail(x)}
+ if(my!==SRV.req)return;
+ const total=pg.total||0,pages=Math.max(1,Math.ceil(total/PER));
+ if(PG>pages){PG=pages;return renderSrv()}
+ busy(false);
+ $("cnt").textContent=total;$("xbtn").disabled=!total;
+ $("grid").innerHTML=total?pg.rows.map((r,i)=>tile(r,i)).join(""):`<div class="empty" style="grid-column:1/-1"><h3>No matching projects</h3><p>Try a different keyword or remove a few filters.</p><button class="btn gold" onclick="resetAll()">Reset Filters</button></div>`;
+ const ch=[];CFG.forEach(([k])=>SEL[k].forEach(v=>ch.push(`<button class="chip" data-k="${k}" data-v="${esc(v)}">${esc(v)} ✕</button>`)));
+ $("chips").innerHTML=ch.join("");shown=new Set(pg.rows.map(r=>r.code));pgbar(total,pages);
+ /* warm the next page so "Next" is instant, then fetch the filter counts; the list never waits for either */
+ if(PG<pages)fetchPage(par,PG+1,PER).catch(()=>{});
+ facetsFor(par).then(f=>{if(my===SRV.req)fillCounts(f)}).catch(()=>{})}
 $("auth").addEventListener("click",()=>{if(sess||CS.session()){sess=null;CS.out();try{sessionStorage.removeItem(SK)}catch(e){}}location.href="../login.html"});
 $("lc").addEventListener("click",()=>$("ldlg").close());
 $("lfg").addEventListener("click",async e=>{e.preventDefault();const id=$("le").value.trim();if(!/^\S+@\S+\.\S+$/.test(id)){$("lee").textContent="Enter your email address first.";return}
@@ -338,14 +344,17 @@ $("xbtn").addEventListener("click",async()=>{if(!sess||sess.trial||(!sess.server
 function render(){
   if(sess&&sess.server)return renderSrv();
   if(!sess){CUR=[];$("cnt").textContent=0;$("chips").innerHTML="";$("grid").innerHTML=`<div class="empty" style="grid-column:1/-1"><h3>Please login to view your project leads</h3><p>Your Askworx login shows the upcoming projects included in your subscription.</p><a class="btn gold" href="../login.html">Login</a></div>`;document.querySelectorAll("[data-n]").forEach(e=>e.textContent="");$("xbtn").hidden=true;return}
-  let L=P.filter(p=>match(p));
+  const st=lstate();let L=P.filter(p=>match(p,null,st));
   const s=$("sort").value;
   L.sort((a,b)=>s==="hi"?b.cost-a.cost:s==="lo"?a.cost-b.cost:b.upd.localeCompare(a.upd));
   CUR=L;$("cnt").textContent=L.length;$("xbtn").disabled=!L.length;
   const pages=Math.max(1,Math.ceil(L.length/PER));if(PG>pages)PG=pages;if(PG<1)PG=1;
   const rows=L.slice((PG-1)*PER,PG*PER);
   $("grid").innerHTML=L.length?rows.map((p,i)=>tile(p,i)).join(""):`<div class="empty" style="grid-column:1/-1"><h3>No matching projects</h3><p>Try a different keyword or remove a few filters.</p><button class="btn gold" onclick="resetAll()">Reset Filters</button></div>`;
-  document.querySelectorAll("[data-n]").forEach(e=>{const [k,v]=e.dataset.n.split("|");const vv=v.replace(/&amp;/g,"&");e.textContent=P.filter(p=>match(p,k)&&[].concat(val(p,k)).includes(vv)).length});
+  const cnt={};CFG.forEach(([k])=>cnt[k]={});
+  for(const p of P){if(!baseOk(p,st))continue;const m=CFG.map(([k])=>!SEL[k].size||[].concat(val(p,k)).some(v=>SEL[k].has(v)));
+   CFG.forEach(([k],i)=>{if(m.every((x,j)=>j===i||x))for(const v of new Set([].concat(val(p,k))))cnt[k][v]=(cnt[k][v]||0)+1})}
+  fillCounts(cnt);
   const ch=[];CFG.forEach(([k])=>SEL[k].forEach(v=>ch.push(`<button class="chip" data-k="${k}" data-v="${esc(v)}">${esc(v)} ✕</button>`)));
   $("chips").innerHTML=ch.join("");shown=new Set(rows.map(p=>p.code));
   pgbar(L.length,pages);
@@ -362,11 +371,13 @@ function pgbar(total,pages){const el=$("pgbar");el.hidden=!total;if(!total)retur
 $("pgbar").addEventListener("click",e=>{const b=e.target.closest("button[data-pg]");if(!b||b.disabled)return;PG=+b.dataset.pg;render();
   const t=document.querySelector("main .bar");t&&t.scrollIntoView({behavior:"smooth",block:"start"})});
 $("per").addEventListener("change",()=>{PER=+$("per").value;PG=1;render()});
-function resetAll(){CFG.forEach(([k])=>SEL[k].clear());document.querySelectorAll("#filters input").forEach(i=>i.checked=false);$("q").value="";PG=1;render()}
+function resetAll(){CFG.forEach(([k])=>SEL[k].clear());document.querySelectorAll("#filters input").forEach(i=>i.checked=false);$("q").value="";lastQ="";PG=1;render()}
 buildFilters();
 $("filters").addEventListener("change",e=>{const i=e.target;const v=i.value.replace(/&amp;/g,"&");i.checked?SEL[i.dataset.k].add(v):SEL[i.dataset.k].delete(v);PG=1;render()});
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const v=b.dataset.v.replace(/&amp;/g,"&");SEL[b.dataset.k].delete(v);document.querySelectorAll("#filters input").forEach(i=>{if(i.dataset.k===b.dataset.k&&i.value.replace(/&amp;/g,"&")===v)i.checked=false});PG=1;render()});
-let qt=0;$("q").addEventListener("input",()=>{PG=1;clearTimeout(qt);qt=setTimeout(render,SRV.on?250:0)});$("sort").addEventListener("change",()=>{PG=1;render()});$("reset").addEventListener("click",resetAll);
+let qt=0,lastQ="";const runQ=()=>{clearTimeout(qt);const v=$("q").value.trim();if(v===lastQ)return;lastQ=v;PG=1;render()};
+$("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(runQ,SRV.on?350:150)});
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();runQ()}});$("qgo").addEventListener("click",()=>{runQ();$("list").scrollIntoView({behavior:"smooth"})});$("sort").addEventListener("change",()=>{PG=1;render()});$("reset").addEventListener("click",resetAll);
 /* Signed in on the Login page (Supabase): always load the latest projects from the database so admin changes show up straight away. */
 (async function boot(){
  if(!CS.session()){applySess();return}

@@ -20,7 +20,7 @@ window.AWSB=function(storeKey){
   async recover(email,redirectTo){const r=await fetch(URL_+'/auth/v1/recover?redirect_to='+encodeURIComponent(redirectTo||location.href),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email})});if(!r.ok)throw await fail(r)},
   useToken(access_token,refresh_token,expires_in){setSes({access_token,refresh_token,expires_in});},
   async setPassword(password){const r=await fetch(URL_+'/auth/v1/user',{method:'PUT',headers:await H(),body:JSON.stringify({password})});if(!r.ok)throw await fail(r)},
-  async rest(path,o={}){const h=await H();if(o.prefer)h.Prefer=o.prefer;const r=await fetch(URL_+'/rest/v1/'+path,{method:o.method||'GET',headers:h,body:o.body===undefined?undefined:JSON.stringify(o.body)});if(!r.ok)throw await fail(r);const t=await r.text();return t?JSON.parse(t):null},
+  async rest(path,o={}){const h=await H();if(o.prefer)h.Prefer=o.prefer;const r=await fetch(URL_+'/rest/v1/'+path,{method:o.method||'GET',headers:h,body:o.body===undefined?undefined:JSON.stringify(o.body),signal:o.signal});if(!r.ok)throw await fail(r);const t=await r.text();return t?JSON.parse(t):null},
   async all(path){let out=[],i=0;for(;;){const h=await H();h['Range-Unit']='items';h.Range=i+'-'+(i+999);const r=await fetch(URL_+'/rest/v1/'+path,{headers:h});if(!r.ok)throw await fail(r);const j=await r.json();out=out.concat(j);if(j.length<1000)break;i+=1000}return out},
   url:URL_,
   async fn(body){const r=await fetch(URL_+'/functions/v1/admin-customers',{method:'POST',headers:await H(),body:JSON.stringify(body)});if(!r.ok)throw await fail(r);return r.json()}
