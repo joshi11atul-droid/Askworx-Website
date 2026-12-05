@@ -38,3 +38,8 @@ PHONE OTP (optional, switches on by itself)
 Add these three function secrets (Twilio Verify service): TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_VERIFY_SID.
 Once they exist, the free trial and Subscribe pop-ups ask every customer to verify their phone number with an SMS OTP
 before continuing, and the server refuses requests without a valid OTP token. Without them the OTP step is skipped.
+
+FAST PORTAL LIST (migration 006_portal_query.sql - already applied to the live project)
+The customer portal no longer downloads every project. It calls the database function portal_query(), which filters,
+sorts and returns 100 projects at a time (plus filter counts). New helper columns s_state, s_city, s_status, s_upd,
+s_cost, s_cats, s_hay on `projects` are generated automatically from the JSON - the admin panel needs no change.
