@@ -42,7 +42,7 @@ users.forEach(u=>{u.password=genPw();u.projectIds=cover(u,window.AW_LEADS||[])})
 }
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 S=S||seed();migrate();
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const wait=()=>Promise.resolve(); /* no artificial delay: saves are as fast as the network */
 let SBON=false;const persist=()=>{try{localStorage.setItem(SBON?'awAdmin.sb':KEY,JSON.stringify(S))}catch(e){}};
 persist();
 const API={async upsert(c,o){await wait(350);const a=S[c],i=a.findIndex(x=>x.id===o.id);i<0?a.unshift(o):a[i]=o;persist();return o},
@@ -91,7 +91,7 @@ PAGES.dashboard=()=>{
  const ev=[...S.users.filter(u=>u.status!=='Draft').map(u=>({d:u.created,t:`New account: ${u.company}`,h:'u:'+u.id})),...CR.convs.slice(0,30).map(n=>({d:n.at,t:`CRM · ${(CR.leads.find(l=>l.id===n.lead_id)||{}).company||'Customer'}: ${n.details}`,h:'c:'+n.lead_id})),...S.leads.map(l=>({d:l.upd,t:`Project updated: ${l.title} (${l.status}, ${l.progress}%)`,h:'p:'+l.id}))].filter(e=>e.d.slice(0,10)>=from&&e.d.slice(0,10)<=TODAY).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,8);
  const exp=U.filter(u=>{const d=days(u.end);return d>=0&&d<=N}).sort((a,b)=>a.end.localeCompare(b.end)),recent=U.filter(u=>u.created>=from).sort((a,b)=>b.created.localeCompare(a.created)).slice(0,5);
  const fu=CR.leads.filter(x=>x.next_fu&&days(x.next_fu)<=7&&!['Won','Lost'].includes(x.stage)).sort((a,b)=>a.next_fu.localeCompare(b.next_fu)).slice(0,5);
- const lk=(h,t)=>{const[k,id]=h.split(':');return`<a href="${k==='u'?'#/users':k==='c'?crmUrl(id):'#/projects'}"${k==='c'?' target="_blank" rel="noopener"':` data-a="${k==='u'?'uview':'pview'}"`} data-id="${id}">${esc(t)}</a>`};
+ const lk=(h,t)=>{const[k,id]=h.split(':');return`<a href="${k==='u'?'#/users':k==='c'?crmUrl(id):'#/projects'}"${k==='c'?' target="askworx-crm"':` data-a="${k==='u'?'uview':'pview'}"`} data-id="${id}">${esc(t)}</a>`};
  return pageHead('Overview','Customer, subscription, project and CRM activity at a glance.',`<label class="sr" for="dr">Date range</label><select id="dr" data-f="dash:range">${opt([['30','Last 30 days'],['90','Last 90 days'],['365','Last 12 months'],['all','All time']],r)}</select>`)+
  `<div class="cards">${cards.map(([l,v,h,n])=>`<a class="card stat" href="${h}"><span class="muted">${l}</span><strong>${v}</strong><small>${n}</small></a>`).join('')}</div>
  <div class="g3"><section class="card"><h3>New accounts by month</h3>${bar(months)}</section><section class="card"><h3>Subscription distribution</h3>${donut(dist)}</section><section class="card"><h3>Project status</h3>${bar(ps)}</section></div>
@@ -120,7 +120,7 @@ function openProfile(id){const u=cust(id);if(!u)return;const pj=assigned(id),cr=
  <div class="creds"><div><small class="lbl">Login email</small><b class="plain">${esc(u.email)}</b></div><div><small class="lbl">Password</small><b id="pwv" data-pw="${esc(u.password)}">••••••••</b></div><div class="wide row gap wrap"><button class="btn sm" data-a="showpw">Show password</button><button class="btn sm" data-a="regen" data-id="${u.id}">Generate new password</button><button class="btn sm" data-a="copycred" data-id="${u.id}">Copy login details</button></div></div>
  <dl class="dl"><div><dt>Phone</dt><dd><a href="tel:${esc(u.phone.replace(/\s/g,''))}">${esc(u.phone)}</a></dd></div><div><dt>Primary email</dt><dd><a href="mailto:${esc(u.email)}">${esc(u.email)}</a></dd></div><div><dt>Secondary email</dt><dd>${esc(u.email2||'–')}</dd></div><div><dt>Duration</dt><dd>${esc(durTxt(u))}${durOf(u.duration)?' · '+inr(durOf(u.duration).price):''}</dd></div><div><dt>Coverage</dt><dd>${u.coverage}</dd></div><div><dt>Categories</dt><dd>${esc(catTxt(u))}</dd></div><div><dt>Covered states</dt><dd>${esc(cov(u))}</dd></div><div><dt>Subscription</dt><dd>${fd(u.start)} – ${fd(u.end)} (${d<0?'expired':d+' days left'})</dd></div><div><dt>Created</dt><dd>${fd(u.created)}</dd></div>${u.notes?`<div class="wide"><dt>Notes</dt><dd>${esc(u.notes)}</dd></div>`:''}</dl>
  <h3>Projects this customer can view (${pj.length})</h3>${pj.length?`<ul class="mini">${pj.map(l=>`<li><a href="#/projects" data-a="pview" data-id="${l.id}">${esc(l.code)} · ${esc(l.title)}</a><span>${badge(l.status)}</span></li>`).join('')}</ul>`:'<p class="muted">No projects are assigned. Edit the account to select projects.</p>'}
- <h3>CRM activity (${cr.length})</h3>${cr.length?`<ul class="mini">${cr.map(x=>`<li><a href="crm/index.html?lead=${x.id}" target="_blank" rel="noopener" data-a="close">${esc(x.person||'')} · ${esc(x.company)}</a><span>${badge(x.stage)} <span class="muted">${CR.convs.filter(n=>n.lead_id===x.id).length} notes</span></span></li>`).join('')}</ul>`:'<p class="muted">No CRM records are linked to this customer.</p>'}</div>
+ <h3>CRM activity (${cr.length})</h3>${cr.length?`<ul class="mini">${cr.map(x=>`<li><a href="crm/index.html?lead=${x.id}" target="askworx-crm" data-a="close">${esc(x.person||'')} · ${esc(x.company)}</a><span>${badge(x.stage)} <span class="muted">${CR.convs.filter(n=>n.lead_id===x.id).length} notes</span></span></li>`).join('')}</ul>`:'<p class="muted">No CRM records are linked to this customer.</p>'}</div>
  <div class="mf"><div class="fld"><label for="ps">Status</label><select id="ps" data-f="ustatus" data-id="${u.id}">${opt(['Active','Suspended','Inactive','Draft'],u.status)}</select></div><div class="row gap"><button class="btn danger" data-a="udel" data-id="${u.id}">Delete</button><button class="btn pri" data-a="uedit" data-id="${u.id}">Edit account</button></div></div>`)}
 const loginUrl=()=>new URL('../login.html',location.href).href;
 const credText=u=>`Askworx customer login\nLogin page: ${loginUrl()}\nLogin email: ${u.email}\nPassword: ${u.password}`;
@@ -254,6 +254,8 @@ API.upsert=async(c,o)=>{if(!SBON||(c!=='users'&&c!=='leads'))return _up(c,o);
  await syncAssign(o);return _up(c,o)};
 API.bulk=async(c,arr)=>{if(SBON&&c==='leads')await sbLeads(arr);return _bk(c,arr)};
 API.remove=async(c,id)=>{if(SBON){if(c==='users')await AS.fn({action:'delete',id});else if(c==='leads')await AS.rest('projects?id=eq.'+encodeURIComponent(id),{method:'DELETE'})}return _rm(c,id)};
+window.name='askworx-admin'; /* the CRM window's "Admin panel" link brings this window back */
+addEventListener('aw-signout',e=>{if(e.detail==='aw_sb_admin'){try{sessionStorage.setItem('aw_admin_msg','1')}catch(_){}location.replace('../login.html?as=admin')}});
 async function SBBOOT(){/* The admin panel is only for signed-in administrators: anyone else is sent to the Login page. */
  const away=m=>{try{sessionStorage.setItem('aw_admin_msg',m||'')}catch(e){}location.replace('../login.html?as=admin');return new Promise(()=>{})};
  if(!(AS.session()&&AS.isAdmin())){AS.out();return away()}
@@ -302,7 +304,8 @@ async function saveSettings(f){if(f.id==='rf'){const r=JSON.parse(JSON.stringify
  if(!showErr(f,er))return;await API.setCfg(sec[0],cur);toast('Settings saved.');render();resetIdle()}
 // CRM: the full CRM runs in its own page (crm/index.html) and is shown here inside the admin panel
 const crmUrl=id=>'crm/index.html'+(id?'?lead='+encodeURIComponent(id):'');
-PAGES.crm=p=>{location.replace(crmUrl(p&&p.lead));return'<div class="empty" role="status"><span class="spin"></span> Opening the CRM…</div>'};
+const openCrm=id=>{const w=window.open(crmUrl(id),'askworx-crm');if(w){try{w.focus()}catch(e){}}else toast('Your browser blocked the new window. Allow pop-ups for this site, or use the Open CRM button.','err')};
+PAGES.crm=p=>`<div class="empty"><h3>The CRM opens in its own window</h3><p>Keep the admin panel open beside it. You stay signed in, and links from here reuse the same CRM window.</p><a class="btn pri" href="${crmUrl(p&&p.lead)}" target="askworx-crm">Open CRM</a></div>`;
 
 // ---------- Website: trial requests, plans, website content (all in Supabase) ----------
 const wdt=s=>s?new Date(s).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'–';
@@ -334,7 +337,7 @@ function wView(k,id){const T=WT[k],r=W[k].find(x=>String(x.id)===String(id));if(
  <div class="tiles">${T.csv.filter(c=>!['created_at','status','admin_note'].includes(c[1])).map(c=>tile(c[0],r[c[1]]||'–')).join('')}</div>
  <div class="fld"><label for="wst">Status</label><select id="wst" name="status">${opt(T.sts,r.status)}</select></div>
  <div class="fld"><label for="wan">Internal note <span class="muted">(only admins see this)</span></label><textarea id="wan" name="admin_note" rows="3">${esc(r.admin_note||'')}</textarea></div></div>
- <div class="mf"><div class="row gap"><a class="btn" href="mailto:${esc(r.email)}">Reply by email</a>${r.crm_lead_id?`<a class="btn" href="crm/index.html?lead=${r.crm_lead_id}" target="_blank" rel="noopener" data-a="close">Open in CRM</a>`:''}</div><div class="row gap"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn pri">Save</button></div></div></form>`)}
+ <div class="mf"><div class="row gap"><a class="btn" href="mailto:${esc(r.email)}">Reply by email</a>${r.crm_lead_id?`<a class="btn" href="crm/index.html?lead=${r.crm_lead_id}" target="askworx-crm" data-a="close">Open in CRM</a>`:''}</div><div class="row gap"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn pri">Save</button></div></div></form>`)}
 async function wPatch(k,id,body){await AS.rest(WT[k].table+'?id=eq.'+id,{method:'PATCH',body,prefer:'return=minimal'});const r=W[k].find(x=>String(x.id)===String(id));Object.assign(r,body);W.cnt[k]=W[k].filter(x=>x.status==='New').length;buildNav()}
 // Plans
 PAGES.plans=()=>pageHead('Plans','Subscription plans shown on the public Plans page. Changes appear on the website immediately.',`<button class="btn" data-w="reload" data-k="plans">Refresh</button><button class="btn pri" data-w="pedit">Add plan</button>`)+`<div id="wt-plans">${wState('plans')}</div>`;
@@ -392,7 +395,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-w]')
   case'view':wView(k,d.id);break;
   case'tocrm':{const r=W[k].find(x=>String(x.id)===d.id);if(!r)break;a.disabled=true;
    try{const nm=(r.first_name+' '+r.last_name).trim(),lid=await AS.rest('rpc/crm_upsert_enquiry',{method:'POST',body:{p_company:r.company,p_person:nm,p_phone:r.phone||'',p_email:r.email||'',p_details:r.remark||'',p_source:'Website trial request'}});
-    await AS.rest(WT[k].table+'?id=eq.'+d.id,{method:'PATCH',body:{crm_lead_id:lid},prefer:'return=minimal'});r.crm_lead_id=lid;await loadCrm();toast('Added to the CRM.');window.open(crmUrl(lid),'_blank','noopener')}
+    await AS.rest(WT[k].table+'?id=eq.'+d.id,{method:'PATCH',body:{crm_lead_id:lid},prefer:'return=minimal'});r.crm_lead_id=lid;await loadCrm();toast('Added to the CRM.');openCrm(lid)}
    catch(x){a.disabled=false;toast('Could not add to the CRM: '+(x.message||''),'err')}break}
   case'del':{const r=W[k].find(x=>String(x.id)===d.id);if(!await confirmBox(`Delete this trial request from ${r.company}? This cannot be undone.`))return;
    try{await AS.rest(WT[k].table+'?id=eq.'+d.id,{method:'DELETE',prefer:'return=minimal'});W[k]=W[k].filter(x=>String(x.id)!==d.id);W.cnt[k]=W[k].filter(x=>x.status==='New').length;buildNav();inboxTable(k);toast('Deleted.')}catch(x){toast('Could not delete: '+x.message,'err')}break}
@@ -415,7 +418,7 @@ function render(){const{name,params}=route(),n=NAV.find(x=>x[0]===name)||NAV[0],
  buildNav();if(!can(PERM[n[0]])){m.innerHTML=`<div class="empty"><h3>You do not have access to this page</h3><p>Your role (${esc(S.role)}) cannot open ${n[1]}.</p><a class="btn pri" href="#/dashboard">Back to dashboard</a></div>`;return}
  if(n[0]!=='create')F=null;window.RP=params;m.innerHTML=PAGES[n[0]](params);AFTER[n[0]]?.();$('#side').classList.remove('open');$('#scrim').hidden=true;window.scrollTo(0,0)}
 function syncRole(){const r=$('#role'),s=$('#roleSel');if(r)r.textContent=S.role;if(s)s.value=S.role}
-function buildNav(){syncRole();$('#nav').innerHTML=NAV.filter(n=>can(PERM[n[0]])).map(n=>`<a href="${n[0]==='crm'?'crm/index.html':'#/'+n[0]}"${n[0]==='crm'?' target="_blank" rel="noopener"':''} data-r="${n[0]}" class="${route().name===n[0]?'on':''}" ${route().name===n[0]?'aria-current="page"':''}>${ico(n[2])}<span>${n[1]}</span>${typeof W!=='undefined'&&W.cnt[n[0]]?`<b class="nb" aria-label="${W.cnt[n[0]]} new">${W.cnt[n[0]]}</b>`:''}</a>`).join('');$('#role').textContent=S.role;$('#adm').textContent=S.cfg.admin.name;$('#av').textContent=S.cfg.admin.name[0]}
+function buildNav(){syncRole();$('#nav').innerHTML=NAV.filter(n=>can(PERM[n[0]])).map(n=>`<a href="${n[0]==='crm'?'crm/index.html':'#/'+n[0]}"${n[0]==='crm'?' target="askworx-crm"':''} data-r="${n[0]}" class="${route().name===n[0]?'on':''}" ${route().name===n[0]?'aria-current="page"':''}>${ico(n[2])}<span>${n[1]}</span>${typeof W!=='undefined'&&W.cnt[n[0]]?`<b class="nb" aria-label="${W.cnt[n[0]]} new">${W.cnt[n[0]]}</b>`:''}</a>`).join('');$('#role').textContent=S.role;$('#adm').textContent=S.cfg.admin.name;$('#av').textContent=S.cfg.admin.name[0]}
 const refresh={cred:()=>credTable(),users:()=>uTable(),projects:()=>pTable(),reports:()=>rPreview()};
 async function setStatus(id,v){const u=cust(id);if(!u||u.status===v)return;await API.upsert('users',{...u,status:v});toast(`${u.company} is now ${v}.`);render()}
 async function delUser(id){const u=cust(id);if(S.cfg.security.confirmDelete&&!await confirmBox(`Delete ${u.company}? Linked projects and CRM records stay, but lose their customer link.`))return;await API.remove('users',id);persist();loadCrm();closeModal();toast(`${u.company} was deleted.`);render()}
@@ -460,8 +463,8 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case'dsel':{const ids=[...DF.sel].filter(id=>S.leads.some(l=>l.id===id));if(!ids.length)break;if(!await confirmBox(`Delete ${ids.length} selected project(s)? Customers will no longer see them. This cannot be undone.`,'Delete'))break;a.disabled=true;try{await deleteProjects(ids);DF.sel.clear();toast(`Deleted ${ids.length} project(s).`)}catch(x){toast('Could not delete: '+x.message,'err')}render();break}
  case'dall':{const n=S.leads.length;if(!n)break;if(!await confirmBox(`Delete ALL ${n} projects from the database? Customers will see an empty list until you import again. This cannot be undone.`,'Delete all'))break;a.disabled=true;try{await deleteProjects(S.leads.map(l=>l.id));DF.sel.clear();toast(`Deleted all ${n} project(s).`)}catch(x){toast('Could not delete: '+x.message,'err')}render();break}
   case'scancel':render();break;
- case'gopen':{$('#gsp').hidden=true;$('#gsq').value='';if(d.t==='c')window.open(crmUrl(id),'_blank','noopener');else({u:openProfile,p:openProject})[d.t](id);break}
- case'nopen':{$('#bellp').hidden=true;if(d.t==='u')openProfile(id);if(d.t==='p')openProject(id);if(d.t==='c')window.open(crmUrl(id),'_blank','noopener');break}}});
+ case'gopen':{$('#gsp').hidden=true;$('#gsq').value='';if(d.t==='c')openCrm(id);else({u:openProfile,p:openProject})[d.t](id);break}
+ case'nopen':{$('#bellp').hidden=true;if(d.t==='u')openProfile(id);if(d.t==='p')openProject(id);if(d.t==='c')openCrm(id);break}}});
 function applyF(el){const[k,key]=el.dataset.f.split(':'),v=el.value;
  if(k==='dash'){UI.dash.range=v;render()}else if(k==='users'||k==='projects'||k==='cred'){UI[k][key]=key==='per'?+v:v;UI[k].page=1;refresh[k]()}
  else if(k==='reports'){UI.reports[key]=v;if(key==='type'){UI.reports.fl='';render()}else rPreview()}
@@ -501,5 +504,5 @@ let idle;function resetIdle(){clearTimeout(idle);idle=setTimeout(async()=>{await
 window.addEventListener('hashchange',()=>{keep=false;render();keep=true});
 $('#nbadge').textContent='';
 buildNav();$('#main').innerHTML='<div class="empty" role="status"><span class="spin"></span> Loading…</div>';
-SBBOOT().then(()=>setTimeout(()=>{render();keep=true;const N=S.cfg.notify.expiryDays,c=S.users.filter(u=>u.status!=='Draft'&&days(u.end)>=0&&days(u.end)<=N).length+S.leads.filter(overdue).length;$('#nbadge').textContent=c||'';resetIdle()},300));
+SBBOOT().then(()=>{render();keep=true;const N=S.cfg.notify.expiryDays,c=S.users.filter(u=>u.status!=='Draft'&&days(u.end)>=0&&days(u.end)<=N).length+S.leads.filter(overdue).length;$('#nbadge').textContent=c||'';resetIdle();document.querySelector('.app').classList.add('ready')});
 })();

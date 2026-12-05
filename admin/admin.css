@@ -1,9 +1,9 @@
-:root{--ink:#2e2751;--gold:#ad7429;--gold-d:#8a5a1d;--soft:#f3e8d6;--bg:#faf8f4;--card:#fff;--line:#e4e1da;--mute:#6b6880;--ok:#1f7a48;--bad:#b3261e;--r:12px;--sh:0 1px 2px rgba(46,39,81,.06),0 4px 14px rgba(46,39,81,.05)}
+:root{--ink:var(--aw-indigo);--gold:var(--aw-bronze);--gold-d:var(--aw-bronze-ink);--soft:var(--aw-bronze-soft);--bg:var(--aw-bg);--card:#fff;--line:var(--aw-line);--mute:var(--aw-muted);--muted:var(--aw-muted);--ok:var(--aw-ok);--bad:var(--aw-err);--r:12px;--sh:var(--aw-shadow)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:#1d1b2e;font:14.5px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--aw-ink);font:14.5px/1.5 var(--aw-body)}
 h1,h2,h3{margin:0;color:var(--ink);letter-spacing:-.01em}h2{font-size:22px}h3{font-size:15px;margin-bottom:10px}
 a{color:var(--ink)}button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid #7a6bd6;outline-offset:2px}
+:focus-visible{outline:3px solid var(--aw-focus);outline-offset:2px}
 .skip{position:absolute;left:-999px;top:0;background:#fff;padding:8px 12px;z-index:99}.skip:focus{left:8px;top:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .muted{color:var(--mute)}.sm{font-size:12.5px}.late{color:var(--bad);font-weight:600}.pad{padding:12px 14px}.pad0{padding:0;overflow:hidden}
@@ -152,3 +152,36 @@ select[data-wst]{min-width:120px}
 .perpage select{border:1px solid var(--line);background:var(--card,#fff);color:inherit;border-radius:8px;padding:5px 8px;font:inherit}
 
 .catbtn{width:100%;justify-content:space-between;text-align:left}.catall{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--line);cursor:default}
+
+
+/* ---- Unified AskWorx theme (same look as the website, portal and CRM) ---- */
+h1,h2{font-family:var(--aw-display);font-weight:600}
+h3{font-weight:700}
+.side{background:#fff;color:var(--aw-text);border-right:1px solid var(--line)}
+.brand{background:none;border-radius:0;padding:4px 6px 12px;border-bottom:1px solid var(--line)}
+.brand img{height:50px;margin:0}
+#nav a{color:var(--aw-text)}
+#nav a:hover{background:var(--soft);color:var(--ink)}
+#nav a.on{background:var(--ink);color:#fff;box-shadow:inset 3px 0 var(--gold)}
+#nav a .nb{background:var(--gold);color:#fff}
+.site{color:var(--gold-d);font-weight:600}
+.top{background:var(--bg)}
+.btn,.btn.sm{border-radius:999px}
+.btn.icon{border-radius:50%}
+.card,.dlg,dialog{border-color:var(--line)}
+/* shell is revealed once, fully built, so the menu and profile never change after they appear */
+.app:not(.ready) #nav,.app:not(.ready) .prof .pn{visibility:hidden}
+#main{min-height:60vh}
+@media (max-width:960px){.side{box-shadow:0 0 40px rgba(30,26,51,.25)}}
+/* alignment polish */
+.btn.icon{flex:0 0 40px;min-width:40px;height:40px}
+th,td{padding:10px 10px;font-size:13px}
+.tw{max-width:100%}
+td .btn.sm,td select{white-space:nowrap}
+td select{min-width:0;width:92px;padding-left:8px;padding-right:22px}
+td:last-child{white-space:nowrap}
+td:last-child .btn.sm{padding:0 9px}
+td:nth-child(5){min-width:78px}
+.tw td select{width:88px!important;min-width:0!important;max-width:88px}
+.tw th,.tw td{padding-left:8px;padding-right:8px}
+@media (max-width:960px){.top{gap:8px}.top .btn.prof{flex:0 0 auto;padding:0 4px;min-width:0}.gs{min-width:0;width:100%}.top .brand img,.top img{max-height:30px;width:auto}}
