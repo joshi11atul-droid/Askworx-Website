@@ -433,3 +433,6 @@ figure.quote{margin:0}.ticks+p{margin-top:16px}
 .rsplit .tline li.reveal,.rsplit .tline li.reveal:nth-child(even){transform:translateY(18px)}.rsplit .tline li.reveal.in{transform:none}
 .rorbit{position:sticky;top:110px}
 @media (max-width:900px){.rsplit{grid-template-columns:1fr}.rorbit{position:static;margin-top:8px}}
+
+.rleft .sec-head{margin-bottom:26px}
+#reasons{padding-top:clamp(48px,6vw,80px)}
