@@ -45,6 +45,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .search label{flex:1;display:flex;align-items:center;gap:10px;padding:0 12px;color:#6b6880}
 .search input{flex:1;border:0;outline:0;background:transparent;color:#1d1b2e;min-width:0;padding:12px 0;font-size:15px}
 .search .btn{border-radius:10px}
+.plan{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;justify-content:center;max-width:760px;margin:14px auto 0;padding:9px 14px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.07);font-size:13.5px;color:#d8d3ef}
+.plan b{color:#fff;font-weight:600}
+.plan .pt{font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 9px;border-radius:99px;background:#e2b873;color:#2e2751}
+.plan .pt.tr{background:#cfc8f5}
+.plan>span{white-space:nowrap}.plan .g{display:inline-flex;align-items:center;gap:8px}
+.plan .left{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#fff}
+.plan .pm{width:70px;height:5px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
+.plan .pm i{display:block;height:100%;width:var(--w);background:#e2b873;border-radius:5px}
+.plan.warn{border-color:#e2b873;background:rgba(226,184,115,.14)}
+.plan.warn .left{color:#e2b873}
+.plan a.rn{color:#2e2751;background:#e2b873;font-weight:700;font-size:12.5px;padding:3px 10px;border-radius:8px}
+@media (max-width:560px){.plan{font-size:12.5px;gap:4px 10px}}
 .layout{display:grid;grid-template-columns:280px 1fr;gap:28px;padding:28px 20px 56px;align-items:start}
 aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);max-height:calc(100vh - 100px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
 .fh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:1}
@@ -175,6 +187,7 @@ body.drawer .scrim{display:block;position:fixed;inset:0;background:rgba(20,18,31
 <h1>Upcoming Project Leads</h1>
 <p>Verified project information and direct promoter contacts, so you can reach decision-makers before your competition does.</p>
 <div class="search"><label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search by project title, code, product, company, state or city" autocomplete="off"></label><button class="btn gold" id="qgo" type="button">Search</button></div>
+<div class="plan" id="plan" hidden></div>
 </div></section>
 
 <div class="w layout" id="list">
@@ -243,13 +256,29 @@ const CS=AWSB("aw_sb");
 async function trySb(id,pw){let s;try{s=await CS.signIn(id,pw)}catch(x){return x.status===400||x.status===422?null:null}
  return loadSb()}
 async function loadSb(){if(CS.isAdmin()){CS.out();return null}
- const me=(await CS.rest("customers?select=company,status,end_date,type&id=eq."+CS.user().id))[0];if(!me){CS.out();return null}
- return{status:me.status,end:me.end_date,name:me.company,trial:me.type!=="Paid",server:true}}
+ const me=(await CS.rest("customers?select=company,status,start_date,end_date,type,duration,coverage,states&id=eq."+CS.user().id))[0];if(!me){CS.out();return null}
+ return{status:me.status,end:me.end_date,name:me.company,trial:me.type!=="Paid",server:true,plan:{type:me.type,dur:me.duration,cov:me.coverage,states:me.states||[],start:me.start_date,end:me.end_date}}}
 async function tryBundle(id,pw){const h=await sha(id.toLowerCase()),e=(window.AW_CUSTOMERS||[]).find(x=>x.i===h);if(!e)return null;
  try{const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]),key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64d(e.s),iterations:150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
   const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.v)},key,b64d(e.c))));return{status:"Active",...d}}catch(x){return null}}
 function setLeads(a){P.splice(0,P.length,...a.map(l=>({...l,cost:+l.cost||0,cats:l.cats||(l.category?[l.category]:[])})));MAXC=Math.max(1,...P.map(p=>p.cost));CFG.forEach(c=>SEL[c[0]].clear());buildFilters()}
-function authUI(){$("auth").textContent=sess?"Logout":"Login";$("who").textContent=sess?sess.name:"";$("xbtn").hidden=!sess||!!sess.trial}
+function authUI(){$("auth").textContent=sess?"Logout":"Login";$("who").textContent=sess?sess.name:"";$("xbtn").hidden=!sess||!!sess.trial;planUI()}
+/* compact plan strip in the hero: plan, coverage, duration, end date and time left */
+const ymd=d=>{const [y,m,x]=String(d).slice(0,10).split("-").map(Number);return new Date(y,m-1,x)};
+function leftText(end){const t=new Date();t.setHours(0,0,0,0);const e=ymd(end),days=Math.round((e-t)/864e5);
+ if(days<0)return["Expired",days];if(days===0)return["Ends today",0];if(days<31)return[days+(days===1?" day":" days")+" left",days];
+ let m=(e.getFullYear()-t.getFullYear())*12+e.getMonth()-t.getMonth(),a=new Date(t);a.setMonth(a.getMonth()+m);if(a>e){m--;a=new Date(t);a.setMonth(a.getMonth()+m)}
+ const d=Math.round((e-a)/864e5);return[m+(m===1?" month":" months")+(d?" "+d+(d===1?" day":" days"):"")+" left",days]}
+function planUI(){const el=$("plan"),pl=sess&&(sess.plan||(sess.end?{type:sess.trial?"Trial":"Paid",end:sess.end}:null));
+ if(!pl||!pl.end){el.hidden=true;el.innerHTML="";return}
+ const tr=pl.type!=="Paid",cov=pl.cov?(/india/i.test(pl.cov)?"Pan India":pl.cov)+" plan":(tr?"Free trial":"Subscription");
+ const st=pl.states||[],area=st.length?" · "+st.slice(0,2).join(", ")+(st.length>2?" +"+(st.length-2):""):"";
+ const [txt,days]=leftText(pl.end),tot=pl.start?Math.max(1,(ymd(pl.end)-ymd(pl.start))/864e5):0,w=tot?Math.max(0,Math.min(100,days/tot*100)):0,warn=days<=7;
+ el.className="plan"+(warn?" warn":"");el.hidden=false;
+ el.innerHTML=`<span class="g"><span class="pt${tr?" tr":""}">${tr?"TRIAL":"PAID"}</span><span><b>${esc(cov)}</b>${esc(area)}${pl.dur?" · "+esc(pl.dur):""}</span></span>`+
+  `<span>Valid till <b>${dt(pl.end)}</b></span>`+
+  `<span class="left" title="${days>=0?days+" days remaining":"Plan expired"}">${tot?`<span class="pm" aria-hidden="true"><i style="--w:${w.toFixed(1)}%"></i></span>`:""}${txt}</span>`+
+  (warn?`<a class="rn" href="../plans.html">Renew</a>`:"")}
 const normRow=l=>({...l,cost:+l.cost||0,cats:l.cats||(l.category?[l.category]:[])});
 function params(){const sv=$("sort").value,d={"15":15,"30":30,"90":90,"180":180}[sv];
  return{q:$("q").value.trim(),sort:sv==="hi"||sv==="lo"?sv:"upd",days:d||null,state:[...SEL.state].sort(),city:[...SEL.city].sort(),status:[...SEL.status].sort(),cost:[...SEL.cost].sort(),category:[...SEL.category].sort()}}
@@ -313,7 +342,7 @@ $("lf").addEventListener("submit",async e=>{e.preventDefault();const id=$("le").
  if(!r){$("lpe").textContent="Incorrect email or password.";return}
  if(r.status&&r.status!=="Active"){$("lpe").textContent="This account is not active. Please contact Askworx.";return}
  if(r.end&&r.end<new Date().toISOString().slice(0,10)){$("lpe").textContent="Your subscription has expired. Please contact Askworx to renew.";return}
- sess={id,name:r.name,end:r.end,trial:r.trial,server:r.server,leads:r.leads};try{sessionStorage.setItem(SK,JSON.stringify(sess))}catch(x){}
+ sess={id,name:r.name,end:r.end,trial:r.trial,server:r.server,leads:r.leads,plan:r.plan};try{sessionStorage.setItem(SK,JSON.stringify(sess))}catch(x){}
  $("lp").value="";$("ldlg").close();applySess()});
 const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u=>{let c=~0;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(~c)>>>0};
@@ -384,7 +413,7 @@ $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();run
  if(sess)applySess();else{authUI();$("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><h3>Loading your project leads…</h3><p>Fetching the latest projects in your plan.</p></div>'}
  try{const r=await loadSb();const today=new Date().toISOString().slice(0,10);
   if(!r||r.status!=="Active"||(r.end&&r.end<today)){CS.out();sess=null;try{sessionStorage.removeItem(SK)}catch(e){}location.replace("../login.html");return}
-  sess={id:(CS.user()||{}).email,name:r.name,end:r.end,trial:!!r.trial,server:true};try{sessionStorage.setItem(SK,JSON.stringify(sess))}catch(x){}applySess()}
+  sess={id:(CS.user()||{}).email,name:r.name,end:r.end,trial:!!r.trial,server:true,plan:r.plan};try{sessionStorage.setItem(SK,JSON.stringify(sess))}catch(x){}applySess()}
  catch(x){if(x&&x.status===401){CS.out();sess=null;try{sessionStorage.removeItem(SK)}catch(e){}location.replace("../login.html");return}
   if(!sess)$("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="alert"><h3>We could not load your projects</h3><p>Please check your internet connection and try again.</p><button class="btn gold" onclick="location.reload()">Try again</button></div>'}
 })();
