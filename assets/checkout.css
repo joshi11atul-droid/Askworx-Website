@@ -124,7 +124,7 @@ dialog.cx-sp{width:min(520px,100% - 24px)}
 
 /* ---- Free-trial header: premium navy band with a "3 days free" seal ---- */
 .cx form{--pt:28px;--px:clamp(18px,4vw,34px)}
-.cx-inline form{--pt:clamp(20px,3vw,28px);--px:var(--pt)}
+.cx-inline form{--pt:clamp(18px,2.4vw,24px);--px:var(--pt)}
 #demo .formcard{overflow:hidden}
 .cx-h.tr{position:relative;align-items:center;margin:calc(-1 * var(--pt)) calc(-1 * var(--px)) 18px;padding:calc(var(--pt) + 2px) var(--px) 22px;color:#fff;
  background:radial-gradient(420px 200px at 100% 0%,rgba(226,184,115,.28),transparent 70%),linear-gradient(135deg,#2F2752 0%,#3E3470 100%)}
@@ -140,3 +140,37 @@ dialog.cx-sp{width:min(520px,100% - 24px)}
 .cx-seal b{font:700 1.9rem/1 var(--display)}
 .cx-seal small{font:800 .62rem/1.1 var(--body);letter-spacing:.08em;text-transform:uppercase}
 @media (max-width:520px){.cx-seal{display:none}.cx-perks li{font-size:.74rem}}
+
+/* ---- Home-page trial card: compact so the whole step fits one screen ---- */
+.cx-inline .cx-h.tr{padding:18px var(--px) 16px;margin-bottom:14px}
+.cx-inline .cx-h.tr h2{font-size:1.45rem;margin:.3em 0 .2em}
+.cx-inline .cx-h.tr p.muted{font-size:.88rem;line-height:1.45}
+.cx-inline .cx-perks{margin-top:10px;gap:6px}
+.cx-inline .cx-perks li{padding:5px 10px;font-size:.76rem}
+.cx-inline .cx-seal{width:68px;height:68px}.cx-inline .cx-seal b{font-size:1.5rem}.cx-inline .cx-seal small{font-size:.56rem}
+.cx-inline .cx-steps{margin:0;gap:6px}
+.cx-inline .cx-steps li{padding:6px 11px;font-size:.78rem}
+.cx-inline .cx-steps i{width:19px;height:19px;font-size:.68rem}
+.cx-inline section{margin-top:14px}
+.cx-inline section>h3{margin-bottom:8px;padding-bottom:6px;font-size:.72rem}
+.cx-inline .cx-cov{margin-bottom:10px;gap:8px}
+.cx-inline .cx-opt{padding:8px 12px;border-radius:12px}
+.cx-inline .cx-opt small{font-size:.76rem}
+.cx-inline .cx-lab{font-size:.86rem;margin-bottom:6px}
+.cx-inline .cx-chip{padding:6px 11px;font-size:.82rem}
+.cx-inline .cx-f{margin-top:14px}
+@media (min-width:1000px){.cx-inline .cx-pc{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:start}}
+.cx-inline .err:empty{display:none}
+.cx-inline .cx-pc .cx-chips{margin-bottom:0}
+.cx-inline .cx-pc .cx-pick{margin-bottom:0}
+.cx-inline .cx-h.tr{padding-top:16px;padding-bottom:14px}
+@media (min-width:1000px){.cx-inline .cx-pc{grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr)}.cx-inline .cx-cats .cx-chip{padding:6px 10px}}
+@media (max-width:640px){
+ .cx-inline .cx-h.tr p.muted{display:none}
+ .cx-inline .cx-h.tr h2{font-size:1.35rem}
+ .cx-inline .cx-cov{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cx-inline .cx-opt{padding:8px 9px;text-align:center}
+ .cx-inline .cx-opt b{font-size:.86rem}
+ .cx-inline .cx-opt small{display:none}
+ .cx-inline .cx-pc>*+*{margin-top:12px}
+}
