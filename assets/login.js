@@ -34,9 +34,9 @@ setRole(role);
 document.querySelectorAll('[data-show]').forEach(b=>b.addEventListener('click',()=>{const i=$(b.dataset.show),s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show';b.setAttribute('aria-label',s?'Hide password':'Show password')}));
 
 /* ---- already signed in? ---- */
-try{if(sessionStorage.getItem('aw_admin_msg')!==null){sessionStorage.removeItem('aw_admin_msg');if(!sessionStorage.getItem('aw_sb_admin'))msg($('lmsg'),'info','Please sign in with an administrator account to open the admin panel.')}}catch(e){}
-try{if($('lmsg').classList.contains('show'));else if(sessionStorage.getItem('aw_sb_admin'))msg($('lmsg'),'info','You are already signed in as an administrator. <a href="admin/">Open the admin panel</a>.');
- else if(sessionStorage.getItem('aw_sb'))msg($('lmsg'),'info','You are already signed in. <a href="portal/">Open my project leads</a>.')}catch(e){}
+try{if(sessionStorage.getItem('aw_admin_msg')!==null){sessionStorage.removeItem('aw_admin_msg');if(!AWSB.peek('aw_sb_admin'))msg($('lmsg'),'info','Please sign in with an administrator account to open the admin panel.')}}catch(e){}
+try{if($('lmsg').classList.contains('show'));else if(AWSB.peek('aw_sb_admin'))msg($('lmsg'),'info','You are already signed in as an administrator. <a href="admin/">Open the admin panel</a>.');
+ else if(AWSB.peek('aw_sb'))msg($('lmsg'),'info','You are already signed in. <a href="portal/">Open my project leads</a>.')}catch(e){}
 
 /* ---- sign in ---- */
 forms.login.addEventListener('submit',async e=>{e.preventDefault();const em=$('le'),pw=$('lp'),btn=$('lgo'),m=$('lmsg');clear(m);
@@ -46,7 +46,7 @@ forms.login.addEventListener('submit',async e=>{e.preventDefault();const em=$('l
  try{
   if(role==='admin'){const A=AWSB('aw_sb_admin');await A.signIn(email,pw.value);
    if(!A.isAdmin()){A.out();throw new Error('This account does not have administrator access. Use Public login instead.')}
-   try{sessionStorage.removeItem('aw_sb');sessionStorage.removeItem('aw_session')}catch(x){}
+   try{AWSB('aw_sb').out();sessionStorage.removeItem('aw_session')}catch(x){}
    msg(m,'ok','Signed in. Opening the admin panel…');location.href='admin/';return}
   const C=AWSB('aw_sb');await C.signIn(email,pw.value);
   if(C.isAdmin()){C.out();throw new Error('This is an administrator account. Use the “Admin login” link at the bottom of this page.')}

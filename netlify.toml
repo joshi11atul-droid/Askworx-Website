@@ -13,9 +13,15 @@
   for = "/admin/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
-    Cache-Control = "no-store"
+    Cache-Control = "no-cache"
 
 [[headers]]
   for = "/portal/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+# Images, icons and the theme file rarely change: let browsers keep them
+[[headers]]
+  for = "/assets/media/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
