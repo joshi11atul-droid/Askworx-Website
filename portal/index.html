@@ -198,6 +198,8 @@ body.drawer .scrim{display:block;position:fixed;inset:0;background:rgba(20,18,31
 const IC={doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',chev:'<path d="m9 6 6 6-6 6"/>',hash:'<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>',inr:'<path d="M6 4h12M6 9h12M6 4c6 0 6 10 0 10l8 6"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',box:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',map:'<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/>',bld:'<path d="M4 21V5l8-2v18M12 9h8v12M7 9h2M7 13h2M7 17h2"/>',usr:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',ph:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
 const P=[];
+/* Server mode (Supabase login): the database filters, sorts and pages; the browser only ever holds the chunks it has opened. */
+const CHUNK=100,SRV={on:false,ready:false,opts:null,sig:"",chunks:new Map(),total:null,byId:new Map(),facets:new Map(),req:0};
 const dt=s=>new Date(s).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
 const COST=[["Under ₹100 Cr",c=>c<100],["₹100 – 500 Cr",c=>c>=100&&c<500],["₹500 – 1,000 Cr",c=>c>=500&&c<1000],["Above ₹1,000 Cr",c=>c>=1000]];
 const CFG=[["state","State",1],["city","City",0],["status","Project Status",1],["cost","Project Cost Range",0],["category","Project Category",0]];
@@ -206,7 +208,7 @@ const $=id=>document.getElementById(id);
 const fmt=c=>c?"₹"+(+c).toLocaleString("en-IN")+" Cr":"–";
 const esc=s=>s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const val=(p,k)=>k==="cost"?(COST.find(x=>x[1](+p.cost||0))||COST[0])[0]:k==="category"?(p.cats||[]):p[k];
-function opts(k){return k==="cost"?COST.map(x=>x[0]):[...new Set(P.flatMap(p=>[].concat(val(p,k))).filter(Boolean))].sort()}
+function opts(k){if(SRV.on)return k==="cost"?COST.map(x=>x[0]):Object.keys((SRV.opts||{})[k]||{}).sort();return k==="cost"?COST.map(x=>x[0]):[...new Set(P.flatMap(p=>[].concat(val(p,k))).filter(Boolean))].sort()}
 function buildFilters(){
   $("filters").innerHTML=CFG.map(([k,l,o])=>`<details ${o?"open":""}><summary>${l}</summary><div class="opts">${opts(k).map(v=>`<label class="opt"><input type="checkbox" data-k="${k}" value="${esc(v)}"><span>${esc(v)}</span><span class="n" data-n="${k}|${esc(v)}"></span></label>`).join("")}</div></details>`).join("");
 }
@@ -221,8 +223,9 @@ let MAXC=1;
 const isNew=p=>(Date.now()-Date.parse(p.upd))/864e5<=15,sc=p=>p.status.replace(/ /g,"-");
 const cell=(l,v,x="",e="")=>`<div class="cell ${x}"><small class="lbl">${l}</small><b title="${esc(String(v))}">${esc(String(v))}</b>${e}</div>`;
 function tile(p,i){return `<div class="tile a-${sc(p)}${shown.has(p.code)?"":" fresh"}" style="--i:${Math.min(i,10)}" role="button" tabindex="0" aria-label="Open details: ${esc(p.title)}" onclick="openLead('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLead('${p.id}')}"><div class="tt"><div><small class="lbl">Title</small><h3 title="${esc(p.title)}">${esc(p.title)}</h3></div><div class="tr"><span class="go">View details ${ic("chev")}</span>${isNew(p)?'<span class="new">Project update</span>':""}<span class="badge s-${sc(p)}">${p.status}</span></div></div><div class="cells">${cell("Project Code",p.code)}${cell("Project Value",fmt(p.cost),"val",`<div class="vb"><i style="--w:${Math.max(6,Math.round(p.cost/MAXC*100))}%"></i></div>`)}${cell("State",p.state)}${cell("City",p.city)}${cell("Updated Date",dt(p.upd))}</div></div>`}
+const LK=id=>SRV.byId.get(id)||P.find(x=>x.id===id);
 function openLead(c){
-  const p=P.find(x=>x.id===c);if(!p)return;let d=0;
+  const p=LK(c);if(!p)return;let d=0;
   const pc=(l,v,ico,k="")=>`<div class="${k}" style="--d:${d++}"><span class="ic">${ic(ico)}</span><div><small class="lbl">${l}</small><b>${esc(String(v||"–"))}</b></div></div>`;
   $("dbody").innerHTML=`<div class="ban a-${sc(p)}"><div><small>Project Code</small><strong>${esc(p.code)}</strong></div><div><small>Status</small><span class="stat"><i class="dot"></i>${p.status}</span></div><div><small>Updated Date</small><strong>${dt(p.upd)}</strong></div><button class="x" onclick="$('dlg').close()" aria-label="Close">✕</button></div><div class="pb"><div class="pop">${pc("Title",p.title,"hash","s3 ttl")}${pc("Industry",p.industry,"bld","s3")}${pc("Project Value",p.cost?fmt(p.cost):"","inr","val")}${pc("Product",p.product,"box")}${pc("Capacity",p.cap,"box")}${pc("Country",p.country,"map")}${pc("State",p.state,"map")}${pc("City",p.city,"pin")}${pc("Place of Work",p.place,"pin","s3")}<div class="cd" style="--d:${d++}"><span class="ic">${ic("ph")}</span><div><small class="lbl">Contact Details</small><b class="ct">${esc(p.contact||"–")}</b></div></div>${pc("Contractor",p.contractor,"bld")}${pc("Constructor",p.constr,"bld")}${pc("Architect",p.architect,"usr")}${pc("Expected date of Closure",p.close?dt(p.close):"","cal")}${pc("Category",(p.cats||[]).join(", "),"hash","s2")}${pc("Project Details",p.details,"doc","s3 ct")}</div></div>`;
   if(!$("dlg").open)$("dlg").showModal();
@@ -241,13 +244,54 @@ async function trySb(id,pw){let s;try{s=await CS.signIn(id,pw)}catch(x){return x
  return loadSb()}
 async function loadSb(){if(CS.isAdmin()){CS.out();return null}
  const me=(await CS.rest("customers?select=company,status,end_date,type&id=eq."+CS.user().id))[0];if(!me){CS.out();return null}
- const pr=await CS.all("projects?select=id,data&order=id");return{status:me.status,end:me.end_date,name:me.company,trial:me.type!=="Paid",leads:pr.map(p=>({...p.data,id:p.id}))}}
+ return{status:me.status,end:me.end_date,name:me.company,trial:me.type!=="Paid",server:true}}
 async function tryBundle(id,pw){const h=await sha(id.toLowerCase()),e=(window.AW_CUSTOMERS||[]).find(x=>x.i===h);if(!e)return null;
  try{const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]),key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64d(e.s),iterations:150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
   const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.v)},key,b64d(e.c))));return{status:"Active",...d}}catch(x){return null}}
 function setLeads(a){P.splice(0,P.length,...a.map(l=>({...l,cost:+l.cost||0,cats:l.cats||(l.category?[l.category]:[])})));MAXC=Math.max(1,...P.map(p=>p.cost));CFG.forEach(c=>SEL[c[0]].clear());buildFilters()}
 function authUI(){$("auth").textContent=sess?"Logout":"Login";$("who").textContent=sess?sess.name:"";$("xbtn").hidden=!sess||!!sess.trial}
-function applySess(){setLeads(sess?sess.leads:[]);authUI();shown=new Set();render()}
+const normRow=l=>({...l,cost:+l.cost||0,cats:l.cats||(l.category?[l.category]:[])});
+function params(){const sv=$("sort").value,d={"15":15,"30":30,"90":90,"180":180}[sv];
+ return{q:$("q").value.trim(),sort:sv==="hi"||sv==="lo"?sv:"upd",days:d||null,state:[...SEL.state].sort(),city:[...SEL.city].sort(),status:[...SEL.status].sort(),cost:[...SEL.cost].sort(),category:[...SEL.category].sort()}}
+const rpc=b=>CS.rest("rpc/portal_query",{method:"POST",body:{p:b}});
+async function srvInit(){SRV.on=true;CFG.forEach(c=>SEL[c[0]].clear());SRV.chunks=new Map();SRV.byId=new Map();SRV.facets=new Map();SRV.sig="";SRV.total=null;
+ $("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><h3>Loading your project leads…</h3><p>Fetching the latest projects in your plan.</p></div>';
+ const base={q:"",sort:"upd",days:null,state:[],city:[],status:[],cost:[],category:[]};
+ const [f,r0]=await Promise.all([rpc({...base,mode:"facets"}),rpc({...base,mode:"rows",offset:0,limit:CHUNK})]);
+ SRV.opts=f;SRV.facets.set(JSON.stringify(base),f);SRV.sig=JSON.stringify(base);SRV.total=r0.total;SRV.chunks.set(0,r0.rows.map(normRow));r0.rows.forEach(r=>SRV.byId.set(r.id,normRow(r)));
+ buildFilters();SRV.ready=true}
+async function getChunk(par,i){if(SRV.chunks.has(i))return SRV.chunks.get(i);
+ const r=await rpc({...par,mode:"rows",offset:i*CHUNK,limit:CHUNK});if(JSON.stringify(par)!==SRV.sig)return r.rows.map(normRow);
+ const rows=r.rows.map(normRow);SRV.total=r.total;SRV.chunks.set(i,rows);rows.forEach(x=>SRV.byId.set(x.id,x));return rows}
+async function pageRows(par,pg){const a=(pg-1)*PER,b=pg*PER-1,out=[];
+ for(let i=Math.floor(a/CHUNK);i<=Math.floor(b/CHUNK);i++){const ch=await getChunk(par,i);for(let k=Math.max(a,i*CHUNK);k<=Math.min(b,i*CHUNK+ch.length-1);k++)out.push(ch[k-i*CHUNK])}
+ return out}
+function applySess(){authUI();shown=new Set();
+ if(sess&&sess.server){if(SRV.ready){render();return}(SRV.p=SRV.p||srvInit()).then(render).catch(srvFail);return}
+ SRV.on=false;setLeads(sess?sess.leads:[]);render()}
+function srvFail(x){if(x&&x.status===401){CS.out();sess=null;try{sessionStorage.removeItem(SK)}catch(e){}location.replace("../login.html");return}
+ $("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="alert"><h3>We could not load your projects</h3><p>Please check your internet connection and try again.</p><button class="btn gold" onclick="location.reload()">Try again</button></div>'}
+async function renderSrv(){
+ const my=++SRV.req,par=params(),sig=JSON.stringify(par);
+ if(sig!==SRV.sig){SRV.sig=sig;SRV.chunks=new Map();SRV.total=null}
+ const cached=SRV.chunks.has(Math.floor((PG-1)*PER/CHUNK));
+ if(!cached)$("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><h3>Loading…</h3></div>';
+ try{
+  let rows=await pageRows(par,PG);if(my!==SRV.req)return;
+  const total=SRV.total||0,pages=Math.max(1,Math.ceil(total/PER));
+  if(PG>pages){PG=pages;rows=await pageRows(par,PG);if(my!==SRV.req)return}
+  if(PG<1)PG=1;
+  $("cnt").textContent=total;$("xbtn").disabled=!total;
+  $("grid").innerHTML=total?rows.map((p,i)=>tile(p,i)).join(""):`<div class="empty" style="grid-column:1/-1"><h3>No matching projects</h3><p>Try a different keyword or remove a few filters.</p><button class="btn gold" onclick="resetAll()">Reset Filters</button></div>`;
+  const ch=[];CFG.forEach(([k])=>SEL[k].forEach(v=>ch.push(`<button class="chip" data-k="${k}" data-v="${esc(v)}">${esc(v)} ✕</button>`)));
+  $("chips").innerHTML=ch.join("");shown=new Set(rows.map(p=>p.code));pgbar(total,pages);
+  /* filter counts for the current search come in the background; the list never waits for them */
+  let f=SRV.facets.get(sig);if(!f){try{f=await rpc({...par,mode:"facets"});SRV.facets.set(sig,f)}catch(e){f=null}}
+  if(my!==SRV.req||!f)return;
+  document.querySelectorAll("[data-n]").forEach(e=>{const [k,v]=e.dataset.n.split("|");const vv=v.replace(/&amp;/g,"&");e.textContent=(f[k]||{})[vv]||0});
+  /* warm the next block of 100 so paging onward feels instant */
+  const nx=Math.floor((PG*PER)/CHUNK);if(nx*CHUNK<total&&!SRV.chunks.has(nx))getChunk(par,nx).catch(()=>{})
+ }catch(x){if(my===SRV.req)srvFail(x)}}
 $("auth").addEventListener("click",()=>{if(sess||CS.session()){sess=null;CS.out();try{sessionStorage.removeItem(SK)}catch(e){}}location.href="../login.html"});
 $("lc").addEventListener("click",()=>$("ldlg").close());
 $("lfg").addEventListener("click",async e=>{e.preventDefault();const id=$("le").value.trim();if(!/^\S+@\S+\.\S+$/.test(id)){$("lee").textContent="Enter your email address first.";return}
@@ -263,7 +307,7 @@ $("lf").addEventListener("submit",async e=>{e.preventDefault();const id=$("le").
  if(!r){$("lpe").textContent="Incorrect email or password.";return}
  if(r.status&&r.status!=="Active"){$("lpe").textContent="This account is not active. Please contact Askworx.";return}
  if(r.end&&r.end<new Date().toISOString().slice(0,10)){$("lpe").textContent="Your subscription has expired. Please contact Askworx to renew.";return}
- sess={id,name:r.name,end:r.end,leads:r.leads};try{sessionStorage.setItem(SK,JSON.stringify(sess))}catch(x){}
+ sess={id,name:r.name,end:r.end,trial:r.trial,server:r.server,leads:r.leads};try{sessionStorage.setItem(SK,JSON.stringify(sess))}catch(x){}
  $("lp").value="";$("ldlg").close();applySess()});
 const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u=>{let c=~0;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(~c)>>>0};
@@ -285,10 +329,14 @@ function makeXlsx(head,rows,widths){const cell=(v,r,c,st)=>typeof v==="number"?`
  ["xl/_rels/workbook.xml.rels",H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
  ["xl/styles.xml",H+`<styleSheet ${NS}><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2E2751"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
  ["xl/worksheets/sheet1.xml",sheet]])}
-$("xbtn").addEventListener("click",()=>{if(!sess||sess.trial||!CUR.length)return;const head=["Project Code","Project Title","Status","Industry","Project Value (₹ Cr)","Product","Capacity","Country","State","City","Place of Work","Contact Details","Contractor","Constructor","Architect","Expected Closure Date","Updated Date","Category","Project Details"],
- rows=CUR.map(p=>[p.code,p.title,p.status,p.industry||"",p.cost||0,p.product||"",p.cap||"",p.country||"",p.state||"",p.city||"",p.place||"",p.contact||"",p.contractor||"",p.constr||"",p.architect||"",p.close?dt(p.close):"",dt(p.upd),(p.cats||[]).join(", "),p.details||""]);
+async function allRows(){const par=params(),out=[];for(let o=0;;o+=500){const r=await rpc({...par,mode:"rows",offset:o,limit:500});out.push(...r.rows.map(normRow));if(out.length>=r.total||!r.rows.length)break}return out}
+$("xbtn").addEventListener("click",async()=>{if(!sess||sess.trial||(!sess.server&&!CUR.length))return;const b=$("xbtn"),lab=b.textContent;let src=CUR;
+ if(sess.server){b.disabled=true;b.textContent="Preparing…";try{src=await allRows()}catch(e){b.disabled=false;b.textContent=lab;alert("Could not prepare the export. Please try again.");return}b.disabled=false;b.textContent=lab}
+ if(!src.length)return;const head=["Project Code","Project Title","Status","Industry","Project Value (₹ Cr)","Product","Capacity","Country","State","City","Place of Work","Contact Details","Contractor","Constructor","Architect","Expected Closure Date","Updated Date","Category","Project Details"],
+ rows=src.map(p=>[p.code,p.title,p.status,p.industry||"",p.cost||0,p.product||"",p.cap||"",p.country||"",p.state||"",p.city||"",p.place||"",p.contact||"",p.contractor||"",p.constr||"",p.architect||"",p.close?dt(p.close):"",dt(p.upd),(p.cats||[]).join(", "),p.details||""]);
  const a=document.createElement("a");a.href=URL.createObjectURL(makeXlsx(head,rows,[14,46,18,30,16,26,16,12,16,16,28,50,24,24,24,16,14,28,60]));a.download="askworx-project-leads-"+new Date().toISOString().slice(0,10)+".xlsx";document.body.append(a);a.click();a.remove()});
 function render(){
+  if(sess&&sess.server)return renderSrv();
   if(!sess){CUR=[];$("cnt").textContent=0;$("chips").innerHTML="";$("grid").innerHTML=`<div class="empty" style="grid-column:1/-1"><h3>Please login to view your project leads</h3><p>Your Askworx login shows the upcoming projects included in your subscription.</p><a class="btn gold" href="../login.html">Login</a></div>`;document.querySelectorAll("[data-n]").forEach(e=>e.textContent="");$("xbtn").hidden=true;return}
   let L=P.filter(p=>match(p));
   const s=$("sort").value;
@@ -318,14 +366,14 @@ function resetAll(){CFG.forEach(([k])=>SEL[k].clear());document.querySelectorAll
 buildFilters();
 $("filters").addEventListener("change",e=>{const i=e.target;const v=i.value.replace(/&amp;/g,"&");i.checked?SEL[i.dataset.k].add(v):SEL[i.dataset.k].delete(v);PG=1;render()});
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const v=b.dataset.v.replace(/&amp;/g,"&");SEL[b.dataset.k].delete(v);document.querySelectorAll("#filters input").forEach(i=>{if(i.dataset.k===b.dataset.k&&i.value.replace(/&amp;/g,"&")===v)i.checked=false});PG=1;render()});
-$("q").addEventListener("input",()=>{PG=1;render()});$("sort").addEventListener("change",()=>{PG=1;render()});$("reset").addEventListener("click",resetAll);
+let qt=0;$("q").addEventListener("input",()=>{PG=1;clearTimeout(qt);qt=setTimeout(render,SRV.on?250:0)});$("sort").addEventListener("change",()=>{PG=1;render()});$("reset").addEventListener("click",resetAll);
 /* Signed in on the Login page (Supabase): always load the latest projects from the database so admin changes show up straight away. */
 (async function boot(){
  if(!CS.session()){applySess();return}
  if(sess)applySess();else{authUI();$("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><h3>Loading your project leads…</h3><p>Fetching the latest projects in your plan.</p></div>'}
  try{const r=await loadSb();const today=new Date().toISOString().slice(0,10);
   if(!r||r.status!=="Active"||(r.end&&r.end<today)){CS.out();sess=null;try{sessionStorage.removeItem(SK)}catch(e){}location.replace("../login.html");return}
-  sess={id:(CS.user()||{}).email,name:r.name,end:r.end,trial:!!r.trial,leads:r.leads};try{sessionStorage.setItem(SK,JSON.stringify(sess))}catch(x){}applySess()}
+  sess={id:(CS.user()||{}).email,name:r.name,end:r.end,trial:!!r.trial,server:true};try{sessionStorage.setItem(SK,JSON.stringify(sess))}catch(x){}applySess()}
  catch(x){if(x&&x.status===401){CS.out();sess=null;try{sessionStorage.removeItem(SK)}catch(e){}location.replace("../login.html");return}
   if(!sess)$("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="alert"><h3>We could not load your projects</h3><p>Please check your internet connection and try again.</p><button class="btn gold" onclick="location.reload()">Try again</button></div>'}
 })();
