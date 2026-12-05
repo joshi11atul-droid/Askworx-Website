@@ -461,3 +461,9 @@ figure.quote{margin:0}.ticks+p{margin-top:16px}
 .rsplit .tline h3{font-size:.94rem}
 .rsplit .orbit{width:min(100%,430px)}
 @media (max-width:900px){.rsplit .orbit{width:min(100%,340px)}}
+
+/* ---- Trial section: wider form column, everything on one screen ---- */
+#demo{padding:clamp(36px,6vh,64px) 0}
+@media (min-width:901px){#demo .split{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,4vw,48px)}}
+#demo .split>.reveal h2{font-size:clamp(1.6rem,2.6vw,2.3rem)}
+#demo .formcard{padding:clamp(18px,2.4vw,24px)}
