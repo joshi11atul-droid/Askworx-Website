@@ -104,14 +104,6 @@ dialog.cx[open]{animation:cxIn .28s cubic-bezier(.2,.7,.2,1)}
 .cx-inline .cx-msg.show{margin-top:12px}
 .cx-inline .cx-sum{display:none}
 
-dialog.cx-sp{width:min(520px,100% - 24px)}
-.cx-sp-in{padding:24px clamp(18px,4vw,28px) 22px}
-.cx-sp .cx-h h2{font-size:1.5rem}
-.cx-sp #sp-q{width:100%;min-height:44px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;color:var(--ink);background:#fff;margin-top:6px}
-.cx-sp #sp-q:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 4px rgba(47,39,82,.12)}
-.cx-splist{max-height:min(46vh,340px)}
-.cx-sp .cx-f .btn{min-width:140px}
-.cx-choose{min-height:36px;padding:6px 14px;font-size:.85rem}
 .cx-otp{margin-top:-4px}
 .cx-otprow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .cx-otprow input{width:170px;min-height:44px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;font:600 1.05rem/1 var(--body);letter-spacing:.2em;color:var(--ink);background:#fff}
@@ -121,3 +113,13 @@ dialog.cx-sp{width:min(520px,100% - 24px)}
 .cx-otpmsg.bad{color:var(--err)}
 .cx-ver{display:inline-block;padding:7px 14px;border-radius:999px;background:#E3F3EA;color:var(--ok);font-weight:700;font-size:.88rem}
 @media (max-width:640px){.cx-steps li{padding:7px 10px;font-size:.76rem}.cx-steps{gap:6px}}
+.cx-ddb{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:600 .97rem/1.2 var(--body);cursor:pointer;text-align:left}
+.cx-ddb:hover{border-color:var(--bronze)}
+.cx-ddb:focus-visible,.cx-ddb.open{outline:none;border-color:var(--indigo);box-shadow:0 0 0 4px rgba(47,39,82,.12)}
+.cx-ddb i{font-style:normal;transition:transform .2s}.cx-ddb.open i{transform:rotate(180deg)}
+.cx-pick.bad .cx-ddb{border-color:var(--err)}
+.cx-ddp{margin-top:8px;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg2,#FBF8F3);box-shadow:0 12px 28px rgba(47,39,82,.10)}
+.cx-ddp[hidden]{display:none}
+.cx-ddp .cx-list{max-height:min(34vh,220px);margin-top:8px}
+.cx-ddp .cx-msg{margin-top:8px}
+.cx-pick .cx-chips{margin:10px 0 0}.cx-pick .cx-chips:empty{display:none}

@@ -18,7 +18,7 @@ const addDays=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);r
 const addMonths=(s,n)=>{const d=new Date(s+'T00:00:00'),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)};
 const fmtD=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'';
 const states=()=>window.AW_STATES||[];
-let PLANS=null,dlg=null,S=null,rzp=null,lastFocus=null,OTPREQ=null,sp=null;
+let PLANS=null,dlg=null,S=null,rzp=null,lastFocus=null,OTPREQ=null;
 
 async function loadPlans(){if(PLANS)return PLANS;
  try{if(!window.AWPUB)throw 0;PLANS=await AWPUB.get('plans?select=id,name,price_6m,price_1y,price_2y,active&active=eq.true')}catch(e){try{PLANS=JSON.parse($('#plans-default')?.textContent||'[]')}catch(x){PLANS=[]}}
@@ -30,9 +30,10 @@ function fresh(o){const p=o.prefill||{};return{mode:o.mode,coverage:o.coverage||
 /* ---------- dialog shell ---------- */
 let popup=null,wired=new WeakSet();
 function wire(el){if(wired.has(el))return;wired.add(el);
- el.addEventListener('click',onClick);el.addEventListener('input',onInput);el.addEventListener('change',onInput);el.addEventListener('submit',e=>{e.preventDefault();go()});el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cx-otpcode'){e.preventDefault();otpVerify()}})}
+ el.addEventListener('click',onClick);el.addEventListener('input',onInput);el.addEventListener('change',onInput);el.addEventListener('submit',e=>{e.preventDefault();go()});el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cx-otpcode'){e.preventDefault();otpVerify()}else if(e.target.id==='cx-ddq'&&e.key==='Enter')e.preventDefault();else if(e.key==='Escape'&&S&&S.dd){e.preventDefault();e.stopPropagation();ddSet(false);const b=document.querySelector('.cx-ddb');b&&b.focus()}})}
+document.addEventListener('click',e=>{if(S&&S.dd&&!e.composedPath().some(n=>n.id==='cx-pick'))ddSet(false)});
 function ensure(){if(popup){dlg=popup;return}popup=dlg=document.createElement('dialog');dlg.className='cx';dlg.setAttribute('aria-labelledby','cx-title');document.body.append(dlg);
- dlg.addEventListener('cancel',e=>{if(S&&S.busy)e.preventDefault()});
+ dlg.addEventListener('cancel',e=>{if(S&&S.busy)e.preventDefault();else if(S&&S.dd){e.preventDefault();ddSet(false)}});
  dlg.addEventListener('close',()=>{if(S&&S.view==='done'&&S.form)try{S.form.reset()}catch(e){}const was=S&&S.form;S=null;lastFocus&&lastFocus.focus&&lastFocus.focus();remountInline()});
  wire(dlg);
  dlg.addEventListener('mousedown',e=>{if(e.target===dlg&&!(S&&S.busy))dlg.close()})}
@@ -49,31 +50,22 @@ function close(){if(dlg===inlineHost)return;dlg&&dlg.open&&dlg.close();document.
 
 /* ---------- views ---------- */
 const fld=(k,l,o={})=>`<div class="fld${S.errs[k]?' bad':''}${o.full?' full':''}"><label for="cx-${k}">${l}${o.req?' <span class="req" aria-hidden="true">*</span>':o.opt?' <span class="opt">(optional)</span>':''}</label><input id="cx-${k}" data-k="${k}" type="${o.type||'text'}" value="${esc(S[k])}" maxlength="${o.max||200}" ${o.ac?`autocomplete="${o.ac}"`:''} ${o.im?`inputmode="${o.im}"`:''} ${o.req?'required aria-required="true"':''} ${S.errs[k]?`aria-invalid="true" aria-describedby="cx-e-${k}"`:''}><span class="err" id="cx-e-${k}" aria-live="polite">${esc(S.errs[k]||'')}</span></div>`;
+function ddList(){const multi=S.coverage==='Multi-State',q=(S.q||'').toLowerCase(),list=states().filter(x=>x.toLowerCase().includes(q));
+ return list.map(x=>`<li><label><input type="${multi?'checkbox':'radio'}" name="cx-state" data-a="st" value="${esc(x)}" ${S.states.includes(x)?'checked':''}> ${esc(x)}</label></li>`).join('')||'<li class="muted sm" style="padding:8px 10px">No matching state</li>'}
+const ddLabel=()=>{const multi=S.coverage==='Multi-State';return S.states.length?(multi?S.states.length+' selected':esc(S.states[0])):(multi?'Select states':'Select state')};
+const ddChips=()=>S.coverage==='Multi-State'&&S.states.length?S.states.map(s=>`<span class="cx-chip on">${esc(s)}<button type="button" data-a="unstate" data-v="${esc(s)}" aria-label="Remove ${esc(s)}">×</button></span>`).join(''):'';
 function pickHtml(){const multi=S.coverage==='Multi-State';
- if(S.coverage==='Pan India')return`<div class="cx-note" id="cx-pick">Your plan covers all ${states().length} states and union territories.</div>`;
- return`<div class="cx-pick${S.errs.states?' bad':''}" id="cx-pick"><div class="cx-lab">${multi?'Your states (2 to '+MAX_STATES+')':'Your state'} <span class="req" aria-hidden="true">*</span></div><div class="cx-chips">${S.states.map(s=>`<span class="cx-chip on">${esc(s)}<button type="button" data-a="unstate" data-v="${esc(s)}" aria-label="Remove ${esc(s)}">×</button></span>`).join('')||`<span class="muted sm">${multi?'No states selected yet':'No state selected yet'}</span>`}<button type="button" class="btn ghost sm cx-choose" data-a="statepop">${S.states.length?'Change':multi?'Choose states':'Choose state'}</button></div><span class="err" id="cx-e-states" aria-live="polite">${esc(S.errs.states||'')}</span></div>`}
-/* ---------- state pop-up ---------- */
-function spListHtml(){const multi=S.coverage==='Multi-State',q=(S.q||'').toLowerCase(),list=states().filter(x=>x.toLowerCase().includes(q));
- return list.map(x=>`<li><label><input type="${multi?'checkbox':'radio'}" name="sp-state" value="${esc(x)}" ${S.states.includes(x)?'checked':''}> ${esc(x)}</label></li>`).join('')||'<li class="muted sm" style="padding:8px 10px">No matching state</li>'}
-function spChips(){const c=document.getElementById('sp-chips'),n=document.getElementById('sp-count');if(c)c.innerHTML=S.states.map(x=>`<span class="cx-chip on">${esc(x)}<button type="button" data-sp="un" data-v="${esc(x)}" aria-label="Remove ${esc(x)}">×</button></span>`).join('')||'<span class="muted sm">Nothing selected yet</span>';if(n)n.textContent=S.states.length+' of '+MAX_STATES+' selected'}
-function spRender(){const multi=S.coverage==='Multi-State';
- sp.innerHTML=`<div class="cx-sp-in"><header class="cx-h"><div><span class="eyebrow">${multi?'Multi-State':'State'}</span><h2 id="sp-title" tabindex="-1">${multi?'Select up to '+MAX_STATES+' states':'Select your state'}</h2>${multi?'<p class="muted"><span id="sp-count"></span>. You need at least 2.</p>':''}</div><button type="button" class="cx-x" data-sp="done" aria-label="Close">×</button></header>
- ${multi?'<div class="cx-chips" id="sp-chips"></div>':''}<div class="cx-msg" id="sp-msg" role="alert"></div>
- <input type="search" id="sp-q" placeholder="Search a state…" autocomplete="off" aria-label="Search states"><ul class="cx-list cx-splist" id="sp-list">${spListHtml()}</ul>
- <footer class="cx-f"><button type="button" class="btn gold" data-sp="done">Done <span class="arr" aria-hidden="true">→</span></button></footer></div>`;if(multi)spChips()}
-function openStates(){if(!S||S.coverage==='Pan India')return;
- if(!sp){sp=document.createElement('dialog');sp.className='cx cx-sp';sp.setAttribute('aria-labelledby','sp-title');document.body.append(sp);
-  sp.addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b||!S)return;
-   if(b.dataset.sp==='done')sp.close();
-   else if(b.dataset.sp==='un'){S.states=S.states.filter(x=>x!==b.dataset.v);spChips();const li=document.getElementById('sp-list');if(li)li.innerHTML=spListHtml()}});
-  sp.addEventListener('input',e=>{if(e.target.id==='sp-q'&&S){S.q=e.target.value;document.getElementById('sp-list').innerHTML=spListHtml()}});
-  sp.addEventListener('change',e=>{const t=e.target;if(!S||t.name!=='sp-state')return;const m=document.getElementById('sp-msg');m.className='cx-msg';m.textContent='';
-   if(S.coverage==='Multi-State'){if(t.checked){if(S.states.length>=MAX_STATES){t.checked=false;m.className='cx-msg bad show';m.textContent='You can choose up to '+MAX_STATES+' states in Multi-State. For more, choose Pan India.';return}S.states=[...S.states,t.value]}else S.states=S.states.filter(x=>x!==t.value);spChips()}
-   else{S.states=[t.value];sp.close()}});
-  sp.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sp-q')e.preventDefault()});
-  sp.addEventListener('close',()=>{if(!S)return;S.q='';delete S.errs.states;const pk=document.getElementById('cx-pick');if(pk)pk.outerHTML=pickHtml();upd()});
-  sp.addEventListener('mousedown',e=>{if(e.target===sp)sp.close()})}
- S.q='';spRender();if(!sp.open)sp.showModal();const q=document.getElementById('sp-q');q&&q.focus()}
+ if(S.coverage==='Pan India')return`<div class="cx-note" id="cx-pick">All ${states().length} states and union territories included.</div>`;
+ return`<div class="cx-pick${S.errs.states?' bad':''}" id="cx-pick"><div class="cx-lab">${multi?'Your states (up to '+MAX_STATES+')':'Your state'} <span class="req" aria-hidden="true">*</span></div>
+ <button type="button" class="cx-ddb${S.dd?' open':''}" data-a="ddtoggle" aria-haspopup="listbox" aria-expanded="${!!S.dd}"><span id="cx-ddlab">${ddLabel()}</span><i aria-hidden="true">▾</i></button>
+ <div class="cx-ddp" id="cx-ddp" ${S.dd?'':'hidden'}><input type="search" id="cx-ddq" placeholder="Search state…" autocomplete="off" aria-label="Search states" value="${esc(S.q||'')}"><ul class="cx-list cx-splist" id="cx-ddl" role="listbox">${ddList()}</ul><div class="cx-msg" id="cx-ddmsg" role="alert"></div></div>
+ <div class="cx-chips" id="cx-ddchips">${ddChips()}</div><span class="err" id="cx-e-states" aria-live="polite">${esc(S.errs.states||'')}</span></div>`}
+function pickRefresh(){const l=document.getElementById('cx-ddlab'),c=document.getElementById('cx-ddchips'),u=document.getElementById('cx-ddl');if(l)l.innerHTML=ddLabel();if(c)c.innerHTML=ddChips();if(u)u.innerHTML=ddList()}
+function ddSet(open,focus){if(!S)return;S.dd=open;const p=document.getElementById('cx-ddp'),b=document.querySelector('.cx-ddb');if(!p||!b)return;p.hidden=!open;b.classList.toggle('open',open);b.setAttribute('aria-expanded',open);
+ if(open){const q=document.getElementById('cx-ddq');if(focus&&q)q.focus({preventScroll:true});p.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function ddPick(t){const m=document.getElementById('cx-ddmsg');m.className='cx-msg';m.textContent='';delete S.errs.states;const e=document.getElementById('cx-e-states');if(e)e.textContent='';const pk=document.getElementById('cx-pick');pk&&pk.classList.remove('bad');
+ if(S.coverage==='Multi-State'){if(t.checked){if(S.states.length>=MAX_STATES){t.checked=false;m.className='cx-msg bad show';m.textContent='Up to '+MAX_STATES+' states in Multi-State. For more, choose Pan India.';return}S.states=[...S.states,t.value]}else S.states=S.states.filter(x=>x!==t.value);pickRefresh()}
+ else{S.states=[t.value];pickRefresh();ddSet(false)}upd()}
 const catsHtml=()=>`<div class="cx-cats${S.errs.cats?' bad':''}" id="cx-cats" role="group" aria-labelledby="cx-catlab"><div class="cx-lab" id="cx-catlab">Category <span class="req" aria-hidden="true">*</span> <span class="muted sm">choose one or more</span></div><div class="cx-chips">${CATS.map(c=>`<button type="button" class="cx-chip tg${S.cats.includes(c)?' on':''}" data-a="cat" data-v="${c}" aria-pressed="${S.cats.includes(c)}">${S.cats.includes(c)?'✓ ':''}${c}</button>`).join('')}</div><span class="err" id="cx-e-cats" aria-live="polite">${esc(S.errs.cats||'')}</span></div>`;
 function trialSum(edit,end,states_){return`<div class="cx-sum cx-tsum" id="cx-sum" aria-live="polite"><div class="cx-tl"><span class="cx-badge">Free trial · ${TRIAL_DAYS} days</span>${edit?'<button type="button" class="cx-edit" data-a="back">Change plan</button>':''}</div><ul class="cx-tchips"><li><small>Plan</small><b>${esc(S.coverage)}</b></li><li><small>Coverage</small><b>${esc(states_)}</b></li><li><small>Category</small><b>${esc(S.cats.join(', ')||'Not chosen yet')}</b></li><li><small>Trial ends</small><b>${fmtD(end)}</b></li></ul><p class="cx-nopay">No payment needed. Trial accounts can view projects but cannot download Excel.</p></div>`}
 function sumHtml(edit){const paid=S.mode==='paid',price=paid?priceOf(S.coverage,S.duration):null,end=paid?addMonths(S.start,(DURS.find(d=>d[0]===S.duration)||[0,0,12])[2]):addDays(todayS(),TRIAL_DAYS);
@@ -83,21 +75,21 @@ function sumHtml(edit){const paid=S.mode==='paid',price=paid?priceOf(S.coverage,
  <div class="cx-total">${edit?'<button type="button" class="cx-edit" data-a="back">Change plan</button>':''}${paid?(price!=null?`<span class="cx-tax">Subtotal ${inr(price)} + GST 18% ${inr(Math.round(price*18)/100)}</span><span>Total payable</span><b>${inr(Math.round(price*118)/100)}</b>`:'<span>Price unavailable online</span>'):'<span>Cost</span><b>Free</b>'}</div></div>`}
 const stepBar=n=>{const L=S.mode==='paid'?['Plan details','Contact details','Payment']:['Select plan','Contact details','Credentials'];
  return`<ol class="cx-steps" aria-label="Progress">${L.map((l,i)=>`<li class="${n===i+1?'cur':n>i+1?'done':''}" ${n===i+1?'aria-current="step"':''}><i>${n>i+1?'✓':i+1}</i> ${l}</li>`).join('')}</ol>`}
-const head=(n,title,sub)=>`<header class="cx-h"><div><span class="eyebrow">${S.mode==='paid'?'Subscribe':'Free trial'} · Step ${n} of 3</span><h2 id="cx-title" tabindex="-1">${title}</h2><p class="muted">${sub}</p></div><button type="button" class="cx-x" data-a="close" aria-label="Close">×</button></header>${stepBar(n)}`;
+const head=(n,title)=>`<header class="cx-h"><div><h2 id="cx-title" tabindex="-1">${title}</h2></div><button type="button" class="cx-x" data-a="close" aria-label="Close">×</button></header>${stepBar(n)}`;
 const msgBox=()=>`<div class="cx-msg${S.msg?' bad show':''}" role="alert" id="cx-msg">${S.msg}</div>`;
 function step1Html(){const paid=S.mode==='paid',dm=(DURS.find(d=>d[0]===S.duration)||[0,0,12])[2];
  return`<form novalidate>${head(1,paid?'Choose your plan':'Get free Plan',paid?'Pick your coverage, category and subscription period. You will enter your details and pay on the next page.':'Tell us what you want to see. Your free trial login works for '+TRIAL_DAYS+' days.')}
  <section aria-labelledby="cx-s2"><h3 id="cx-s2">Plan and coverage</h3><fieldset class="cx-cov"><legend class="sr">Plan</legend>${COVS.map(([v,l,sm])=>`<label class="cx-opt${S.coverage===v?' on':''}"><input type="radio" name="cx-cov" data-a="cov" value="${v}" ${S.coverage===v?'checked':''}><b>${l}</b><small>${sm}${paid&&priceOf(v,S.duration)!=null?' · '+inr(priceOf(v,S.duration))+' + tax':''}</small></label>`).join('')}</fieldset>${pickHtml()}${catsHtml()}</section>
- ${paid?`<section aria-labelledby="cx-s3"><h3 id="cx-s3">Subscription</h3><div class="fgrid"><div class="fld"><label for="cx-duration">Duration</label><select id="cx-duration" data-k="duration">${DURS.map(([l])=>`<option value="${l}" ${S.duration===l?'selected':''}>${l}${priceOf(S.coverage,l)!=null?' – '+inr(priceOf(S.coverage,l)):''}</option>`).join('')}</select></div><div class="fld"><label for="cx-type">Account type</label><input id="cx-type" value="Paid" readonly aria-readonly="true"></div><div class="fld${S.errs.start?' bad':''}"><label for="cx-start">Subscription start date <span class="req" aria-hidden="true">*</span></label><input id="cx-start" data-k="start" type="date" min="${todayS()}" max="${addDays(todayS(),90)}" value="${S.start}"><span class="err" aria-live="polite">${esc(S.errs.start||'')}</span></div><div class="fld"><label for="cx-end">Subscription end date</label><input id="cx-end" type="date" value="${addMonths(S.start,dm)}" readonly aria-readonly="true"><span class="hint muted sm">Worked out from the start date and duration.</span></div></div>${S.errs.duration?`<span class="err">${esc(S.errs.duration)}</span>`:''}</section>`:''}
+ ${paid?`<section aria-labelledby="cx-s3"><h3 id="cx-s3">Subscription</h3><div class="fgrid"><div class="fld"><label for="cx-duration">Duration</label><select id="cx-duration" data-k="duration">${DURS.map(([l])=>`<option value="${l}" ${S.duration===l?'selected':''}>${l}${priceOf(S.coverage,l)!=null?' – '+inr(priceOf(S.coverage,l)):''}</option>`).join('')}</select></div><div class="fld"><label for="cx-type">Account type</label><input id="cx-type" value="Paid" readonly aria-readonly="true"></div><div class="fld${S.errs.start?' bad':''}"><label for="cx-start">Subscription start date <span class="req" aria-hidden="true">*</span></label><input id="cx-start" data-k="start" type="date" min="${todayS()}" max="${addDays(todayS(),90)}" value="${S.start}"><span class="err" aria-live="polite">${esc(S.errs.start||'')}</span></div><div class="fld"><label for="cx-end">Subscription end date</label><input id="cx-end" type="date" value="${addMonths(S.start,dm)}" readonly aria-readonly="true"></div></div>${S.errs.duration?`<span class="err">${esc(S.errs.duration)}</span>`:''}</section>`:''}
  ${sumHtml()}${msgBox()}
  <footer class="cx-f"><button type="button" class="btn ghost" data-a="close">Cancel</button><button type="submit" class="btn gold" id="cx-go">Next <span class="arr" aria-hidden="true">→</span></button></footer></form>`}
 function step2Html(){const paid=S.mode==='paid',btn=paid?'Pay securely':'Start my free trial';
- return`<form novalidate>${head(S.busy?3:2,paid?'Your contact details':'Your contact and company details',paid?'Your login is created as soon as the payment succeeds.':'We create your free trial login straight away.')}
+ return`<form novalidate>${head(S.busy?3:2,'Your details',paid?'Your login is created as soon as the payment succeeds.':'We create your free trial login straight away.')}
  ${sumHtml(true)}
  <section aria-labelledby="cx-s1"><h3 id="cx-s1">Company and personal details</h3><div class="fgrid">${fld('company','Company name',{req:1,full:1,ac:'organization'})}${fld('first','First name',{req:1,ac:'given-name',max:100})}${fld('last','Last name',{req:1,ac:'family-name',max:100})}${fld('phone','Phone',{req:1,type:'tel',ac:'tel',im:'tel',max:20})}${otpBox()}${fld('email','Email (your login ID)',{req:1,type:'email',ac:'email'})}${fld('email2','Secondary email',{opt:1,type:'email',full:1})}</div></section>
  ${msgBox()}
  <footer class="cx-f"><button type="button" class="btn ghost" data-a="back" ${S.busy?'disabled':''}>← Back</button><button type="submit" class="btn gold" id="cx-go" ${S.busy?'disabled':''}>${S.busy?'<span class="spin" aria-hidden="true"></span> '+(paid?'Please wait…':'Creating your trial…'):esc(btn)+' <span class="arr" aria-hidden="true">→</span>'}</button></footer>
- ${paid?'<p class="cx-sec muted sm">Payments are processed by Razorpay (UPI, cards, net banking). Askworx never sees your card details.</p>':''}</form>`}
+ ${paid?'<p class="cx-sec muted sm">Secure payment by Razorpay.</p>':''}</form>`}
 const formHtml=()=>S.step===2?step2Html():step1Html();
 function doneHtml(){const r=S.result||{},paid=S.mode==='paid',hi=esc(S.first||'there');
  return`<div class="cx-done"><button type="button" class="cx-x" data-a="close" aria-label="Close">×</button><div class="cx-ok" aria-hidden="true">✓</div><h2 id="cx-title" tabindex="-1">${paid?(r.existing?'Subscription renewed':'Payment successful'):'Your free plan is ready'}</h2>
@@ -111,13 +103,15 @@ function onClick(e){const b=e.target.closest('[data-a]');if(!b||!S||S.busy&&b.da
  if(a==='close')close();
  else if(a==='back'){if(S.busy)return;S.step=1;S.errs={};S.msg='';render();top()}
  else if(a==='cat'){const v=b.dataset.v;S.cats=S.cats.includes(v)?S.cats.filter(x=>x!==v):CATS.filter(x=>x===v||S.cats.includes(x));delete S.errs.cats;$('#cx-cats').outerHTML=catsHtml();upd()}
- else if(a==='statepop')openStates()
+ else if(a==='ddtoggle')ddSet(!S.dd,true)
  else if(a==='otpsend')otpSend(b)
  else if(a==='otpverify')otpVerify(b)
- else if(a==='unstate'){S.states=S.states.filter(s=>s!==b.dataset.v);$('#cx-pick').outerHTML=pickHtml();upd()}
+ else if(a==='unstate'){S.states=S.states.filter(s=>s!==b.dataset.v);pickRefresh();upd()}
  else if(a==='copy'){const t=document.getElementById(b.dataset.t);try{navigator.clipboard.writeText(t.textContent);b.textContent='Copied'}catch(x){const r=document.createRange();r.selectNodeContents(t);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Selected'}setTimeout(()=>b.textContent='Copy',1600)}}
 function onInput(e){const t=e.target;if(!S)return;
- if(t.dataset.a==='cov'){S.coverage=t.value;S.states=S.coverage==='Pan India'?[]:S.coverage==='State'?S.states.slice(0,1):S.states;delete S.errs.states;$$('.cx-opt',dlg).forEach(l=>l.classList.toggle('on',l.contains(t)));$('#cx-pick').outerHTML=pickHtml();refreshPrices();upd();if(S.coverage!=='Pan India')setTimeout(openStates,60);return}
+ if(t.dataset.a==='cov'){S.coverage=t.value;S.states=S.coverage==='Pan India'?[]:S.coverage==='State'?S.states.slice(0,1):S.states;delete S.errs.states;$$('.cx-opt',dlg).forEach(l=>l.classList.toggle('on',l.contains(t)));S.q='';S.dd=S.coverage!=='Pan India';$('#cx-pick').outerHTML=pickHtml();refreshPrices();upd();if(S.dd)ddSet(true,false);return}
+ if(t.dataset.a==='st'){if(e.type==='change')ddPick(t);return}
+ if(t.id==='cx-ddq'){S.q=t.value;const u=document.getElementById('cx-ddl');if(u)u.innerHTML=ddList();return}
  const k=t.dataset.k;if(!k)return;S[k]=t.value;if(k==='phone')otpReset();if(S.msg){S.msg='';const mm=$('#cx-msg');if(mm){mm.className='cx-msg';mm.textContent=''}}if(S.errs[k]){delete S.errs[k];const f=t.closest('.fld');f&&f.classList.remove('bad');const er=f&&f.querySelector('.err');er&&(er.textContent='')}
  if(k==='duration'||k==='start'){const end=addMonths(S.start||todayS(),(DURS.find(d=>d[0]===S.duration)||[0,0,12])[2]);const el=$('#cx-end');if(el)el.value=end;refreshPrices();upd()}}
 function upd(){const el=$('#cx-sum');if(el)el.outerHTML=sumHtml()}

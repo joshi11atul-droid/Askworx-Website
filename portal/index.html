@@ -56,7 +56,7 @@ summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:600;font-size:
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";color:var(--gold);font-size:18px;line-height:1}
 details[open] summary::after{content:"–"}
-.opts{padding:0 0 14px;display:grid;gap:8px;max-height:210px;overflow:auto}
+.osearch{width:100%;margin:0 0 10px;padding:9px 12px;border:1px solid var(--line,#e3dfd6);border-radius:10px;font:inherit;font-size:14px;background:#fff;color:var(--text)}.osearch:focus{outline:2px solid var(--ac,#ad7429);outline-offset:1px}.onone{font-size:13px;color:#8a879a}.opts{padding:0 0 14px;display:grid;gap:8px;max-height:210px;overflow:auto}
 .opt{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--text);cursor:pointer}
 .opt input{accent-color:#ad7429;width:16px;height:16px;margin:0}
 .opt span.n{margin-left:auto;color:var(--muted);font-size:12px}
@@ -208,10 +208,18 @@ const $=id=>document.getElementById(id);
 const fmt=c=>c?"₹"+(+c).toLocaleString("en-IN")+" Cr":"–";
 const esc=s=>s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const val=(p,k)=>k==="cost"?(COST.find(x=>x[1](+p.cost||0))||COST[0])[0]:k==="category"?(p.cats||[]):p[k];
-function opts(k){if(SRV.on)return k==="cost"?COST.map(x=>x[0]):Object.keys((SRV.opts||{})[k]||{}).sort();return k==="cost"?COST.map(x=>x[0]):[...new Set(P.flatMap(p=>[].concat(val(p,k))).filter(Boolean))].sort()}
+const STAT=["Upcoming","Planning","Under Construction","Completed"];
+function opts(k){if(k==="cost")return COST.map(x=>x[0]);
+ const raw=SRV.on?Object.keys((SRV.opts||{})[k]||{}):P.flatMap(p=>[].concat(val(p,k)));
+ const r=[...new Set(raw)].filter(v=>v&&v!=="-").sort((a,b)=>a.localeCompare(b));
+ return k==="status"?[...STAT,...r.filter(v=>!STAT.includes(v))]:r}
+const SRCH={state:"Search state…",city:"Search city…"};
 function buildFilters(){
-  $("filters").innerHTML=CFG.map(([k,l,o])=>`<details ${o?"open":""}><summary>${l}</summary><div class="opts">${opts(k).map(v=>`<label class="opt"><input type="checkbox" data-k="${k}" value="${esc(v)}"><span>${esc(v)}</span><span class="n" data-n="${k}|${esc(v)}"></span></label>`).join("")}</div></details>`).join("");
+  $("filters").innerHTML=CFG.map(([k,l,o])=>`<details ${o?"open":""}><summary>${l}</summary>${SRCH[k]?`<input type="search" class="osearch" data-os="${k}" placeholder="${SRCH[k]}" autocomplete="off" aria-label="${SRCH[k].replace("…","")}">`:""}<div class="opts">${opts(k).map(v=>`<label class="opt"><input type="checkbox" data-k="${k}" value="${esc(v)}"><span>${esc(v)}</span><span class="n" data-n="${k}|${esc(v)}"></span></label>`).join("")}<div class="onone" hidden>No match</div></div></details>`).join("");
 }
+$("filters").addEventListener("input",e=>{const t=e.target;if(!t.classList.contains("osearch"))return;const q=t.value.trim().toLowerCase(),box=t.nextElementSibling;let n=0;
+  box.querySelectorAll(".opt").forEach(l=>{const ok=!q||l.textContent.toLowerCase().includes(q);l.style.display=ok?"":"none";if(ok)n++});
+  const nn=box.querySelector(".onone");if(nn)nn.hidden=n>0});
 function match(p,skip){
   const q=$("q").value.trim().toLowerCase();
   const pd={"15":15,"30":30,"90":90,"180":180}[$("sort").value];if(pd&&(Date.now()-Date.parse(p.upd))/864e5>pd)return false;
@@ -364,7 +372,7 @@ $("pgbar").addEventListener("click",e=>{const b=e.target.closest("button[data-pg
 $("per").addEventListener("change",()=>{PER=+$("per").value;PG=1;render()});
 function resetAll(){CFG.forEach(([k])=>SEL[k].clear());document.querySelectorAll("#filters input").forEach(i=>i.checked=false);$("q").value="";PG=1;render()}
 buildFilters();
-$("filters").addEventListener("change",e=>{const i=e.target;const v=i.value.replace(/&amp;/g,"&");i.checked?SEL[i.dataset.k].add(v):SEL[i.dataset.k].delete(v);PG=1;render()});
+$("filters").addEventListener("change",e=>{const i=e.target;if(!i.dataset.k)return;const v=i.value.replace(/&amp;/g,"&");i.checked?SEL[i.dataset.k].add(v):SEL[i.dataset.k].delete(v);PG=1;render()});
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const v=b.dataset.v.replace(/&amp;/g,"&");SEL[b.dataset.k].delete(v);document.querySelectorAll("#filters input").forEach(i=>{if(i.dataset.k===b.dataset.k&&i.value.replace(/&amp;/g,"&")===v)i.checked=false});PG=1;render()});
 let qt=0;$("q").addEventListener("input",()=>{PG=1;clearTimeout(qt);qt=setTimeout(render,SRV.on?250:0)});$("sort").addEventListener("change",()=>{PG=1;render()});$("reset").addEventListener("click",resetAll);
 /* Signed in on the Login page (Supabase): always load the latest projects from the database so admin changes show up straight away. */
