@@ -65,3 +65,7 @@ CRM CREATOR (migration 009_crm_creator.sql, applied)
 - Create New Customer has a Creator drop-down (required once names exist). Names are managed in CRM > Settings > Creators.
 - Creator shows as a column in All Leads / every stage list (Columns can hide it), in customer details, in Reports, and on the CRM Dashboard ("Leads by creator").
 - A Creator drop-down next to Filter shows only one creator's leads; "Not assigned" shows website/imported leads. Excel import accepts a "Creator" column.
+
+CRM CREATE CUSTOMER POP-UP / IMPORT
+- Create / Edit Customer is one compact pop-up of Askworx-coloured tiles (no scrolling on a normal screen). The "Add field" row was removed.
+- Excel import columns: Company Name*, Industry, Person Name, Designation, Primary Phone*, Secondary Phone, Email ID, City, Business Area, Creator. Only Company Name and Primary Phone are required; new Creator names are added to the Creator list automatically.
