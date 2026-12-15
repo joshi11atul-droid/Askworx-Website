@@ -1,3 +1,5 @@
 Function source is deployed on Supabase as 'admin-customers' (verify_jwt on; admin role checked inside).
 
 v2 (Dec 2026): create/update now also store `categories` (filtered to Industrial, Residential, Commercial, Government).
+
+v3 (Dec 2026): Manager login. The manager (app_metadata.role = manager) may create/update customers only while Create User is ticked in Settings > Manager; admin-only actions manager_set / manager_remove create the manager account, change his email, password and name, and save the ticked pages.

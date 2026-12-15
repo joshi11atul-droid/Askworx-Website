@@ -263,7 +263,7 @@ async function tryLocal(id,pw){let A;try{A=JSON.parse(localStorage.getItem("awAd
 const CS=AWSB("aw_sb");
 async function trySb(id,pw){let s;try{s=await CS.signIn(id,pw)}catch(x){return x.status===400||x.status===422?null:null}
  return loadSb()}
-async function loadSb(){if(CS.isAdmin()){CS.out();return null}
+async function loadSb(){if(CS.isStaff()){CS.out();return null}
  const me=(await CS.rest("customers?select=company,status,start_date,end_date,type,duration,coverage,states&id=eq."+CS.user().id))[0];if(!me){CS.out();return null}
  return{status:me.status,end:me.end_date,name:me.company,trial:me.type!=="Paid",server:true,plan:{type:me.type,dur:me.duration,cov:me.coverage,states:me.states||[],start:me.start_date,end:me.end_date}}}
 async function tryBundle(id,pw){const h=await sha(id.toLowerCase()),e=(window.AW_CUSTOMERS||[]).find(x=>x.i===h);if(!e)return null;

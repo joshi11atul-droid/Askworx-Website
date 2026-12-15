@@ -45,11 +45,11 @@ forms.login.addEventListener('submit',async e=>{e.preventDefault();const em=$('l
  const email=em.value.trim().toLowerCase();busy(btn,true,'Signing in…');
  try{
   if(role==='admin'){const A=AWSB('aw_sb_admin');await A.signIn(email,pw.value);
-   if(!A.isAdmin()){A.out();throw new Error('This account does not have administrator access. Use Public login instead.')}
+   if(!A.isStaff()){A.out();throw new Error('This account does not have administrator access. Use Public login instead.')}
    try{AWSB('aw_sb').out();sessionStorage.removeItem('aw_session')}catch(x){}
    msg(m,'ok','Signed in. Opening the admin panel…');location.href='admin/';return}
   const C=AWSB('aw_sb');await C.signIn(email,pw.value);
-  if(C.isAdmin()){C.out();throw new Error('This is an administrator account. Use the “Admin login” link at the bottom of this page.')}
+  if(C.isStaff()){C.out();throw new Error('This is a team account. Use the “Admin login” link at the bottom of this page.')}
   const me=(await C.rest('customers?select=company,status,end_date&id=eq.'+C.user().id))[0];
   if(!me){C.out();throw new Error('No customer account is linked to this email. Please contact AskWorx.')}
   if(me.status!=='Active'){C.out();throw new Error('This account is not active. Please contact AskWorx.')}

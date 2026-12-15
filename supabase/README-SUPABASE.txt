@@ -52,3 +52,11 @@ Reports pages show a short "Loading projects" message until they are ready.
 PORTAL FILTERS (migration 006 updated)
 State, City and Project Status counts ignore blank and "-" values. The portal always offers Upcoming, Planning,
 Under Construction and Completed, plus any other status found in the data.
+
+MANAGER LOGIN (migration 008_manager.sql, applied; edge function "admin-customers" updated)
+- Admin > Settings > "Manager login and access": create ONE manager login (name, email, password), tick the pages he may open
+  (Dashboard, CRM, Create User, Trial Request, Orders), change his password or access any time, or remove the login.
+- The manager signs in on Login > Admin login with his own email and password. He sees only the ticked pages
+  (no Users, Projects, Credentials, Plans, Website, Reports or Settings).
+- Access is enforced in the database too (table manager_access, functions is_manager() / mgr_can()), so un-ticking a page
+  takes effect at once, even for a manager who is already signed in. The password is shown once after saving; it is not stored in readable form.

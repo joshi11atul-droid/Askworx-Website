@@ -29,6 +29,8 @@
   session:()=>ses,
   user:()=>ses&&ses.user,
   isAdmin:()=>!!(ses&&ses.user&&ses.user.app_metadata&&ses.user.app_metadata.role==='admin'),
+  isManager:()=>!!(ses&&ses.user&&ses.user.app_metadata&&ses.user.app_metadata.role==='manager'),
+  isStaff:()=>!!(ses&&ses.user&&ses.user.app_metadata&&['admin','manager'].includes(ses.user.app_metadata.role)),
   async signIn(email,password){const r=await fetch(URL_+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});if(!r.ok)throw await fail(r);setSes(await r.json());return ses},
   out(){ses=null;save()},
   async recover(email,redirectTo){const r=await fetch(URL_+'/auth/v1/recover?redirect_to='+encodeURIComponent(redirectTo||location.href),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email})});if(!r.ok)throw await fail(r)},
