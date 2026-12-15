@@ -60,3 +60,8 @@ MANAGER LOGIN (migration 008_manager.sql, applied; edge function "admin-customer
   (no Users, Projects, Credentials, Plans, Website, Reports or Settings).
 - Access is enforced in the database too (table manager_access, functions is_manager() / mgr_can()), so un-ticking a page
   takes effect at once, even for a manager who is already signed in. The password is shown once after saving; it is not stored in readable form.
+
+CRM CREATOR (migration 009_crm_creator.sql, applied)
+- Create New Customer has a Creator drop-down (required once names exist). Names are managed in CRM > Settings > Creators.
+- Creator shows as a column in All Leads / every stage list (Columns can hide it), in customer details, in Reports, and on the CRM Dashboard ("Leads by creator").
+- A Creator drop-down next to Filter shows only one creator's leads; "Not assigned" shows website/imported leads. Excel import accepts a "Creator" column.
