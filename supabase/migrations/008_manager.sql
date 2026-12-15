@@ -88,3 +88,9 @@ revoke all on function public.admin_stats() from public, anon;
 grant execute on function public.admin_stats() to authenticated;
 
 insert into public.manager_access (id) values (1) on conflict (id) do nothing;
+
+-- Table permissions (applied live as "manager_access_grants"): RLS decides who may do what.
+grant select, insert, update, delete on public.manager_access to authenticated;
+grant execute on function public.is_manager() to authenticated;
+grant execute on function public.mgr_can(text) to authenticated;
+revoke all on public.manager_access from anon;
