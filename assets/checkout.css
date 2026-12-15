@@ -120,7 +120,7 @@ dialog.cx[open]{animation:cxIn .28s cubic-bezier(.2,.7,.2,1)}
 .cx-pick.bad .cx-ddb{border-color:var(--err)}
 .cx-ddp{margin-top:8px;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg2,#FBF8F3);box-shadow:0 12px 28px rgba(47,39,82,.10)}
 .cx-ddp[hidden]{display:none}
-.cx-ddp .cx-list{max-height:min(34vh,220px);margin-top:8px}
+.cx-ddp .cx-list{max-height:min(34vh,220px);margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 .cx-ddp .cx-msg{margin-top:8px}
 .cx-pick .cx-chips{margin:10px 0 0}.cx-pick .cx-chips:empty{display:none}
 
