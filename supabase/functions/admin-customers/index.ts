@@ -36,6 +36,9 @@ Deno.serve(async (req) => {
     const c = b.customer || {};
     const { error: e2 } = await admin.from('customers').upsert({ id, email, company: c.company, contact: c.contact, phone: c.phone, email2: c.email2, duration: c.duration, coverage: c.coverage, states: c.states ?? [], categories: cats(c.categories), type: c.type, status: c.status ?? 'Active', start_date: c.start || null, end_date: c.end || null, notes: c.notes });
     if (e2) { await admin.auth.admin.deleteUser(id); return J({ error: e2.message }, 400); }
+    /* demo / trial from the CRM: store the password for the credentials page and give the account its projects straight away */
+    await admin.from('customer_credentials').upsert({ customer_id: id, password: b.password });
+    try { await admin.rpc('assign_projects', { p_customer: id }); } catch (_) { /* assigned later by the admin panel */ }
     return J({ id });
   }
   if (action === 'update') {
@@ -88,6 +91,8 @@ Deno.serve(async (req) => {
     }
     const { error: e3 } = await admin.from('manager_access').upsert({ id: 1, name, email, user_id: uid, pages, updated_at: new Date().toISOString() });
     if (e3) return J({ error: e3.message }, 400);
+    /* keep the password so the admin can see it again in Settings > Manager (admin-only table) */
+    if (pw) await admin.from('manager_credentials').upsert({ id: 1, password: pw, updated_at: new Date().toISOString() });
     return J({ ok: true, created: !acc?.user_id });
   }
   if (action === 'manager_remove') {
@@ -96,6 +101,7 @@ Deno.serve(async (req) => {
       const { data: cur } = await admin.auth.admin.getUserById(acc.user_id);
       if (cur?.user?.app_metadata?.role === 'manager') await admin.auth.admin.deleteUser(acc.user_id);
     }
+    await admin.from('manager_credentials').delete().eq('id', 1);
     await admin.from('manager_access').update({ user_id: null, email: null, name: null, updated_at: new Date().toISOString() }).eq('id', 1);
     return J({ ok: true });
   }

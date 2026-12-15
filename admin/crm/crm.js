@@ -99,7 +99,7 @@ return r.sort((a,b)=>{const x=v(a),y=v(b);if(x===''&&y!=='')return 1;if(y===''&&
 const stSel=l=>`<select class="stg" data-ch="stage" data-id="${l.id}" style="background:${SC[l.stage][0]};color:${SC[l.stage][1]}">${opt(ST,l.stage)}</select>`;
 function tbl(){const r=rows(isSt()),n=r.length,pc=Math.max(1,Math.ceil(n/per));if(pg>pc)pg=pc;const p=r.slice((pg-1)*per,pg*per);
 const CS=D.cols.filter(c=>c.on).map(c=>c.k),H=[...CS.map(cl),'Actions'];
-return`<div class="tw"><table><thead><tr><th><input type="checkbox" data-a="all"></th>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+(p.map(l=>`<tr><td><input type="checkbox" data-a="sel" data-id="${l.id}" ${sel.has(l.id)?'checked':''}></td>${CS.map(k=>cell(l,k)).join('')}<td><button class="bt sm" data-a="conv" data-id="${l.id}">${ic('msg')}Conversation</button> <button class="bt sm ic" title="Edit" data-a="edit" data-id="${l.id}">${ic('edit')}</button> <button class="bt sm ic" title="More" data-a="more" data-id="${l.id}">${ic('more')}</button></td></tr>`).join('')||`<tr><td colspan="${CS.length+2}" class="em">No customers found. Create a new customer or clear the filters.</td></tr>`)+`</tbody></table></div><div class="pgn"><span>Total records: <b>${n}</b></span><span>Per page <select data-ch="per">${opt([10,25,50],per)}</select> <button class="bt sm" data-a="pv" ${pg<2?'disabled':''}>Previous</button> Page ${pg} of ${pc} <button class="bt sm" data-a="nx" ${pg>=pc?'disabled':''}>Next</button></span></div>`}
+return`<div class="tw"><table><thead><tr><th><input type="checkbox" data-a="all"></th>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+(p.map(l=>`<tr><td><input type="checkbox" data-a="sel" data-id="${l.id}" ${sel.has(l.id)?'checked':''}></td>${CS.map(k=>cell(l,k)).join('')}<td><button class="bt sm" data-a="conv" data-id="${l.id}">${ic('msg')}Conversation</button> <button class="bt sm dm" title="Create demo login" data-a="demo" data-id="${l.id}">${ic('demo')}Demo</button> <button class="bt sm ic" title="Edit" data-a="edit" data-id="${l.id}">${ic('edit')}</button> <button class="bt sm ic" title="More" data-a="more" data-id="${l.id}">${ic('more')}</button></td></tr>`).join('')||`<tr><td colspan="${CS.length+2}" class="em">No customers found. Create a new customer or clear the filters.</td></tr>`)+`</tbody></table></div><div class="pgn"><span>Total records: <b>${n}</b></span><span>Per page <select data-ch="per">${opt([10,25,50],per)}</select> <button class="bt sm" data-a="pv" ${pg<2?'disabled':''}>Previous</button> Page ${pg} of ${pc} <button class="bt sm" data-a="nx" ${pg>=pc?'disabled':''}>Next</button></span></div>`}
 const rt=()=>{const t=$('#tbl');if(t)t.innerHTML=tbl()};
 const creatorNames=()=>[...new Set([...D.creators,...D.leads.map(l=>l.creator).filter(Boolean)])];
 const crOpts=any=>[['',any],...creatorNames(),['__none','Not assigned']];
@@ -233,3 +233,70 @@ Object.assign(A,{bycr:t=>{F={creator:t.dataset.v};pg=1;page();const x=$('#tbl');
  const qp=new URLSearchParams(location.search).get('lead');page();if(qp&&LD(qp))det(qp);
 })();
 
+/* ---------- Demo button: one popup that creates a trial login for a lead and copies it ---------- */
+const DST=(window.AW_STATES&&window.AW_STATES.length?window.AW_STATES:['Gujarat','Maharashtra','Rajasthan','Madhya Pradesh','Delhi','Karnataka','Tamil Nadu','Uttar Pradesh']);
+const DPLAN=[['State','State','One state'],['Multi-State','Multi State','Pick a few states'],['Pan India','Pan India','All states & UTs']];
+const DSEC=['Industrial','Residential','Commercial','Government'];
+const DURL='https://www.askworx.com/login.html';
+let DM=null;
+const dmPw=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint32Array(8);crypto.getRandomValues(a);return[...a].map(n=>c[n%c.length]).join('')};
+const dmIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dmText=r=>`Askworx demo login\nCompany: ${r.company}\nLogin page: ${DURL}\nUsername: ${r.email}\nPassword: ${r.password}\nValid till: ${fd(r.end)}`;
+async function dmCopy(txt,msg){try{await navigator.clipboard.writeText(txt);tst(msg||'Copied')}catch(_){const x=document.createElement('textarea');x.value=txt;x.style.cssText='position:fixed;opacity:0';document.body.append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}x.remove();ok?tst(msg||'Copied'):window.prompt('Copy this (Ctrl+C):',txt)}}
+const dmChips=(arr,on,a)=>arr.map(x=>`<button type="button" class="dchip${on.includes(x)?' on':''}" data-a="${a}" data-v="${e(x)}">${e(x)}</button>`).join('');
+function dmResult(r){
+ mo(mh('Demo login ready')+`<div class="mb dmb"><div class="dok"><i>${ic('ok')}</i><div><b>${e(r.company)}</b><small>${e(r.plan)} · ${e(r.sectors)} · valid till ${fd(r.end)}</small></div></div>
+ <div class="dcred">
+  <div class="drow"><small>Login link</small><div><a href="${DURL}" target="_blank" rel="noopener">${DURL}</a><button class="bt sm" data-a="dmc" data-k="url">Copy</button></div></div>
+  <div class="drow"><small>Username</small><div><code>${e(r.email)}</code><button class="bt sm" data-a="dmc" data-k="email">Copy</button></div></div>
+  <div class="drow"><small>Password</small><div><code>${e(r.password)}</code><button class="bt sm" data-a="dmc" data-k="password">Copy</button></div></div>
+ </div>
+ <div class="ft" style="justify-content:space-between;flex-wrap:wrap"><button class="bt" data-a="x">Close</button><span style="display:flex;gap:8px;flex-wrap:wrap">${r.phone?`<button class="bt" data-a="dmwa">WhatsApp</button>`:''}<button class="bt p" data-a="dmc" data-k="all">Copy all</button></span></div></div>`,1);
+ DM.res=r}
+function dmForm(l){
+ const em=(String(l.email||'').match(/[^\s,;/]+@[^\s,;/]+\.[^\s,;/]{2,}/)||[''])[0];
+ DM={id:l.id,plan:'State',states:['Gujarat'],cats:[...DSEC],days:14};
+ mo(mh('Create demo login')+`<div class="mb dmb"><p class="dsub">Fill the gaps if any. A trial login is created for the customer portal and linked to this lead.</p>
+ <div class="g2"><label>Company name<input class="in" id="dm-c" value="${e(l.company||'')}"></label><label>Contact person<input class="in" id="dm-p" value="${e(l.person||'')}"></label>
+ <label>Email ID (this will be the username)<input class="in" id="dm-e" type="email" value="${e(em)}" placeholder="name@company.com"></label><label>Mobile<input class="in" id="dm-m" value="${e(l.p1||'')}"></label></div>
+ <div class="dh">Plan</div><div class="dplans">${DPLAN.map(p=>`<button type="button" class="dplan${p[0]==='State'?' on':''}" data-a="dmplan" data-v="${p[0]}"><b>${p[1]}</b><small>${p[2]}</small></button>`).join('')}</div>
+ <div id="dm-st" class="dstates"><div class="dh" id="dm-sh">State</div><div class="dchips" id="dm-sc">${dmChips(DST,DM.states,'dmst')}</div></div>
+ <div class="dh">Sectors</div><div class="dchips" id="dm-sec">${dmChips(DSEC,DM.cats,'dmcat')}</div>
+ <div class="dh">Demo validity</div><div class="dchips" id="dm-d">${[7,14,30].map(n=>`<button type="button" class="dchip${n===14?' on':''}" data-a="dmday" data-v="${n}">${n} days</button>`).join('')}</div>
+ <div id="dm-err" class="derr" hidden></div>
+ <div class="ft"><button class="bt" data-a="x">Cancel</button><button class="bt p" id="dm-go" data-a="dmgo">Generate login</button></div></div>`);
+}
+function dmErr(m){const x=$('#dm-err');if(x){x.textContent=m;x.hidden=!m}}
+Object.assign(A,{
+ demo:async t=>{const l=LD(t.dataset.id);if(!l)return;
+  if(l.customerId){mo(mh('Demo login')+`<div class="mb dmb"><p class="dsub">Loading this customer's login…</p></div>`);
+   try{const [c]=await SB.rest('customers?select=id,company,email,coverage,states,categories,end_date&id=eq.'+l.customerId);if(!c)throw 0;let pw='';try{const [k]=await SB.rest('customer_credentials?select=password&customer_id=eq.'+c.id);pw=k&&k.password||''}catch(_){}
+    if(!pw)throw 0;dmResult({company:c.company,email:c.email,password:pw,end:c.end_date,plan:c.coverage||'',sectors:(c.categories||[]).length&&c.categories.length<4?c.categories.join(', '):'All sectors',phone:l.p1||''});return}
+   catch(_){mo(mh('Customer already has a login')+`<div class="mb dmb"><p class="dsub">This lead is already linked to a portal account, so no second login was made. Open the customer in the admin panel to see or reset the password.</p><div class="ft"><button class="bt" data-a="x">Close</button><button class="bt p" data-a="opacct" data-id="${l.id}">Open customer</button></div></div>`);return}}
+  dmForm(l)},
+ dmplan:t=>{DM.plan=t.dataset.v;document.querySelectorAll('.dplan').forEach(b=>b.classList.toggle('on',b===t));const w=$('#dm-st');w.hidden=DM.plan==='Pan India';$('#dm-sh').textContent=DM.plan==='State'?'State':'States (pick one or more)';if(DM.plan==='State'&&DM.states.length>1)DM.states=[DM.states[0]];$('#dm-sc').innerHTML=dmChips(DST,DM.states,'dmst')},
+ dmst:t=>{const v=t.dataset.v,i=DM.states.indexOf(v);if(DM.plan==='State')DM.states=[v];else if(i>=0)DM.states.splice(i,1);else DM.states.push(v);$('#dm-sc').innerHTML=dmChips(DST,DM.states,'dmst')},
+ dmcat:t=>{const v=t.dataset.v,i=DM.cats.indexOf(v);if(i>=0)DM.cats.splice(i,1);else DM.cats.push(v);t.classList.toggle('on',i<0)},
+ dmday:t=>{DM.days=+t.dataset.v;document.querySelectorAll('#dm-d .dchip').forEach(b=>b.classList.toggle('on',b===t))},
+ dmgo:async t=>{
+  const company=$('#dm-c').value.trim(),person=$('#dm-p').value.trim(),email=$('#dm-e').value.trim().toLowerCase(),phone=$('#dm-m').value.trim();
+  if(!company)return dmErr('Enter the company name.');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return dmErr('Enter a valid email ID. It becomes the username.');
+  if(DM.plan==='State'&&DM.states.length!==1)return dmErr('Pick one state for the State plan.');
+  if(DM.plan==='Multi-State'&&DM.states.length<2)return dmErr('Pick at least two states for the Multi State plan.');
+  if(!DM.cats.length)return dmErr('Pick at least one sector.');
+  dmErr('');t.disabled=true;t.textContent='Creating…';
+  const password=dmPw(),st=new Date(),en=new Date();en.setDate(en.getDate()+DM.days);
+  const sectors=DM.cats.length===4?'All sectors':DM.cats.join(', '),states=DM.plan==='Pan India'?[]:DM.states.slice();
+  try{
+   const r=await SB.fn({action:'create',email,password,customer:{company,contact:person,phone,email2:'',duration:'',coverage:DM.plan,states,categories:DM.cats.length===4?[]:DM.cats,type:'Trial',status:'Active',start:dmIso(st),end:dmIso(en),notes:'Demo login created from CRM'+(DM.plan==='Pan India'?'':' ('+states.join(', ')+')')}});
+   const l=LD(DM.id);
+   if(l){l.customerId=r.id;if(!l.email)l.email=email;if(l.stage==='Leads'){l.log=l.log||[];l.log.push({id:uid(),t:now().toISOString(),from:l.stage,to:'Demo'});l.stage='Demo'}
+    CU[r.id]={id:r.id,company,status:'Active',end_date:dmIso(en)};
+    try{await SB.rest('crm_leads?id=eq.'+l.id,{method:'PATCH',body:{customer_id:r.id},prefer:'return=minimal'})}catch(_){}
+    save();page()}
+   dmResult({company,email,password,end:dmIso(en),plan:DM.plan,sectors,phone,person})
+  }catch(x){t.disabled=false;t.textContent='Generate login';const m=String(x&&x.message||x||'');dmErr(/already|registered|exists/i.test(m)?'This email already has a portal login. Use a different email, or open that customer in the admin panel.':m||'Could not create the login. Please try again.')}},
+ dmc:t=>{const r=DM&&DM.res;if(!r)return;const k=t.dataset.k;dmCopy(k==='all'?dmText(r):k==='url'?DURL:r[k],k==='all'?'Login details copied':'Copied')},
+ dmwa:()=>{const r=DM.res,n=String(r.phone||'').replace(/\D/g,'').slice(-10);window.open('https://wa.me/'+(n.length===10?'91'+n:'')+'?text='+encodeURIComponent('Hello'+(r.person?' '+r.person:'')+',\n\n'+dmText(r)),'_blank','noopener')}
+});

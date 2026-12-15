@@ -85,3 +85,15 @@ td{padding:9px 12px;border-top:1px solid var(--bd);white-space:nowrap}tr:hover t
 .cfm #dw:empty{display:none}
 @media(max-width:800px){.cf,.cf.mfx{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.cf,.cf.mfx{grid-template-columns:1fr}.cft{flex-direction:column;align-items:stretch;gap:8px}}
+
+/* demo popup */
+.bt.sm.dm{background:var(--pl);border-color:color-mix(in srgb,var(--ac) 45%,#fff);color:#7a4a12;font-weight:600}.bt.sm.dm svg{width:13px;height:13px}
+.dmb .dsub{margin:0 0 14px;color:var(--mu);font-size:13px}.dmb .dh{font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 8px}
+.dplans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dplan{border:1.5px solid var(--bd);background:#fff;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;transition:.15s}
+.dplan b{display:block;font-size:14px}.dplan small{color:var(--mu);font-size:11px}.dplan.on{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 8%,#fff);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 14%,transparent)}
+.dchips{display:flex;flex-wrap:wrap;gap:6px}.dstates .dchips{max-height:112px;overflow:auto;padding:2px}
+.dchip{border:1px solid var(--bd);background:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer;transition:.12s}.dchip.on{background:var(--pr);border-color:var(--pr);color:#fff}
+.derr{margin-top:14px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:10px;padding:9px 12px;font-size:13px}
+.dok{display:flex;gap:12px;align-items:center;margin-bottom:14px}.dok i{width:38px;height:38px;border-radius:50%;background:#dcfce7;color:#15803d;display:grid;place-items:center}.dok i svg{width:20px;height:20px}.dok small{display:block;color:var(--mu)}
+.dcred{border:1px solid var(--bd);border-radius:14px;background:var(--sf);padding:4px 14px}.drow{padding:10px 0;border-bottom:1px solid var(--bd)}.drow:last-child{border:0}.drow small{color:var(--mu);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.drow>div{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:3px}.drow code{font-size:15px;font-weight:600;word-break:break-all}.drow a{word-break:break-all}
