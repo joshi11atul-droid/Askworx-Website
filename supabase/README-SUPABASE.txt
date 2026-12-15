@@ -43,3 +43,12 @@ FAST PORTAL LIST (migration 006_portal_query.sql - already applied to the live p
 The customer portal no longer downloads every project. It calls the database function portal_query(), which filters,
 sorts and returns 100 projects at a time (plus filter counts). New helper columns s_state, s_city, s_status, s_upd,
 s_cost, s_cats, s_hay on `projects` are generated automatically from the JSON - the admin panel needs no change.
+
+FAST ADMIN DASHBOARD (migration 007_admin_stats.sql, already applied)
+The admin panel now opens the Overview page from a small server-side summary (function admin_stats).
+The full project list and customer access lists download in the background; the Projects, Create User and
+Reports pages show a short "Loading projects" message until they are ready.
+
+PORTAL FILTERS (migration 006 updated)
+State, City and Project Status counts ignore blank and "-" values. The portal always offers Upcoming, Planning,
+Under Construction and Completed, plus any other status found in the data.

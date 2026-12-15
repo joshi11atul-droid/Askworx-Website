@@ -69,9 +69,9 @@ begin
   )
   select case when mode = 'facets' then
     jsonb_build_object(
-      'state',   (select coalesce(jsonb_object_agg(st,n),'{}') from (select st, count(*) n from f where mq and md and m_city and m_status and m_cost and m_cat and st<>'' group by st) x),
-      'city',    (select coalesce(jsonb_object_agg(ct,n),'{}') from (select ct, count(*) n from f where mq and md and m_state and m_status and m_cost and m_cat and ct<>'' group by ct) x),
-      'status',  (select coalesce(jsonb_object_agg(ss,n),'{}') from (select ss, count(*) n from f where mq and md and m_state and m_city and m_cost and m_cat and ss<>'' group by ss) x),
+      'state',   (select coalesce(jsonb_object_agg(st,n),'{}') from (select st, count(*) n from f where mq and md and m_city and m_status and m_cost and m_cat and st not in ('','-') group by st) x),
+      'city',    (select coalesce(jsonb_object_agg(ct,n),'{}') from (select ct, count(*) n from f where mq and md and m_state and m_status and m_cost and m_cat and ct not in ('','-') group by ct) x),
+      'status',  (select coalesce(jsonb_object_agg(ss,n),'{}') from (select ss, count(*) n from f where mq and md and m_state and m_city and m_cost and m_cat and ss not in ('','-') group by ss) x),
       'cost',    (select coalesce(jsonb_object_agg(cb,n),'{}') from (select cb, count(*) n from f where mq and md and m_state and m_city and m_status and m_cat group by cb) x),
       'category',(select coalesce(jsonb_object_agg(c,n),'{}') from (select c, count(*) n from f, unnest(cats) c where mq and md and m_state and m_city and m_status and m_cost and c<>'' group by c) x),
       'total',   (select count(*) from f where mq and md and m_state and m_city and m_status and m_cost and m_cat))

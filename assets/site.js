@@ -25,23 +25,6 @@ if(!RM)document.addEventListener('click',e=>{const a=e.target.closest('a[href]')
  const u=new URL(a.href,location.href);if(u.origin!==location.origin||u.pathname===location.pathname||!/\.html$|\/$/.test(u.pathname))return;e.preventDefault();document.body.classList.add('leaving');setTimeout(()=>location.href=a.href,170)});
 addEventListener('pageshow',e=>{if(e.persisted)document.body.classList.remove('leaving')});
 
-/* ---------- pop-up supporting text (hover, keyboard focus, tap on touch) ---------- */
-const tip=document.createElement('div');tip.className='tipbox';tip.id='aw-tip';tip.setAttribute('role','tooltip');document.body.append(tip);
-let tipFor=null;
-function showTip(el){tipFor=el;tip.textContent=el.dataset.tip;tip.classList.remove('below');tip.style.left='0px';tip.style.top='0px';
- const r=el.getBoundingClientRect(),tw=Math.min(320,innerWidth-24);tip.style.maxWidth=tw+'px';const th=tip.offsetHeight,w=tip.offsetWidth;
- let x=Math.min(Math.max(12,r.left+Math.min(r.width,w)/2-w/2+ (r.width>w?0:0)),innerWidth-w-12);if(r.width>w)x=Math.max(12,Math.min(r.left,innerWidth-w-12));
- let y=r.top-th-12;if(y<70){y=r.bottom+12;tip.classList.add('below')}
- tip.style.left=(x+scrollX)+'px';tip.style.top=(y+scrollY)+'px';tip.style.setProperty('--ax',Math.max(14,Math.min(w-26,r.left+Math.min(r.width,w)/2-x-6))+'px');
- el.setAttribute('aria-describedby','aw-tip');requestAnimationFrame(()=>tip.classList.add('show'))}
-function hideTip(){if(!tipFor)return;tipFor.removeAttribute('aria-describedby');tipFor=null;tip.classList.remove('show')}
-function initTips(root=document){$$('[data-tip]',root).forEach(el=>{if(el.dataset.tipReady)return;el.dataset.tipReady=1;if(!el.matches('a,button,input,textarea,select,[tabindex]'))el.tabIndex=0;
- el.addEventListener('mouseenter',()=>showTip(el));el.addEventListener('mouseleave',hideTip);el.addEventListener('focus',()=>showTip(el));el.addEventListener('blur',hideTip);
- el.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){e.preventDefault();tipFor===el?hideTip():showTip(el)}})})}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
-document.addEventListener('pointerdown',e=>{if(tipFor&&!e.target.closest('[data-tip]'))hideTip()});
-addEventListener('scroll',()=>{if(tipFor&&!tipFor.matches(':focus'))hideTip()},{passive:true});
-initTips();
 
 /* ---------- live content managed in the admin panel ---------- */
 const PATH=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
@@ -149,5 +132,5 @@ $$('form[data-table]').forEach(f=>{
 
 /* year in footer */
 $$('[data-year]').forEach(s=>s.textContent=new Date().getFullYear());
-window.AWSITE={initTips,esc};
+window.AWSITE={initTips:function(){},esc};
 })();

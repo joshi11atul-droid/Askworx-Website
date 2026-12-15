@@ -43,6 +43,12 @@
    const starts=[];for(let i=1000;i<total;i+=1000)starts.push(i);const pages=new Array(starts.length);let k=0;
    await Promise.all(Array.from({length:Math.min(5,starts.length)},async()=>{while(k<starts.length){const x=k++;pages[x]=(await get(starts[x])).rows}}));
    return out.concat(...pages)},
+  /* big tables: first block alone (refreshes the token once), the rest several at a time */
+  async allPar(path,total,onStep,conc){const blk=async k=>{const h=await H();h['Range-Unit']='items';h.Range=(k*1000)+'-'+(k*1000+999);const r=await fetch(URL_+'/rest/v1/'+path,{headers:h});if(!r.ok)throw await fail(r);const j=await r.json();onStep&&onStep();return j};
+   const first=await blk(0);if(first.length<1000)return first;const n=Math.max(1,Math.ceil((total||0)/1000)),parts=[first];let next=1,last=first;
+   const w=async()=>{for(;;){const k=next++;if(k>=n)return;parts[k]=await blk(k)}};await Promise.all(Array.from({length:conc||6},w));
+   last=parts[parts.length-1]||[];let k=n;while(last.length===1000){last=await blk(k);parts[k]=last;k++}
+   return parts.flat()},
   url:URL_,
   async fn(body){const r=await fetch(URL_+'/functions/v1/admin-customers',{method:'POST',headers:await H(),body:JSON.stringify(body)});if(!r.ok)throw await fail(r);return r.json()}
  }};

@@ -43,7 +43,7 @@ users.forEach(u=>{u.password=genPw();u.projectIds=cover(u,window.AW_LEADS||[])})
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 S=S||seed();migrate();
 const wait=()=>Promise.resolve(); /* no artificial delay: saves are as fast as the network */
-let SBON=false;const persist=()=>{try{localStorage.setItem(SBON?'awAdmin.sb':KEY,JSON.stringify(S))}catch(e){}};
+let SBON=false;const persist=()=>{try{localStorage.setItem(SBON?'awAdmin.sb':KEY,JSON.stringify(SBON?{cfg:S.cfg,role:S.role}:S))}catch(e){}};
 persist();
 const API={async upsert(c,o){await wait(350);const a=S[c],i=a.findIndex(x=>x.id===o.id);i<0?a.unshift(o):a[i]=o;persist();return o},
  async remove(c,id){await wait(250);S[c]=S[c].filter(x=>x.id!==id);persist()},
@@ -83,12 +83,13 @@ let keep=false;const PAGES={},AFTER={};
 const pageHead=(t,sub,btns='')=>`<div class="ph"><div><h2>${t}</h2>${sub?`<p class="muted">${sub}</p>`:''}</div><div class="row gap wrap">${btns}</div></div>`;
 // Dashboard
 PAGES.dashboard=()=>{
+ const PL=LEADS.ready||!S.stats?S.leads:null,pN=PL?PL.length:S.stats.projects,pOv=PL?PL.filter(overdue).length:S.stats.overdue,pBy=s=>PL?PL.filter(l=>l.status===s).length:(S.stats.status[s]||0),pRec=PL||S.stats.recent.map(x=>({...x}));
  const r=UI.dash.range,from=r==='all'?'0000':add(-(+r)),U=S.users.filter(u=>u.status!=='Draft'),c=k=>U.filter(u=>sub(u)===k).length,N=S.cfg.notify.expiryDays;
  const rev=U.filter(u=>u.type==='Paid'&&days(u.end)>=0).reduce((a,u)=>a+(durOf(u.duration)?.price||0),0),open=CR.leads.filter(x=>!['Won','Lost'].includes(x.stage)).length;
- const cards=[['Total customers',U.length,'#/users',`${U.filter(u=>u.created>=from).length} new in range`],['Active subscriptions',c('Active'),'#/users?sub=Active','Paid and current'],['Trial accounts',c('Trial'),'#/users?sub=Trial','Cannot download Excel'],['Expiring soon',c('Expiring'),'#/users?sub=Expiring',`Within ${N} days`],['Expired',c('Expired'),'#/users?sub=Expired','Needs renewal'],['Projects',S.leads.length,'#/projects',`${S.leads.filter(overdue).length} overdue`],['Active subscription value',inr(rev),'#/reports?type=durations','Paid accounts, current'],['Open CRM leads',open,'crm/index.html','Not yet won or lost']];
+ const cards=[['Total customers',U.length,'#/users',`${U.filter(u=>u.created>=from).length} new in range`],['Active subscriptions',c('Active'),'#/users?sub=Active','Paid and current'],['Trial accounts',c('Trial'),'#/users?sub=Trial','Cannot download Excel'],['Expiring soon',c('Expiring'),'#/users?sub=Expiring',`Within ${N} days`],['Expired',c('Expired'),'#/users?sub=Expired','Needs renewal'],['Projects',pN,'#/projects',`${pOv} overdue`],['Active subscription value',inr(rev),'#/reports?type=durations','Paid accounts, current'],['Open CRM leads',open,'crm/index.html','Not yet won or lost']];
  const n=r==='30'?3:r==='90'?4:12,months=[...Array(n)].map((_,k)=>{const d=new Date();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-(n-1-k));const key=d.toISOString().slice(0,7);return{l:d.toLocaleString('en-IN',{month:'short',timeZone:'UTC'}),v:U.filter(u=>u.created.slice(0,7)===key).length}});
- const dist=['Active','Trial','Expiring','Expired'].map(l=>({l,v:c(l),href:'#/users?sub='+l})),ps=STATUSES.map(s=>({l:s==='Under Construction'?'Building':s,v:S.leads.filter(l=>l.status===s).length,href:'#/projects?status='+encodeURIComponent(s)}));
- const ev=[...S.users.filter(u=>u.status!=='Draft').map(u=>({d:u.created,t:`New account: ${u.company}`,h:'u:'+u.id})),...CR.convs.slice(0,30).map(n=>({d:n.at,t:`CRM · ${(CR.leads.find(l=>l.id===n.lead_id)||{}).company||'Customer'}: ${n.details}`,h:'c:'+n.lead_id})),...S.leads.map(l=>({d:l.upd,t:`Project updated: ${l.title} (${l.status}, ${l.progress}%)`,h:'p:'+l.id}))].filter(e=>e.d.slice(0,10)>=from&&e.d.slice(0,10)<=TODAY).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,8);
+ const dist=['Active','Trial','Expiring','Expired'].map(l=>({l,v:c(l),href:'#/users?sub='+l})),ps=STATUSES.map(s=>({l:s==='Under Construction'?'Building':s,v:pBy(s),href:'#/projects?status='+encodeURIComponent(s)}));
+ const ev=[...S.users.filter(u=>u.status!=='Draft').map(u=>({d:u.created,t:`New account: ${u.company}`,h:'u:'+u.id})),...CR.convs.slice(0,30).map(n=>({d:n.at,t:`CRM · ${(CR.leads.find(l=>l.id===n.lead_id)||{}).company||'Customer'}: ${n.details}`,h:'c:'+n.lead_id})),...pRec.map(l=>({d:l.upd||'',t:`Project updated: ${l.title} (${l.status}, ${l.progress}%)`,h:'p:'+l.id}))].filter(e=>e.d.slice(0,10)>=from&&e.d.slice(0,10)<=TODAY).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,8);
  const exp=U.filter(u=>{const d=days(u.end);return d>=0&&d<=N}).sort((a,b)=>a.end.localeCompare(b.end)),recent=U.filter(u=>u.created>=from).sort((a,b)=>b.created.localeCompare(a.created)).slice(0,5);
  const fu=CR.leads.filter(x=>x.next_fu&&days(x.next_fu)<=7&&!['Won','Lost'].includes(x.stage)).sort((a,b)=>a.next_fu.localeCompare(b.next_fu)).slice(0,5);
  const lk=(h,t)=>{const[k,id]=h.split(':');return`<a href="${k==='u'?'#/users':k==='c'?crmUrl(id):'#/projects'}"${k==='c'?' target="askworx-crm"':` data-a="${k==='u'?'uview':'pview'}"`} data-id="${id}">${esc(t)}</a>`};
@@ -163,7 +164,7 @@ function vUser(F,draft){const e={};if(!F.company.trim())e.company='Enter the com
  if(!(F.categories||[]).length)e.categories='Select at least one category.';if(F.coverage==='State'&&F.states.length!==1)e.states='Select one state.';if(F.coverage==='Multi-State'&&F.states.length<2)e.states='Select at least two states for Multi-State coverage.';
  if(!F.end)e.end='Choose an end date.';else if(F.start&&F.end<F.start)e.end='The end date cannot be before the start date.';return e}
 async function saveUser(draft){if(F.busy)return;F.errs=vUser(F,draft);if(Object.keys(F.errs).length){renderForm();$('#uf [aria-invalid="true"]')?.focus();toast('Please fix the highlighted fields.','err');return}
- F.busy=true;renderForm();const isNew=!F.id;F.projectIds=cover(F,S.leads);const o={id:F.id||uid('u'),company:F.company.trim(),contact:F.contact.trim(),phone:F.phone.trim(),email:F.email.trim(),email2:F.email2.trim(),duration:F.duration,coverage:F.coverage,states:F.coverage==='Pan India'?[]:F.states,categories:[...F.categories],type:F.type==='Trial'?'Trial':'Paid',start:F.start,end:F.end,status:draft?'Draft':F.status==='Draft'?'Active':F.status,created:F.created||TODAY,notes:F.notes,projectIds:[...F.projectIds],password:F.password||genPw()};
+ if(SBON&&!LEADS.ready){toast('Projects are still loading. Please try again in a few seconds.','err');return}F.busy=true;renderForm();const isNew=!F.id;F.projectIds=cover(F,S.leads);const o={id:F.id||uid('u'),company:F.company.trim(),contact:F.contact.trim(),phone:F.phone.trim(),email:F.email.trim(),email2:F.email2.trim(),duration:F.duration,coverage:F.coverage,states:F.coverage==='Pan India'?[]:F.states,categories:[...F.categories],type:F.type==='Trial'?'Trial':'Paid',start:F.start,end:F.end,status:draft?'Draft':F.status==='Draft'?'Active':F.status,created:F.created||TODAY,notes:F.notes,projectIds:[...F.projectIds],password:F.password||genPw()};
  try{await API.upsert('users',o);if(F.crmId)await linkCrm(F.crmId,o);toast(draft?'Draft saved.':isNew?`Account created for ${o.company}.`:'Changes saved.');F=null;go('users');if(isNew&&!draft)setTimeout(()=>showCreds(o,true),60)}catch(e){F.busy=false;renderForm();toast('Could not save the account'+(e&&e.message?': '+e.message:'. Please try again.'),'err')}}
 
 // Projects
@@ -235,31 +236,46 @@ async function loadCrm(){if(!SBON)return false;try{
  CR.leads=ls.map(l=>({...l,next_fu:locT(l.next_fu),created_at:locT(l.created_at)}));CR.convs=cs.map(c=>({...c,at:locT(c.at)}));CR.meets=ms.map(m=>({...m,at:locT(m.at)}));CR.ready=true;
  if(typeof W!=="undefined")W.cnt.crm=CR.leads.filter(crmDue).length;buildNav();return ch}catch(e){return false}}
 const AS=AWSB('aw_sb_admin'),UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-async function pull(){const[cu,pr,as,cr]=await Promise.all([AS.all('customers?select=*&order=created_at.desc,id'),AS.all('projects?select=id,data,published&order=id'),AS.all('assignments?select=*&order=customer_id,project_id'),AS.all('customer_credentials?select=*&order=customer_id')]);
- S.leads=pr.map(p=>({...p.data,id:p.id,published:p.published}));
- S.users=cu.map(c=>({id:c.id,company:c.company,contact:c.contact||'',phone:c.phone||'',email:c.email,email2:c.email2||'',duration:c.duration||'',coverage:c.coverage||'State',states:c.states||[],categories:c.categories||[],type:c.type==='Demo'?'Trial':(c.type||'Paid'),start:c.start_date||'',end:c.end_date||'',status:c.status,notes:c.notes||'',created:(c.created_at||'').slice(0,10),password:(cr.find(x=>x.customer_id===c.id)||{}).password||'',projectIds:as.filter(a=>a.customer_id===c.id).map(a=>a.project_id)}));
+/* Loading is in two steps so the dashboard opens at once:
+   1) customers, passwords and a few server-side totals (fast)  2) all projects and access lists in the background. */
+const LEADS={ready:false,p:null,done:0,total:1};
+const NEEDS_LEADS=['projects','create','reports'];
+const needLeads=()=>SBON&&LEADS.p?LEADS.p:Promise.resolve();
+async function pull(){const[cu,cr,st]=await Promise.all([AS.all('customers?select=*&order=created_at.desc,id'),AS.all('customer_credentials?select=*&order=customer_id'),AS.rest('rpc/admin_stats',{method:'POST',body:{}}).catch(()=>null)]);
+ S.stats=st;S.leads=[];const pc=(st&&st.perCustomer)||{};
+ S.users=cu.map(c=>({id:c.id,company:c.company,contact:c.contact||'',phone:c.phone||'',email:c.email,email2:c.email2||'',duration:c.duration||'',coverage:c.coverage||'State',states:c.states||[],categories:c.categories||[],type:c.type==='Demo'?'Trial':(c.type||'Paid'),start:c.start_date||'',end:c.end_date||'',status:c.status,notes:c.notes||'',created:(c.created_at||'').slice(0,10),password:(cr.find(x=>x.customer_id===c.id)||{}).password||'',projectIds:[],pcount:+pc[c.id]||0}));
  try{const x=JSON.parse(localStorage.getItem('awAdmin.sb')||'null');if(x){if(x.cfg)S.cfg=x.cfg;if(x.role)S.role=x.role}}catch(e){}normCfg();
- SBON=true;persist()}
+ SBON=true;persist();LEADS.ready=false;LEADS.done=0;LEADS.total=Math.max(1,Math.ceil(((st&&st.projects)||0)/1000)+Math.ceil(((st&&st.assignments)||0)/1000));
+ LEADS.p=loadLeads()}
+async function loadLeads(){try{
+ const step=()=>{LEADS.done++;const el=$('#leadpct');if(el)el.textContent=Math.min(99,Math.round(LEADS.done*100/LEADS.total))+'%'};
+ const[pr,as]=await Promise.all([AS.allPar('projects?select=id,data,published&order=id',S.stats&&S.stats.projects,step),AS.allPar('assignments?select=*&order=customer_id,project_id',S.stats&&S.stats.assignments,step)]);
+ S.leads=pr.map(p=>({...p.data,id:p.id,published:p.published}));
+ const m=new Map();as.forEach(a=>{(m.get(a.customer_id)||m.set(a.customer_id,[]).get(a.customer_id)).push(a.project_id)});S.users.forEach(u=>{u.projectIds=m.get(u.id)||[]});
+ LEADS.ready=true;
+ if(NEEDS_LEADS.includes(route().name)){const k=keep;render();keep=k}
+ const nb=$('#nbadge');if(nb&&typeof badgeCount==='function')nb.textContent=badgeCount()||''
+ }catch(e){LEADS.ready=false;LEADS.err=e;if(NEEDS_LEADS.includes(route().name)){const m=$('#main');if(m)m.innerHTML=`<div class="empty" role="alert"><h3>Could not load the projects</h3><p>${esc(e.message||'Network error')}</p><button class="btn pri" onclick="location.reload()">Try again</button></div>`}throw e}}
 const sbLeads=async arr=>{for(let i=0;i<arr.length;i+=200)await AS.rest('projects',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:arr.slice(i,i+200).map(l=>({id:l.id,data:l,published:l.published!==false,updated_at:new Date().toISOString()}))})};
 async function syncAssign(o){await AS.rest('assignments?customer_id=eq.'+o.id,{method:'DELETE'});const ids=(o.projectIds||[]).filter(id=>S.leads.some(l=>l.id===id));for(let i=0;i<ids.length;i+=500)await AS.rest('assignments',{method:'POST',prefer:'return=minimal',body:ids.slice(i,i+500).map(p=>({customer_id:o.id,project_id:p}))})}
 /* every customer sees exactly the visible projects in their covered states (Pan India = all) */
-async function reassignAll(){for(const u of S.users){const ids=cover(u,S.leads),cur=u.projectIds||[];if(ids.length===cur.length&&ids.every(x=>cur.includes(x)))continue;u.projectIds=ids;if(SBON&&UUID.test(u.id))await syncAssign(u)}persist()}
-async function deleteProjects(ids){if(!ids.length)return;if(SBON)for(let i=0;i<ids.length;i+=100)await AS.rest('projects?id=in.('+ids.slice(i,i+100).map(x=>'"'+String(x).replace(/"/g,'')+'"').join(',')+')',{method:'DELETE'});const set=new Set(ids);S.leads=S.leads.filter(l=>!set.has(l.id));S.users.forEach(u=>{u.projectIds=(u.projectIds||[]).filter(id=>!set.has(id))});persist()}
+async function reassignAll(){await needLeads();for(const u of S.users){const ids=cover(u,S.leads),cur=u.projectIds||[];if(ids.length===cur.length&&ids.every(x=>cur.includes(x)))continue;u.projectIds=ids;if(SBON&&UUID.test(u.id))await syncAssign(u)}persist()}
+async function deleteProjects(ids){if(!ids.length)return;await needLeads();if(SBON)for(let i=0;i<ids.length;i+=100)await AS.rest('projects?id=in.('+ids.slice(i,i+100).map(x=>'"'+String(x).replace(/"/g,'')+'"').join(',')+')',{method:'DELETE'});const set=new Set(ids);S.leads=S.leads.filter(l=>!set.has(l.id));S.users.forEach(u=>{u.projectIds=(u.projectIds||[]).filter(id=>!set.has(id))});persist()}
 const _up=API.upsert,_rm=API.remove,_bk=API.bulk;
-API.upsert=async(c,o)=>{if(!SBON||(c!=='users'&&c!=='leads'))return _up(c,o);
+API.upsert=async(c,o)=>{if(!SBON||(c!=='users'&&c!=='leads'))return _up(c,o);await needLeads();
  if(c==='leads'){await sbLeads([o]);return _up(c,o)}
  if(!UUID.test(o.id)){if(!o.password)o.password=genPw();const r=await AS.fn({action:'create',email:o.email,password:o.password,customer:o});o.id=r.id}
  else await AS.fn({action:'update',id:o.id,email:o.email,password:o.password,customer:o});
  await AS.rest('customer_credentials',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:{customer_id:o.id,password:o.password}});
  await syncAssign(o);return _up(c,o)};
-API.bulk=async(c,arr)=>{if(SBON&&c==='leads')await sbLeads(arr);return _bk(c,arr)};
+API.bulk=async(c,arr)=>{if(SBON&&c==='leads'){await needLeads();await sbLeads(arr)}return _bk(c,arr)};
 API.remove=async(c,id)=>{if(SBON){if(c==='users')await AS.fn({action:'delete',id});else if(c==='leads')await AS.rest('projects?id=eq.'+encodeURIComponent(id),{method:'DELETE'})}return _rm(c,id)};
 window.name='askworx-admin'; /* the CRM window's "Admin panel" link brings this window back */
 addEventListener('aw-signout',e=>{if(e.detail==='aw_sb_admin'){try{sessionStorage.setItem('aw_admin_msg','1')}catch(_){}location.replace('../login.html?as=admin')}});
 async function SBBOOT(){/* The admin panel is only for signed-in administrators: anyone else is sent to the Login page. */
  const away=m=>{try{sessionStorage.setItem('aw_admin_msg',m||'')}catch(e){}location.replace('../login.html?as=admin');return new Promise(()=>{})};
  if(!(AS.session()&&AS.isAdmin())){AS.out();return away()}
- try{await pull();wCounts();await loadCrm()}catch(e){if(e&&(e.status===401||/JWT|token|signed/i.test(e.message||''))){AS.out();return away()}
+ try{await pull();LEADS.p.catch(()=>{});wCounts();await loadCrm()}catch(e){if(e&&(e.status===401||/JWT|token|signed/i.test(e.message||''))){AS.out();return away()}
   $('#main').innerHTML=`<div class="empty" role="alert"><h3>Could not load data from Supabase</h3><p>${esc(e.message||'Network error')}</p><button class="btn pri" onclick="location.reload()">Try again</button></div>`;return new Promise(()=>{})}}
 // Credentials
 PAGES.credentials=()=>{const f=UI.cred;return pageHead('Customer credentials','The login email and password of every customer. Customers sign in on the customer page with their primary email.')+`<div class="card filters"><div class="fld grow"><label for="cq2">Search</label><input id="cq2" type="search" data-f="cred:q" value="${esc(f.q)}" placeholder="Company, contact or email"></div><div class="fld"><label for="cst">Account status</label><select id="cst" data-f="cred:st">${opt(['Active','Suspended','Inactive','Draft'],f.st,'All')}</select></div></div><div id="credtable"></div><p class="muted sm">${SBON?'Connected to Supabase. Customers can also set their own password from an emailed reset link.':'Local demo mode. Sign in as administrator to use Supabase.'}</p>`};
@@ -289,7 +305,7 @@ PAGES.settings=p=>{const sec=SET.find(s=>s[0]===(p.sec||UI.settings.sec))||SET[0
  return pageHead('Settings','Organization, access and system preferences.')+`<div class="split"><nav class="subnav" aria-label="Settings sections">${SET.map(s=>`<a href="#/settings?sec=${s[0]}" class="${s[0]===sec[0]?'on':''}" ${s[0]===sec[0]?'aria-current="page"':''}>${s[1]}${s[3]&&S.role!=='Admin'?' 🔒':''}</a>`).join('')}</nav><section class="card"><h3>${sec[1]}</h3>${body}</section></div>`};
 const DF={q:'',sel:new Set(),page:1,per:10};
 function dataRows(){const q=DF.q.toLowerCase();return S.leads.filter(l=>!q||[l.code,l.title,l.state,l.city].join(' ').toLowerCase().includes(q))}
-function dataForm(){return`<p class="muted">You have <b>${S.leads.length}</b> project(s). Delete projects you no longer need; customers stop seeing them straight away. To add projects use <a href="#/projects">Projects → Import projects</a>.</p>
+function dataForm(){return`<p class="muted">You have <b>${LEADS.ready||!S.stats?S.leads.length:S.stats.projects}</b> project(s)${LEADS.ready||!S.stats?'':' (the full list is still loading)'}. Delete projects you no longer need; customers stop seeing them straight away. To add projects use <a href="#/projects">Projects → Import projects</a>.</p>
  <div class="row gap wrap" style="align-items:flex-end;margin:12px 0"><div class="fld grow" style="margin:0"><label for="dq">Search projects</label><input id="dq" type="search" data-dq value="${esc(DF.q)}" placeholder="Code, title, state or city"></div>
  <button type="button" class="btn danger" data-a="dsel" ${DF.sel.size?'':'disabled'}>Delete selected (<span id="dcount">${DF.sel.size}</span>)</button><button type="button" class="btn danger" data-a="dall" ${S.leads.length?'':'disabled'}>Delete all projects</button></div>
  <div id="dlist">${dataList()}</div>
@@ -416,7 +432,7 @@ document.addEventListener('submit',async e=>{const f=e.target;
 // ---------- events ----------
 function render(){const{name,params}=route(),n=NAV.find(x=>x[0]===name)||NAV[0],m=$('#main');$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===n[0]));$('#title').textContent=n[1];document.title=n[1]+' · Askworx Admin';
  buildNav();if(!can(PERM[n[0]])){m.innerHTML=`<div class="empty"><h3>You do not have access to this page</h3><p>Your role (${esc(S.role)}) cannot open ${n[1]}.</p><a class="btn pri" href="#/dashboard">Back to dashboard</a></div>`;return}
- if(n[0]!=='create')F=null;window.RP=params;m.innerHTML=PAGES[n[0]](params);AFTER[n[0]]?.();$('#side').classList.remove('open');$('#scrim').hidden=true;window.scrollTo(0,0)}
+ if(n[0]!=='create')F=null;window.RP=params;if(SBON&&!LEADS.ready&&NEEDS_LEADS.includes(n[0])){m.innerHTML=`<div class="empty" role="status"><span class="spin"></span> Loading projects… <b id="leadpct">${Math.min(99,Math.round(LEADS.done*100/LEADS.total))}%</b><p class="muted">There are a lot of them. Other pages are ready to use meanwhile.</p></div>`;return}m.innerHTML=PAGES[n[0]](params);AFTER[n[0]]?.();$('#side').classList.remove('open');$('#scrim').hidden=true;window.scrollTo(0,0)}
 function syncRole(){const r=$('#role'),s=$('#roleSel');if(r)r.textContent=S.role;if(s)s.value=S.role}
 function buildNav(){syncRole();$('#nav').innerHTML=NAV.filter(n=>can(PERM[n[0]])).map(n=>`<a href="${n[0]==='crm'?'crm/index.html':'#/'+n[0]}"${n[0]==='crm'?' target="askworx-crm"':''} data-r="${n[0]}" class="${route().name===n[0]?'on':''}" ${route().name===n[0]?'aria-current="page"':''}>${ico(n[2])}<span>${n[1]}</span>${typeof W!=='undefined'&&W.cnt[n[0]]?`<b class="nb" aria-label="${W.cnt[n[0]]} new">${W.cnt[n[0]]}</b>`:''}</a>`).join('');$('#role').textContent=S.role;$('#adm').textContent=S.cfg.admin.name;$('#av').textContent=S.cfg.admin.name[0]}
 const refresh={cred:()=>credTable(),users:()=>uTable(),projects:()=>pTable(),reports:()=>rPreview()};
@@ -433,6 +449,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  if(e.target.id==='burger'){$('#side').classList.toggle('open');$('#scrim').hidden=!$('#side').classList.contains('open');return}
  if(e.target.id==='scrim'||e.target.closest('#nav a')){$('#side').classList.remove('open');$('#scrim').hidden=true}
  if(e.target===dlg)closeModal();if(!a)return;const d=a.dataset,id=d.id;
+ if(SBON&&!LEADS.ready&&/^(uview|pview|pedit|pdel|pcover|ppick|punpick|pimport|dsel|dall|dsa|dexp)/.test(d.a)){e.preventDefault();toast('Projects are still loading. Please try again in a few seconds.','err');return}
  switch(d.a){case'close':closeModal();break;
  case'sort':{const f=UI[d.p];f.dir=f.sort===d.k&&f.dir==='asc'?'desc':'asc';f.sort=d.k;f.page=1;refresh[d.p]();break}
  case'page':UI[d.p].page+=+d.d;refresh[d.p]();$('#main').scrollIntoView();break;
@@ -498,11 +515,12 @@ document.addEventListener('keydown',e=>{resetIdle();const t=e.target;if((e.key==
 function gsearch(q){q=q.trim().toLowerCase();const p=$('#gsp');if(!q){p.hidden=true;return}
  const r=[...S.users.filter(u=>(u.company+u.contact+u.email).toLowerCase().includes(q)).slice(0,3).map(u=>['u',u.id,u.company,'Customer']),...S.leads.filter(l=>(l.title+l.code+l.city).toLowerCase().includes(q)).slice(0,3).map(l=>['p',l.id,l.title,'Project']),...CR.leads.filter(c=>(c.company+(c.person||'')+(c.p1||'')).toLowerCase().includes(q)).slice(0,3).map(c=>['c',c.id,c.company,'CRM'])];
  p.hidden=false;p.innerHTML=r.length?r.map(x=>`<button class="pi" data-a="gopen" data-t="${x[0]}" data-id="${x[1]}"><span>${esc(x[2])}</span><small>${x[3]}</small></button>`).join(''):'<p class="muted pad">No results for that search.</p>'}
+const badgeCount=()=>{const N=S.cfg.notify.expiryDays;return S.users.filter(u=>u.status!=='Draft'&&days(u.end)>=0&&days(u.end)<=N).length+(LEADS.ready||!S.stats?S.leads.filter(overdue).length:(S.stats.overdue||0))};
 function bell(){const N=S.cfg.notify.expiryDays,it=[...S.users.filter(u=>u.status!=='Draft'&&days(u.end)>=0&&days(u.end)<=N).map(u=>['u',u.id,`${u.company} expires in ${days(u.end)} days`]),...S.leads.filter(overdue).map(l=>['p',l.id,`Overdue: ${l.title}`]),...CR.leads.filter(crmDue).map(c=>['c',c.id,`Follow-up due: ${c.company} (${c.next_act||'Follow-up'})`]),...CR.meets.filter(m=>m.status==='Scheduled'&&Date.parse(m.at)>Date.now()&&Date.parse(m.at)-Date.now()<864e5).map(m=>['c',m.lead_id,`Meeting in 24h: ${m.title}`])];
  $('#bellp').innerHTML=`<h3 class="pad">Notifications</h3>`+(it.length?it.slice(0,10).map(x=>`<button class="pi" data-a="nopen" data-t="${x[0]}" data-id="${x[1]}">${esc(x[2])}</button>`).join(''):'<p class="muted pad">You are all caught up.</p>')}
 let idle;function resetIdle(){clearTimeout(idle);idle=setTimeout(async()=>{await confirmBox(`You were inactive for ${S.cfg.security.timeout} minutes. Your session is paused for safety.`,'Continue',false);resetIdle()},S.cfg.security.timeout*60000)}
 window.addEventListener('hashchange',()=>{keep=false;render();keep=true});
 $('#nbadge').textContent='';
 buildNav();$('#main').innerHTML='<div class="empty" role="status"><span class="spin"></span> Loading…</div>';
-SBBOOT().then(()=>{render();keep=true;const N=S.cfg.notify.expiryDays,c=S.users.filter(u=>u.status!=='Draft'&&days(u.end)>=0&&days(u.end)<=N).length+S.leads.filter(overdue).length;$('#nbadge').textContent=c||'';resetIdle();document.querySelector('.app').classList.add('ready')});
+SBBOOT().then(()=>{render();keep=true;$('#nbadge').textContent=badgeCount()||'';resetIdle();document.querySelector('.app').classList.add('ready')});
 })();

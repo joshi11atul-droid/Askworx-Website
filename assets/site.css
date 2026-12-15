@@ -303,12 +303,6 @@ footer.site .legal{border-top:1px solid rgba(255,255,255,.1);margin-top:40px;pad
 @media (max-width:900px){footer.site .cols{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){footer.site .cols{grid-template-columns:1fr}}
 
-/* tooltips / pop-up supporting text */
-[data-tip]{position:relative;cursor:help;text-decoration:underline dotted rgba(172,117,41,.55);text-decoration-thickness:2px;text-underline-offset:6px}
-.tipbox{position:absolute;z-index:60;max-width:min(320px,calc(100vw - 24px));padding:12px 14px;border-radius:12px;background:var(--ink);color:#F2EFFA;font:500 .88rem/1.5 var(--body);letter-spacing:0;text-transform:none;box-shadow:0 14px 34px rgba(20,16,40,.28);pointer-events:none;opacity:0;transform:translateY(6px) scale(.98);transition:opacity .18s,transform .22s var(--ease)}
-.tipbox.show{opacity:1;transform:none}
-.tipbox::after{content:"";position:absolute;left:var(--ax,24px);bottom:-6px;width:12px;height:12px;background:var(--ink);transform:rotate(45deg);border-radius:2px}
-.tipbox.below::after{bottom:auto;top:-6px}
 
 /* reveal + page transitions */
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
@@ -323,7 +317,6 @@ body.leaving{opacity:0;transition:opacity .18s}
 .noscript{padding:12px;background:#FFF4E0;text-align:center}
 #about{padding-top:clamp(24px,4vw,48px)}
 figure.quote{margin:0}.ticks+p{margin-top:16px}
-.tipbox{top:0;left:0;visibility:hidden}.tipbox.show{visibility:visible}
 
 /* about: mission & vision centred against the text */
 #about .split{align-items:center}
