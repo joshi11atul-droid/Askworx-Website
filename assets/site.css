@@ -430,18 +430,33 @@ figure.quote{margin:0}.ticks+p{margin-top:16px}
 .rleft .sec-head{margin-bottom:26px}
 #reasons{padding-top:clamp(48px,6vw,80px)}
 
-/* ---- fit the first screens to the visitor's window (desktop/laptop) ---- */
-@media (min-width:901px){
- .hero{min-height:calc(100vh - 77px);min-height:calc(100svh - 77px);display:flex;align-items:center;padding-block:clamp(28px,6vh,90px)}
- #reasons{min-height:calc(100vh - 77px);min-height:calc(100svh - 77px);display:flex;align-items:center;padding-block:clamp(14px,3vh,40px)}
- .rleft .sec-head{margin-bottom:clamp(10px,2.4vh,26px)}
- .rleft .sec-head h2{font-size:clamp(1.45rem,4.2vh,2.5rem);line-height:1.12}
- .rsplit .tline{gap:clamp(6px,1.5vh,18px);padding:0}
- .rsplit .tline::before{left:calc(clamp(34px,6.4vh,58px)/2)}
- .rsplit .tline li{grid-template-columns:clamp(34px,6.4vh,58px) 1fr}
- .rsplit .tline .node{width:clamp(34px,6.4vh,58px);height:clamp(34px,6.4vh,58px);font-size:clamp(.9rem,2.2vh,1.15rem);box-shadow:0 0 0 4px var(--bg),0 6px 16px rgba(47,39,82,.25)}
- .rsplit .tline .tcard{padding:clamp(7px,1.7vh,18px) 20px;border-radius:14px}
- .rsplit .tline h3{font-size:clamp(.86rem,1.9vh,1rem)}
- .rorbit{position:static}
- .rorbit .orbit{width:min(100%,540px,calc(100vh - 150px))}
-}
+/* ---- Hero: message centred, skyline drawing shows along the bottom ---- */
+.hero{min-height:clamp(540px,calc(100vh - 150px),780px);display:flex;align-items:flex-start;padding:clamp(44px,7vh,84px) 0 clamp(170px,24vh,260px)}
+.hero .w{width:100%;grid-template-columns:minmax(0,880px);justify-content:center;text-align:center}
+.hero .eyebrow{justify-content:center}
+.hero .eyebrow::after{content:"";width:22px;height:2px;background:var(--bronze);border-radius:2px}
+.hero .lead,.hero .muted{max-width:700px;margin-inline:auto}
+.hero .cta{justify-content:center}
+.herobg video{top:0;height:100%;object-position:50% 100%}
+.herobg::after{background:radial-gradient(ellipse 62% 58% at 50% 36%,rgba(251,248,243,.95) 0%,rgba(251,248,243,.86) 52%,rgba(251,248,243,.2) 100%),linear-gradient(180deg,rgba(251,248,243,.55) 0%,rgba(251,248,243,0) 30%,rgba(251,248,243,0) 88%,var(--bg) 100%)}
+@media (max-width:900px){.hero{min-height:0;padding:40px 0 150px}.herobg::after{background:linear-gradient(180deg,rgba(251,248,243,.92) 0%,rgba(251,248,243,.82) 62%,rgba(251,248,243,.15) 82%,var(--bg) 100%)}}
+
+/* ---- Seven reasons: compact, fits one screen ---- */
+#reasons{padding:clamp(40px,6vh,64px) 0}
+#reasons .rleft .sec-head{margin-bottom:16px}
+#reasons .rleft h2{font-size:clamp(1.6rem,2.3vw,2.1rem);margin-top:.3em}
+.rsplit .tline{gap:8px;padding:0}
+.rsplit .tline::before{left:20px}
+.rsplit .tline li{grid-template-columns:42px 1fr;gap:12px}
+.rsplit .tline .node{width:40px;height:40px;font-size:.9rem;box-shadow:0 0 0 4px var(--bg),0 6px 14px rgba(47,39,82,.24)}
+.rsplit .tline .tcard,.rsplit .tline li:nth-child(even) .tcard{padding:10px 16px;border-radius:12px}
+.rsplit .tline .tcard::after,.rsplit .tline li:nth-child(even) .tcard::after{width:10px;height:10px;left:-6px}
+.rsplit .tline h3{font-size:.94rem}
+.rsplit .orbit{width:min(100%,430px)}
+@media (max-width:900px){.rsplit .orbit{width:min(100%,340px)}}
+
+/* ---- Trial section: wider form column, everything on one screen ---- */
+#demo{padding:clamp(36px,6vh,64px) 0}
+@media (min-width:901px){#demo .split{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,4vw,48px)}}
+#demo .split>.reveal h2{font-size:clamp(1.6rem,2.6vw,2.3rem)}
+#demo .formcard{padding:clamp(18px,2.4vw,24px)}

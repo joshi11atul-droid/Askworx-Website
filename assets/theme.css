@@ -1,0 +1,14 @@
+/* AskWorx shared theme – the single source of colours and fonts for the website, customer portal, admin panel and CRM.
+   Palette sampled from the AskWorx logo: indigo #2F2752 and bronze #AC7529. Headings use Fraunces, everything else Manrope. */
+:root{
+  --aw-indigo:#2F2752;--aw-indigo-2:#463C77;--aw-bronze:#AC7529;--aw-bronze-ink:#8A5A1C;--aw-bronze-soft:#F3E7D5;--aw-gold-light:#E2B873;
+  --aw-bg:#FBF8F3;--aw-bg2:#F4EEE4;--aw-card:#FFFFFF;--aw-ink:#1E1A33;--aw-text:#3C3852;--aw-muted:#6A6680;--aw-line:#E7DFD2;
+  --aw-ok:#1F7A4D;--aw-err:#B3261E;--aw-focus:#AC7529;
+  --aw-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --aw-body:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --aw-shadow:0 1px 2px rgba(47,39,82,.06),0 8px 24px rgba(47,39,82,.07);
+}
+html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}  /* no sideways jump when a page gets a scrollbar */
+body{font-family:var(--aw-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+:focus-visible{outline:3px solid var(--aw-focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

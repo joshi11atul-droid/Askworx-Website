@@ -14,7 +14,7 @@ mb&&mb.addEventListener('click',()=>{const o=!nav.classList.contains('open');nav
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav?.classList.contains('open')){closeMenu();mb.focus()}});
 document.addEventListener('click',e=>{if(nav?.classList.contains('open')&&!e.target.closest('#nav,.menu-btn'))closeMenu()});
 /* Signed-in people get a direct link back to their area */
-try{const L=$('#navlogin');if(L){if(sessionStorage.getItem('aw_sb_admin')){L.textContent='Admin panel';L.href=L.dataset.root+'admin/'}else if(sessionStorage.getItem('aw_sb')){L.textContent='My project leads';L.href=L.dataset.root+'portal/'}}}catch(e){}
+try{const L=$('#navlogin');if(L){if(window.AWSB&&AWSB.peek('aw_sb_admin')){L.textContent='Admin panel';L.href=L.dataset.root+'admin/'}else if(window.AWSB&&AWSB.peek('aw_sb')){L.textContent='My project leads';L.href=L.dataset.root+'portal/'}}}catch(e){}
 
 /* ---------- reveal on scroll ---------- */
 if(!RM&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.08});$$('.reveal').forEach(el=>io.observe(el))}
