@@ -215,7 +215,7 @@ $('#app').innerHTML=`<aside class="sb${EMB?' col':''}" id="sb"><div class="lg"><
 setInterval(()=>{let ch=0;D.meets.forEach(m=>{const a=dt(m.at);if(m.status==='Scheduled'&&!m.ntf&&now()>=new Date(a-m.rem*6e4)&&now()<=new Date(+a+36e5)){m.ntf=1;ch=1;tst('Reminder: '+m.title+' with '+((LD(m.lid)||{}).company||'')+' at '+ft(m.at))}});if(ch){save();nav()}},15000);
 Object.assign(A,{retry:()=>{SY.err='';SY.retry=0;runSync()}});
 (async()=>{
- if(!SB.session()||!SB.isAdmin()){try{sessionStorage.setItem('aw_admin_msg','1')}catch(_){}toTop('../../login.html?as=admin');return}
+ if(!SB.session()||!SB.isStaff()){try{sessionStorage.setItem('aw_admin_msg','1')}catch(_){}toTop('../../login.html?as=admin');return}
  try{await loadAll()}catch(x){if(x&&x.status===401){authFail();return}$('#ct').innerHTML='<div class="sec"><h4>Could not load the CRM</h4><p>'+e((x&&x.message)||'Check your connection')+'</p><button class="bt p" data-a="reload">Try again</button></div>';A.reload=()=>location.reload();return}
  const qp=new URLSearchParams(location.search).get('lead');page();if(qp&&LD(qp))det(qp);
 })();
