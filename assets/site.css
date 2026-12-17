@@ -460,3 +460,10 @@ figure.quote{margin:0}.ticks+p{margin-top:16px}
 @media (min-width:901px){#demo .split{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,4vw,48px)}}
 #demo .split>.reveal h2{font-size:clamp(1.6rem,2.6vw,2.3rem)}
 #demo .formcard{padding:clamp(18px,2.4vw,24px)}
+
+/* Legal pages (terms, privacy, refund) */
+.doc{max-width:860px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:clamp(22px,4vw,44px);color:var(--text);line-height:1.7}
+.doc .upd{font-size:.9rem;color:var(--muted);margin:0 0 14px}
+.doc h2{font-family:var(--display);color:var(--indigo);font-size:1.3rem;margin:30px 0 8px;font-weight:600}
+.doc p{margin:0 0 12px}.doc ul,.doc ol{margin:0 0 14px;padding-left:22px}.doc li{margin:5px 0}
+.doc ul.plain{list-style:none;padding:0}.doc a{color:var(--bronze-ink);text-decoration:underline}
