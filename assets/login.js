@@ -46,7 +46,6 @@ forms.login.addEventListener('submit',async e=>{e.preventDefault();const em=$('l
  try{
   if(role==='admin'){const A=AWSB('aw_sb_admin');await A.signIn(email,pw.value);
    if(!A.isStaff()){A.out();throw new Error('This account does not have administrator access. Use Public login instead.')}
-   try{AWSB('aw_sb').out();sessionStorage.removeItem('aw_session')}catch(x){}
    msg(m,'ok','Signed in. Opening the admin panel…');location.href='admin/';return}
   const C=AWSB('aw_sb');await C.signIn(email,pw.value);
   if(C.isStaff()){C.out();throw new Error('This is a team account. Use the “Admin login” link at the bottom of this page.')}
