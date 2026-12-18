@@ -58,6 +58,45 @@ async function twilio(path: string, form: Record<string, string>) {
 }
 const person = (o: { first_name: string; last_name: string }) => (o.first_name + ' ' + o.last_name).trim();
 
+/* ---- invoice / "payment received" email (sent from the askworx.com mailbox over SMTP; needs SMTP_HOST, SMTP_USER, SMTP_PASS secrets) ---- */
+const SELLER = { name: Deno.env.get('SELLER_NAME') ?? 'Askworx', gstin: Deno.env.get('SELLER_GSTIN') ?? '', addr: '101, Ashray-10, New Ranip, Ahmedabad - 382480, Gujarat, India', email: 'contact@askworx.com', phone: '+91 82692 94031', web: 'www.askworx.com' };
+const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
+const money = (n: unknown) => 'Rs ' + Number(n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nice = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+function receiptContent(o: any, inv: string, existing: boolean, paymentId: string, end: string) {
+  const covers = (o.coverage === 'Pan India' ? 'Pan India' : o.coverage + (o.states?.length ? ' (' + o.states.join(', ') + ')' : '')) + ' - ' + (o.categories ?? []).join(', ');
+  const desc = 'Askworx upcoming project leads subscription - ' + covers + ' - ' + o.duration + ' (' + nice(o.start_date) + ' to ' + nice(end) + ')';
+  const login = existing ? 'Your existing login continues to work, and the new period has been added to your account.' : 'Your login ID is <b>' + esc(o.email) + '</b>. Your password was shown on the screen right after payment. If you did not save it, reply to this email or call us and we will send it again.';
+  const today = nice(istToday());
+  const row = (a: string, b: string, bold = false) => '<tr><td style="padding:6px 0;color:#555">' + a + '</td><td style="padding:6px 0;text-align:right;' + (bold ? 'font-weight:700;font-size:16px;color:#2d2457' : '') + '">' + b + '</td></tr>';
+  const html = '<div style="font-family:Arial,Helvetica,sans-serif;background:#f6f3ec;padding:20px"><div style="max-width:620px;margin:auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e6dfd0">'
+    + '<div style="background:#2d2457;color:#fff;padding:18px 24px"><div style="font-size:22px;font-weight:700">Payment received</div><div style="opacity:.85;font-size:13px">Thank you for subscribing to Askworx</div></div>'
+    + '<div style="padding:22px 24px;color:#222;font-size:14px;line-height:1.5">'
+    + '<p style="margin-top:0">Dear ' + esc(o.contact || o.company) + ',</p><p>We have received your payment. Your subscription is now active. ' + login + '</p>'
+    + '<table style="width:100%;border-collapse:collapse;margin:14px 0"><tr><td style="vertical-align:top;width:50%"><b>Invoice</b><br>No: ' + esc(inv) + '<br>Date: ' + today + '</td><td style="vertical-align:top"><b>Billed to</b><br>' + esc(o.company) + '<br>' + esc(o.contact) + '<br>' + esc(o.email) + '<br>' + esc(o.phone) + '</td></tr></table>'
+    + '<div style="border:1px solid #e6dfd0;border-radius:8px;padding:12px 14px;margin-bottom:10px">' + esc(desc) + '</div>'
+    + '<table style="width:100%;border-collapse:collapse;border-top:1px solid #e6dfd0">' + row('Plan amount', money(o.base_amount)) + row('GST @ ' + (o.tax_rate ?? 18) + '%', money(o.tax_amount)) + row('Total paid', money(o.amount), true) + '</table>'
+    + '<p style="color:#555;font-size:12px;margin-top:14px">Payment ID: ' + esc(paymentId) + '<br>Order ID: ' + esc(o.razorpay_order_id) + '<br>Paid securely through Razorpay.</p>'
+    + '<p style="margin:18px 0"><a href="https://askworx.com/login.html" style="background:#ac7529;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;font-weight:700">Log in to Askworx</a></p>'
+    + '<hr style="border:none;border-top:1px solid #e6dfd0"><p style="font-size:12px;color:#555;margin-bottom:0"><b>' + esc(SELLER.name) + '</b>' + (SELLER.gstin ? ' | GSTIN: ' + esc(SELLER.gstin) : '') + '<br>' + esc(SELLER.addr) + '<br>' + SELLER.phone + ' | ' + SELLER.email + ' | ' + SELLER.web + '<br>Refunds and cancellations: https://askworx.com/refund-cancellation.html</p>'
+    + '</div></div></div>';
+  const text = 'Payment received - Askworx\n\nInvoice ' + inv + ' (' + today + ')\nBilled to: ' + o.company + '\n' + desc + '\n\nPlan amount: ' + money(o.base_amount) + '\nGST @ ' + (o.tax_rate ?? 18) + '%: ' + money(o.tax_amount) + '\nTotal paid: ' + money(o.amount) + '\n\nPayment ID: ' + paymentId + '\nLogin: https://askworx.com/login.html (ID: ' + o.email + ')\n\n' + SELLER.name + (SELLER.gstin ? ', GSTIN ' + SELLER.gstin : '') + '\n' + SELLER.addr + '\n' + SELLER.phone + ' | ' + SELLER.email;
+  return { html, text };
+}
+async function sendReceipt(o: any, inv: string, existing: boolean, paymentId: string, end: string): Promise<boolean> {
+  const host = Deno.env.get('SMTP_HOST') ?? '', user = Deno.env.get('SMTP_USER') ?? '', pass = Deno.env.get('SMTP_PASS') ?? '';
+  if (!host || !user || !pass) { console.error('Receipt email skipped: SMTP_HOST / SMTP_USER / SMTP_PASS secrets are not set'); return false; }
+  try {
+    const { html, text } = receiptContent(o, inv, existing, paymentId, end);
+    const { SMTPClient } = await import('https://deno.land/x/denomailer@1.6.0/mod.ts'); // loaded only when an email is sent, so a problem here can never stop payments
+    const client = new SMTPClient({ connection: { hostname: host, port: Number(Deno.env.get('SMTP_PORT') ?? '465'), tls: (Deno.env.get('SMTP_PORT') ?? '465') !== '587', auth: { username: user, password: pass } } });
+    const to = [String(o.email)]; if (o.email2) to.push(String(o.email2));
+    await client.send({ from: SELLER.name + ' <' + (Deno.env.get('SMTP_FROM') ?? user) + '>', to, bcc: Deno.env.get('SMTP_BCC') ?? user, replyTo: SELLER.email, subject: 'Payment received - Askworx invoice ' + inv, content: text, html });
+    await client.close();
+    return true;
+  } catch (e) { console.error('Receipt email failed:', String((e as Error).message ?? e).slice(0, 300)); return false; }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return J({ error: 'POST only' }, 405);
@@ -210,7 +249,11 @@ async function fulfil(admin: ReturnType<typeof createClient>, rzOrder: string, p
       lid = r.data as string | null;
       if (lid) { await admin.from('crm_leads').update({ stage: 'Won', customer_id: cid, next_fu: null }).eq('id', lid); await admin.from('crm_stage_log').insert({ lead_id: lid, to_stage: 'Won' }); }
     } catch (_e) { /* CRM sync is best effort; the account is already created */ }
-    await admin.from('orders').update({ status: 'Paid', paid_at: new Date().toISOString(), customer_id: cid, crm_lead_id: lid, end_date: end, note: existing ? 'Existing account renewed' : o.note }).eq('id', o.id);
+    let inv: string | null = null; try { const ir = await admin.rpc('next_invoice_no'); inv = (ir.data as string | null) ?? null; } catch (_e) { /* invoice number is best effort */ }
+    await admin.from('orders').update({ status: 'Paid', paid_at: new Date().toISOString(), customer_id: cid, crm_lead_id: lid, end_date: end, invoice_no: inv, note: existing ? 'Existing account renewed' : o.note }).eq('id', o.id);
+    /* payment-received email with the invoice; runs in the background so the customer is not kept waiting */
+    const job = sendReceipt(o, inv ?? ('AW-' + String(o.id).slice(0, 8)), existing, paymentId || o.razorpay_payment_id || '', end).then(async (ok) => { if (ok) await admin.from('orders').update({ invoice_sent_at: new Date().toISOString() }).eq('id', o.id); });
+    const ER = (globalThis as any).EdgeRuntime; if (ER?.waitUntil) ER.waitUntil(job); else await job;
     return { email, password, end, existing, amount: o.amount };
   } catch (e) {
     await admin.from('orders').update({ status: 'Created', note: 'Fulfilment failed: ' + String((e as Error).message).slice(0, 200) }).eq('id', o.id);
