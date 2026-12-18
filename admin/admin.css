@@ -288,3 +288,16 @@ dialog::backdrop{background:var(--aw-scrim)}
 @media (max-width:960px){.cards{padding:14px;border-radius:20px}}
 /* dashboard tiles: white (same as the CRM Activity tiles) */
 .cards .stat:nth-child(n){background:#fff}
+
+/* ---- indigo left side panels (CRM, admin panel, customer filters) ---- */
+.side,.sb{background:radial-gradient(120% 60% at 100% 0%,rgba(172,117,41,.38),rgba(172,117,41,0) 60%),linear-gradient(175deg,#2F2752 0%,#3b3266 100%);color:#e9e5f7;border-right:0}
+.brand,.lg{border-bottom:1px solid rgba(255,255,255,.12)}
+.brand img,.lg .lgi{background:#fff;border-radius:10px;padding:5px 10px;box-sizing:content-box;height:34px}
+#nav a,.ni{color:rgba(255,255,255,.82)}
+#nav a .i,.ni svg{color:rgba(255,255,255,.6)}
+#nav a:hover,.ni:not(.on):hover{background:rgba(255,255,255,.09);color:#fff}
+#nav a:hover .i,.ni:not(.on):hover svg{color:#E2B873}
+#nav a.on,#nav a.on:hover,.ni.on,.ni.on:hover{background:linear-gradient(135deg,#C08638,#AC7529 60%,#8A5A1C);color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.25);font-weight:700}
+#nav a.on .i,.ni.on svg{color:#fff}
+#nav a .nb,.ni .nb{background:#AC7529;color:#fff}#nav a.on .nb,.ni.on .nb{background:#fff;color:#2F2752}
+.site,.ni.back{color:rgba(255,255,255,.82);border-top:1px solid rgba(255,255,255,.12)}.site:hover,.ni.back:hover{background:rgba(255,255,255,.09);color:#fff}
