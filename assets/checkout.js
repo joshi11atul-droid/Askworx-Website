@@ -34,7 +34,7 @@ function wire(el){if(wired.has(el))return;wired.add(el);
 document.addEventListener('click',e=>{if(S&&S.dd&&!e.composedPath().some(n=>n.id==='cx-pick'))ddSet(false)});
 function ensure(){if(popup){dlg=popup;return}popup=dlg=document.createElement('dialog');dlg.className='cx';dlg.setAttribute('aria-labelledby','cx-title');document.body.append(dlg);
  dlg.addEventListener('cancel',e=>{if(S&&S.busy)e.preventDefault();else if(S&&S.dd){e.preventDefault();ddSet(false)}});
- dlg.addEventListener('close',()=>{if(S&&S.view==='done'&&S.form)try{S.form.reset()}catch(e){}const was=S&&S.form;S=null;lastFocus&&lastFocus.focus&&lastFocus.focus();remountInline()});
+ dlg.addEventListener('close',()=>{if(S&&S.paying)return;if(S&&S.view==='done'&&S.form)try{S.form.reset()}catch(e){}const was=S&&S.form;S=null;lastFocus&&lastFocus.focus&&lastFocus.focus();remountInline()});
  wire(dlg);
  dlg.addEventListener('mousedown',e=>{if(e.target===dlg&&!(S&&S.busy))dlg.close()})}
 /* the free-trial card on the page shows step 1 inline; Next moves on to the pop-up */
@@ -161,6 +161,9 @@ function validate2(){const e={},ph=S.phone.replace(/[\s()-]/g,'');
  if(OTPREQ&&!verified())e.otp='Please verify your phone number with the OTP.';
  return e}
 const payload=()=>({otp_token:S.otpTok,company:S.company.trim(),first_name:S.first.trim(),last_name:S.last.trim(),phone:S.phone.replace(/[\s()-]/g,''),email:S.email.trim().toLowerCase(),email2:S.email2.trim().toLowerCase(),coverage:S.coverage,states:S.coverage==='Pan India'?[]:S.states,categories:S.cats,duration:S.duration,start:S.start,remark:S.remark.trim()});
+/* the pop-up is a native dialog and always sits on top, so it is hidden while the Razorpay window is open */
+function hideDlg(){if(S&&dlg&&dlg!==inlineHost&&dlg.open){S.paying=true;dlg.close()}}
+function showDlg(){if(S)S.paying=false;if(dlg&&dlg!==inlineHost&&!dlg.open)dlg.showModal()}
 function fail(m){S.busy=false;S.msg=esc(m);keepRender()}
 function keepRender(){const y=dlg.scrollTop;render();dlg.scrollTop=y;const first=dlg.querySelector('.fld.bad input,.bad input,#cx-msg.show');first&&first.focus&&first.focus({preventScroll:false})}
 function top(){const t=$('#cx-title');if(dlg===inlineHost)return;dlg.scrollTop=0;t&&t.focus({preventScroll:true})}
@@ -183,14 +186,14 @@ function loadRzp(){return new Promise((res,rej)=>{if(window.Razorpay)return res(
 async function razorpay(o){try{await loadRzp()}catch(e){return fail('The payment window could not load. Please check your connection and try again.')}
  const p=payload();
  rzp=new window.Razorpay({key:o.key,amount:o.amount,currency:o.currency,order_id:o.order_id,name:'Askworx',description:`${p.coverage} subscription · ${p.duration}`,prefill:{name:o.name,email:o.email,contact:o.phone},notes:{company:p.company},theme:{color:'#AC7529'},
-  modal:{ondismiss:()=>{if(S&&S.view==='form'&&S.busy){S.busy=false;S.msg='Payment was not completed. You have not been charged. You can try again.';keepRender()}}},
-  handler:async resp=>{S.busy=true;S.msg='';
+  modal:{ondismiss:()=>{showDlg();if(S&&S.view==='form'&&S.busy){S.busy=false;S.msg='Payment was not completed. You have not been charged. You can try again.';keepRender()}}},
+  handler:async resp=>{showDlg();S.busy=true;S.msg='';render();
    try{const r=await AWPUB.fn('public-checkout',{action:'verify',razorpay_order_id:resp.razorpay_order_id,razorpay_payment_id:resp.razorpay_payment_id,razorpay_signature:resp.razorpay_signature});
     if(!r.ok){S.busy=false;S.msg=esc(r.data.error||'We could not confirm your payment. If money was deducted, please contact us with payment ID '+resp.razorpay_payment_id+'.');keepRender();return}
     S.result=r.data;S.view='done';S.busy=false;render()}
    catch(x){S.busy=false;S.msg='We could not confirm your payment right now. If money was deducted, please contact us with payment ID '+esc(resp.razorpay_payment_id)+'.';keepRender()}}});
  rzp.on('payment.failed',r=>{if(S){S.busy=false;S.msg=esc((r&&r.error&&r.error.description)||'The payment failed. Please try again.');keepRender()}});
- rzp.open()}
+ hideDlg();rzp.open()}
 
 /* ---------- public hooks ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-subscribe]');if(!t||e.defaultPrevented||e.metaKey||e.ctrlKey)return;e.preventDefault();
