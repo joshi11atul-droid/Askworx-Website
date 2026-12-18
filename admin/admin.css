@@ -286,3 +286,5 @@ dialog::backdrop{background:var(--aw-scrim)}
 .cards .stat:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(20,16,40,.28)}
 .cards .stat:focus-visible{border-color:var(--aw-gold-light)}
 @media (max-width:960px){.cards{padding:14px;border-radius:20px}}
+/* dashboard tiles: white (same as the CRM Activity tiles) */
+.cards .stat:nth-child(n){background:#fff}
