@@ -13,8 +13,8 @@ dialog.cx[open]{animation:awPop var(--aw-t3,.42s) var(--aw-spring,cubic-bezier(.
 .cx-shell::before{content:"";position:absolute;left:0;top:0;bottom:0;width:330px;background:var(--aw-grad-deep);overflow:hidden}
 .cx-shell::after{content:"";position:absolute;left:180px;bottom:-80px;width:240px;height:240px;border-radius:50%;border:1.5px dashed rgba(226,184,115,.26);animation:awSpin 70s linear infinite;pointer-events:none;clip-path:inset(0 90px 80px 0)}
 .cx-rail{position:sticky;top:0;z-index:1;align-self:start;min-height:min(620px,90vh);display:flex;flex-direction:column;gap:14px;padding:26px 26px 24px;color:#E6E1F5}
-.cx-brand{align-self:flex-start;background:#fff;border-radius:12px;padding:6px 12px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.cx-brand img{display:block;height:30px;width:auto}
+.cx-brand{align-self:center;background:#fff;border-radius:12px;padding:6px 12px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.cx-brand img{display:block;height:36px;width:auto}
 .cx-kick{display:inline-flex;align-items:center;gap:8px;font:800 .7rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--bronze-ink)}
 .cx-kick::before{content:"";width:18px;height:2px;border-radius:2px;background:currentColor}
 .cx-rail .cx-kick{color:var(--aw-gold-light);margin-top:8px}
