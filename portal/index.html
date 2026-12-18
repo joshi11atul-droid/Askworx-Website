@@ -253,6 +253,25 @@ footer.site h4{color:var(--aw-gold-light)}
 .pgs button[aria-current="page"]{background:var(--aw-grad-tab);border-color:var(--aw-indigo)}
 .btn.dark{background:var(--aw-grad-tab)}
 .toast{background:var(--aw-grad-tab)}.toast.err{background:var(--aw-err)}
+
+/* ---- dashboard tiles (same indigo-and-bronze tiles as the CRM and admin dashboards) ---- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;padding:26px 20px 0}
+.kpi{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:16px 16px 14px;border:0;border-radius:18px;background:var(--aw-grad-wide);color:#fff;font:inherit;box-shadow:0 12px 28px rgba(47,39,82,.22);animation:awRise .42s var(--aw-ease) both;animation-delay:calc(var(--i)*50ms);transition:transform .26s var(--aw-ease),box-shadow .26s}
+.kpi::after{content:"";position:absolute;right:-34px;bottom:-40px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+button.kpi{cursor:pointer}
+button.kpi:hover,button.kpi:focus-visible{transform:translateY(-3px);box-shadow:0 18px 36px rgba(47,39,82,.32)}
+.kpi.on{box-shadow:0 0 0 3px var(--aw-gold-light),0 18px 36px rgba(47,39,82,.32)}
+.kpi-i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.14);margin-bottom:12px}
+.kpi-i svg{width:19px;height:19px;fill:none;stroke:var(--aw-gold-light);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kpi-n{font:600 30px/1.1 var(--aw-display);color:#fff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.k-val .kpi-n,.k-time .kpi-n{font-size:22px;line-height:1.25}
+.kpi-l{font-weight:800;font-size:14px;color:var(--aw-gold-light);margin-top:2px}
+.kpi small{color:#CFC8E8;font-size:12px}
+.kpi-bar{display:block;width:100%;height:5px;margin-top:10px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
+.kpi-bar i{display:block;height:100%;width:var(--w);background:var(--aw-gold-light);border-radius:5px}
+.kpi-go{margin-top:8px;font-style:normal;font-size:12px;font-weight:700;color:#fff;opacity:.8}
+button.kpi:hover .kpi-go{opacity:1}
+@media (max-width:560px){.kpis{grid-template-columns:1fr 1fr;padding:18px 16px 0;gap:10px}.kpi-n{font-size:26px}.k-val .kpi-n,.k-time .kpi-n{font-size:18px}}
 </style>
 </head>
 <body>
@@ -270,6 +289,7 @@ footer.site h4{color:var(--aw-gold-light)}
 <div class="plan" id="plan" hidden></div>
 </div></section>
 
+<div class="w kpis" id="kpis" hidden aria-label="Your plan at a glance"></div>
 <div class="w layout" id="list">
 <aside id="side"><div class="fh"><h2>Filters</h2><button class="link" id="reset">Reset Filters</button></div><div id="filters"></div></aside>
 <div class="scrim" onclick="document.body.classList.remove('drawer')"></div>
@@ -358,14 +378,27 @@ async function loadSb(){if(CS.isStaff()){CS.out();return null}
 async function tryBundle(id,pw){const h=await sha(id.toLowerCase()),e=(window.AW_CUSTOMERS||[]).find(x=>x.i===h);if(!e)return null;
  try{const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]),key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64d(e.s),iterations:150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
   const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.v)},key,b64d(e.c))));return{status:"Active",...d}}catch(x){return null}}
-function setLeads(a){P.splice(0,P.length,...a.map(l=>({...l,cost:+l.cost||0,cats:l.cats||(l.category?[l.category]:[])})));MAXC=Math.max(1,...P.map(p=>p.cost));CFG.forEach(c=>SEL[c[0]].clear());buildFilters()}
-function authUI(){$("auth").textContent=sess?"Logout":"Login";$("who").textContent=sess?sess.name:"";$("xbtn").hidden=!sess||!!sess.trial;planUI()}
+function setLeads(a){setTimeout(()=>kpiUI(null),0);P.splice(0,P.length,...a.map(l=>({...l,cost:+l.cost||0,cats:l.cats||(l.category?[l.category]:[])})));MAXC=Math.max(1,...P.map(p=>p.cost));CFG.forEach(c=>SEL[c[0]].clear());buildFilters()}
+function authUI(){$("auth").textContent=sess?"Logout":"Login";$("who").textContent=sess?sess.name:"";$("xbtn").hidden=!sess||!!sess.trial;planUI();if(!sess)kpiUI(null)}
 /* compact plan strip in the hero: plan, coverage, duration, end date and time left */
 const ymd=d=>{const [y,m,x]=String(d).slice(0,10).split("-").map(Number);return new Date(y,m-1,x)};
 function leftText(end){const t=new Date();t.setHours(0,0,0,0);const e=ymd(end),days=Math.round((e-t)/864e5);
  if(days<0)return["Expired",days];if(days===0)return["Ends today",0];if(days<31)return[days+(days===1?" day":" days")+" left",days];
  let m=(e.getFullYear()-t.getFullYear())*12+e.getMonth()-t.getMonth(),a=new Date(t);a.setMonth(a.getMonth()+m);if(a>e){m--;a=new Date(t);a.setMonth(a.getMonth()+m)}
  const d=Math.round((e-a)/864e5);return[m+(m===1?" month":" months")+(d?" "+d+(d===1?" day":" days"):"")+" left",days]}
+/* dashboard tiles: projects in the plan, by category, total value and time left */
+const KIC={all:'<path d="M3 7h18v13H3zM8 7V4h8v3"/><path d="M3 12h18"/>',Industrial:'<path d="M3 21V10l6 4V10l6 4V5h4v16z"/>',Residential:'<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>',Commercial:'<path d="M5 21V4h10v17M15 9h4v12"/><path d="M8 8h1M11 8h1M8 12h1M11 12h1"/>','Residential & Commercial':'<path d="M2 21V11l5-4 5 4v10M12 21V4h10v17"/><path d="M15 8h1M18 8h1M15 12h1M18 12h1M15 16h1M18 16h1M5 21v-4h4v4"/>',Government:'<path d="M3 21h18M5 18V10M9.5 18V10M14.5 18V10M19 18V10M3 10l9-6 9 6z"/>',val:'<path d="M7 5h10M7 9h10M13 21 7 13h3a4 4 0 0 0 0-8"/>',time:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>'};
+function kpiUI(f){const el=$("kpis");if(!el)return;if(!sess){el.hidden=true;el.innerHTML="";return}
+ if(!f){if(SRV.on)return;const c={};P.forEach(p=>(p.cats||[]).forEach(x=>c[x]=(c[x]||0)+1));f={total:P.length,category:c,cost_sum:P.reduce((a,p)=>a+(+p.cost||0),0)}}
+ const cat=f.category||{},n=v=>Number(v||0).toLocaleString("en-IN"),cs=Math.round(+f.cost_sum||0);
+ const pl=sess.plan||(sess.end?{end:sess.end}:null),lt=pl&&pl.end?leftText(pl.end):null,tot=pl&&pl.start?Math.max(1,(ymd(pl.end)-ymd(pl.start))/864e5):0,w=lt&&tot?Math.max(0,Math.min(100,lt[1]/tot*100)):0;
+ const T=[["all","Total project leads",n(f.total),"in your plan",null]],ORD=["Industrial","Residential","Commercial","Residential & Commercial","Government"];
+ let ks=[...ORD.filter(k=>+cat[k]>0),...Object.keys(cat).filter(k=>!ORD.includes(k)&&+cat[k]>0)];if(!ks.length)ks=["Industrial","Residential & Commercial"];
+ ks.forEach(k=>T.push([KIC[k]?k:(/resid|commer/i.test(k)?"Commercial":"all"),k,n(cat[k]),"projects",k]));
+ T.push(["val","Total project value","₹"+cs.toLocaleString("en-IN")+" Cr","of all projects in your plan",null]);
+ if(lt)T.push(["time","Plan time left",lt[1]<0?"Expired":lt[0].replace(/ left$/,""),"valid till "+dt(pl.end),null]);
+ el.hidden=false;el.innerHTML=T.map(([k,l,v,sub,c],i)=>`<${c?"button type=\"button\" data-kcat=\""+c+"\"":"div"} class="kpi k-${k.replace(/\W+/g,"")}${c&&SEL.category.has(c)?" on":""}" style="--i:${i}"><span class="kpi-i"><svg viewBox="0 0 24 24" aria-hidden="true">${KIC[k]}</svg></span><b class="kpi-n">${esc(v)}</b><span class="kpi-l">${l}</span><small>${esc(sub)}</small>${k==="time"&&tot?`<span class="kpi-bar" aria-hidden="true"><i style="--w:${w.toFixed(1)}%"></i></span>`:""}${c?`<em class="kpi-go">${SEL.category.has(c)?"Showing only these ✓":"Show these →"}</em>`:""}</${c?"button":"div"}>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-kcat]");if(!b)return;const cb=document.querySelector(`#filters input[data-k="category"][value="${b.dataset.kcat}"]`);if(cb){cb.click();const on=cb.checked;b.classList.toggle("on",on);const g=b.querySelector(".kpi-go");if(g)g.textContent=on?"Showing only these ✓":"Show these →";$("list").scrollIntoView({behavior:"smooth",block:"start"})}});
 function planUI(){const el=$("plan"),pl=sess&&(sess.plan||(sess.end?{type:sess.trial?"Trial":"Paid",end:sess.end}:null));
  if(!pl||!pl.end){el.hidden=true;el.innerHTML="";return}
  const tr=pl.type!=="Paid",cov=pl.cov?(/india/i.test(pl.cov)?"Pan India":pl.cov)+" plan":(tr?"Free trial":"Subscription");
@@ -387,7 +420,7 @@ async function srvInit(){SRV.on=true;CFG.forEach(c=>SEL[c[0]].clear());SRV.pages
  $("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><h3>Loading your project leads…</h3><p>Fetching the latest projects in your plan.</p></div>';
  /* the filter list arrives on its own; the first page of projects never waits for it */
  const sig=JSON.stringify(BASE),fp=rpc({...BASE,mode:"facets"});SRV.facets.set(sig,fp);
- fp.then(f=>{SRV.opts=f;buildFilters();facetsFor(params()).then(fillCounts).catch(()=>{})}).catch(()=>SRV.facets.delete(sig));
+ fp.then(f=>{SRV.opts=f;kpiUI(f);buildFilters();facetsFor(params()).then(fillCounts).catch(()=>{})}).catch(()=>SRV.facets.delete(sig));
  SRV.ready=true}
 /* one request = exactly the page on screen (10/25/50 rows), cached per search + page */
 function fetchPage(par,pg,per,signal){const key=JSON.stringify(par)+"|"+pg+"|"+per;let p=SRV.pages.get(key);if(p)return p;

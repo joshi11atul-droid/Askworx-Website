@@ -307,3 +307,12 @@ tr:hover td,#tbl tr:hover td.sc0,#tbl tr:hover td.sc1,#tbl tr:hover td.sa{backgr
 .tdo.on small{color:#CFC8E8}
 .tdo.on i{background:var(--aw-bronze)}
 @media(max-width:520px){.tdh{flex-direction:column}.tdpw{align-self:stretch;justify-content:space-between}}
+/* every dashboard tile uses the indigo-and-bronze look of Total Leads */
+.cds .cd:nth-child(n){background:var(--aw-grad-wide);border-color:transparent;color:#fff;box-shadow:0 10px 26px rgba(47,39,82,.22)}
+.cds .cd:nth-child(n) b{color:#fff}
+.cds .cd:nth-child(n) span{color:var(--aw-gold-light)}
+.cds .cd:nth-child(n) .ci{background:rgba(255,255,255,.14);color:var(--aw-gold-light)}
+.cds .cd:nth-child(7) .ci{color:#86EFAC}.cds .cd:nth-child(8) .ci{color:#FCA5A5}
+.cds .cd::after{display:none}
+.cds .cd:hover{box-shadow:0 16px 34px rgba(47,39,82,.32)}
+.cds .cd:nth-child(n)::before{content:"";position:absolute;right:-30px;bottom:-36px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}

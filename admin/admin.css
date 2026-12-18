@@ -268,3 +268,10 @@ dialog::backdrop{background:var(--aw-scrim)}
 .vban{background:var(--aw-grad-wide)}
 .cards .stat:first-child{background:var(--aw-grad-wide)}
 .pgs .btn.sm[aria-current],.pgs .btn.pri{background:var(--aw-grad-tab);border-color:var(--aw-indigo);color:#fff}
+/* every dashboard tile uses the indigo-and-bronze look (same as the CRM) */
+.cards .stat:nth-child(n){background:var(--aw-grad-wide);border-color:transparent;color:#fff;box-shadow:0 10px 26px rgba(47,39,82,.22)}
+.cards .stat:nth-child(n) strong{color:#fff}
+.cards .stat:nth-child(n)>.muted{color:var(--aw-gold-light)}
+.cards .stat:nth-child(n) small{color:#CFC8E8}
+.cards .stat::after{display:none}
+.cards .stat:hover{box-shadow:0 16px 34px rgba(47,39,82,.32)}
