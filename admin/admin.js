@@ -8,7 +8,7 @@ const add=(n,b=TODAY)=>{const d=new Date(b);d.setUTCDate(d.getUTCDate()+n);retur
 const days=s=>Math.round((Date.parse(s.slice(0,10))-Date.parse(TODAY))/864e5);
 const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 const uid=p=>p+Math.random().toString(36).slice(2,8);
-const STATES=window.AW_STATES||[],STAGES=['Leads','Demo','Prospect','Follow-up','Won','Lost'];
+const STATES=window.AW_STATES||[],STAGES=['Leads','Demo','Prospect','Won','Lost'];
 const ACTIONS=['Follow-up call','Meeting','Demo','Proposal'],STATUSES=['Upcoming','Planning','Under Construction','Completed'];
 const INDUSTRIES=['Infrastructure & Roads','Industrial Manufacturing','Commercial Real Estate','Housing & Townships','Government & Public Works','Healthcare','Energy & Power','Engineering','Logistics','Hospitality'];
 let S;
