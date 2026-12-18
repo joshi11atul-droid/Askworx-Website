@@ -297,8 +297,8 @@ footer.site h4{font:700 .82rem/1 var(--body);letter-spacing:.12em;text-transform
 footer.site ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
 footer.site a{color:#E9E5F5;text-decoration:none}
 footer.site a:hover{color:#F3D9B2;text-decoration:underline}
-footer.site .flogo{background:#fff;border-radius:12px;padding:10px 14px;display:inline-block;margin-bottom:14px}
-footer.site .flogo img{height:40px;display:block}
+footer.site .flogo{background:#fff;border-radius:12px;padding:8px 12px;display:inline-block;margin-bottom:14px}
+footer.site .flogo img{height:44px;width:auto;display:block}
 footer.site .legal{border-top:1px solid rgba(255,255,255,.1);margin-top:40px;padding-top:22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.88rem;color:#A39DBA}
 @media (max-width:900px){footer.site .cols{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){footer.site .cols{grid-template-columns:1fr}}
@@ -507,3 +507,14 @@ footer.site h4{color:var(--aw-gold-light)}
  .nav-cta{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
  .nav-cta .btn{justify-content:center}
 }
+
+/* advantages: details always sit in a caption under the circles; circles scale to the screen */
+.rsplit .orbit{width:min(100%,520px)}
+.orbit{--o:clamp(92px,27%,156px);--c:clamp(120px,31%,176px);--C:var(--c)}
+.orbit.act .core{width:var(--c);height:var(--c)}
+.orbit.act .cdet{opacity:0}.orbit.act .cdef{opacity:1;transform:none}
+.ocap{display:block;min-height:7.4em;margin:18px auto 0;max-width:46ch;text-align:center;font-size:.98rem;line-height:1.6;color:var(--text)}
+.ocap b{display:block;font:600 1.15rem/1.3 var(--display);color:var(--ink);margin-bottom:4px}
+.orb .t{font-size:clamp(.6rem,1.15vw,.74rem);max-width:9ch}
+@media (max-width:900px){.rsplit .orbit{width:min(100%,460px)}}
+@media (max-width:600px){.rsplit .orbit{width:100%}.orbit{--o:clamp(80px,25vw,120px);--c:clamp(104px,31vw,150px)}.orb .t{font-size:clamp(.54rem,2.5vw,.66rem);max-width:9ch}.ocap{font-size:.92rem;min-height:8em}}
