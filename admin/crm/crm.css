@@ -139,3 +139,105 @@ td{padding:9px 12px;border-top:1px solid var(--bd);white-space:nowrap}tr:hover t
 @media(max-width:640px){.cvo{grid-template-columns:1fr 1fr}}
 /* compact action buttons */
 #tbl td.sa .bt{padding:6px 8px}#tbl td.sa .bt svg{width:15px;height:15px}
+
+/* ======================================================================
+   AskWorx design system – CRM (same parts as the admin panel, portal and website)
+   ====================================================================== */
+body{background:var(--aw-bg);color:var(--aw-ink)}
+.ct{animation:awRise var(--aw-t3) var(--aw-ease)}
+h1{font-size:26px;color:var(--aw-indigo)}
+/* sidebar – identical to the admin panel */
+.sb{width:248px;border-right:1px solid var(--bd)}
+.sb.col{width:68px}
+.lg{min-height:72px;padding:0 20px;border-bottom:1px solid var(--bd)}
+.nv{padding:8px 12px;gap:3px}
+.ni{min-height:42px;padding:9px 12px;border-radius:12px;color:var(--aw-text);font-weight:600;font-size:14px;transition:background var(--aw-t1),color var(--aw-t1)}
+.ni svg{color:var(--aw-muted);width:18px;height:18px;transition:color var(--aw-t1)}
+.ni:not(.on):hover{background:var(--aw-bronze-soft);color:var(--aw-indigo)}
+.ni:not(.on):hover svg{color:var(--aw-bronze)}
+.ni.on,.ni.on:hover{background:var(--aw-indigo);color:#fff;font-weight:600;box-shadow:inset 3px 0 var(--aw-bronze),0 6px 16px rgba(47,39,82,.22)}
+.ni.on svg{color:var(--aw-gold-light)}
+.nb{background:var(--aw-bg2);color:var(--aw-text);border-radius:var(--aw-pill);font-weight:700;padding:1px 8px}
+.ni.back{min-height:0;margin-top:auto;padding:16px 22px;border-top:1px solid var(--bd);border-radius:0}
+/* top bar – identical to the admin panel */
+.tb{min-height:64px;padding:10px 24px;background:rgba(251,248,243,.9);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px)}
+.sx{border:1.5px solid var(--aw-line-2);border-radius:var(--aw-pill);min-height:40px;padding:0 14px;transition:border-color var(--aw-t1),box-shadow var(--aw-t1)}
+.sx:focus-within{border-color:var(--aw-indigo);box-shadow:var(--aw-ring)}
+.ct{padding:26px 28px 44px}
+/* buttons – same as the admin panel and website */
+.bt{min-height:38px;padding:7px 15px;border-radius:var(--aw-pill);border:1.5px solid var(--aw-line-2);background:#fff;color:var(--aw-indigo);font-weight:700;font-size:13.5px;transition:transform var(--aw-t2) var(--aw-ease),box-shadow var(--aw-t2),background var(--aw-t1),border-color var(--aw-t1),color var(--aw-t1)}
+.bt:hover{background:#fff;border-color:var(--aw-bronze);color:var(--aw-bronze-ink);transform:translateY(-1px);box-shadow:var(--aw-shadow-sm)}
+.bt:active{transform:none}
+.bt.p{background:var(--aw-bronze);border-color:var(--aw-bronze);color:#fff}
+.bt.p:hover{background:var(--aw-bronze-ink);border-color:var(--aw-bronze-ink);color:#fff;filter:none;box-shadow:0 8px 18px rgba(172,117,41,.28)}
+.bt.dg{color:var(--aw-err);border-color:#EFC4C0}.bt.dg:hover{background:var(--aw-err-soft);border-color:var(--aw-err);color:var(--aw-err)}
+.bt.sm{min-height:30px;padding:4px 11px;font-size:12.5px}
+.bt.ic{min-height:0;width:38px;height:38px;padding:0;justify-content:center;border-radius:50%}
+.bt:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.tab{border-width:1.5px;transition:background var(--aw-t1),color var(--aw-t1),border-color var(--aw-t1)}
+.tab:hover{background:#fff;border-color:var(--aw-bronze);color:var(--aw-bronze-ink)}
+.tab.on,.tab.on:hover{background:var(--aw-indigo);border-color:var(--aw-indigo);color:#fff}
+/* fields */
+.in,select,textarea{min-height:40px;border:1.5px solid var(--aw-line-2);border-radius:12px;padding:8px 12px;transition:border-color var(--aw-t1),box-shadow var(--aw-t1)}
+textarea{min-height:0}
+.in:hover,select:hover,textarea:hover{border-color:#CDBFA8}
+.in:focus,select:focus,textarea:focus{border-color:var(--aw-indigo);box-shadow:var(--aw-ring)}
+input[type=checkbox],input[type=radio]{accent-color:var(--aw-bronze)}
+label{color:var(--aw-ink);font-weight:700}
+/* dashboard cards – same as the admin panel */
+.cds{gap:14px}
+.cd{background:#fff;color:var(--aw-ink);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--aw-shadow);padding:18px 18px 16px;transition:transform var(--aw-t2) var(--aw-ease),box-shadow var(--aw-t2);animation:awRise var(--aw-t3) var(--aw-ease) both}
+.cd::after{right:0;left:0;bottom:0;top:auto;width:auto;height:3px;border-radius:0;background:var(--aw-grad);transform:scaleX(0);transform-origin:left;transition:transform var(--aw-t3) var(--aw-ease)}
+.cd:hover{transform:translateY(-3px);box-shadow:var(--aw-shadow-lg)}
+.cd:hover::after{transform:none}
+.cd b{font:600 32px/1.1 var(--aw-display);color:var(--aw-indigo);margin-top:20px}
+.cd span{font-weight:700;font-size:13px;opacity:1;color:var(--aw-text)}
+.ci{background:var(--aw-bronze-soft);color:var(--aw-bronze-ink);width:36px;height:36px;border-radius:12px}
+.cd:nth-child(n){background:#fff;color:var(--aw-ink)}
+.cd:nth-child(n) .ci{background:var(--aw-bronze-soft)}
+.cd:nth-child(1){background:var(--aw-grad-deep);border-color:transparent}
+.cd:nth-child(1) b{color:#fff}.cd:nth-child(1) span{color:var(--aw-gold-light)}.cd:nth-child(1) .ci{background:rgba(255,255,255,.14);color:#fff}.cd:nth-child(1)::after{display:none}
+.cd:nth-child(4) .ci,.cd:nth-child(6) .ci{background:#ECE8F8;color:var(--aw-indigo)}
+.cd:nth-child(7) .ci{background:var(--aw-ok-soft);color:var(--aw-ok)}
+.cd:nth-child(8) .ci{background:var(--aw-err-soft);color:var(--aw-err)}
+.cd:nth-child(2){animation-delay:40ms}.cd:nth-child(3){animation-delay:80ms}.cd:nth-child(4){animation-delay:120ms}.cd:nth-child(5){animation-delay:160ms}.cd:nth-child(6){animation-delay:200ms}.cd:nth-child(7){animation-delay:240ms}.cd:nth-child(8){animation-delay:280ms}
+/* tables – same as the admin panel */
+.tw{border:1px solid var(--bd);border-radius:16px;background:#fff;box-shadow:var(--aw-shadow)}
+th{background:var(--aw-thead);color:var(--aw-muted);font-size:12px;font-weight:700;letter-spacing:.02em}
+#tbl th.sc0,#tbl th.sc1,#tbl th.sa{background:var(--aw-thead)}
+tr:hover td,#tbl tr:hover td.sc0,#tbl tr:hover td.sc1,#tbl tr:hover td.sa{background:var(--aw-hover-row)}
+.sec{background:#fff;border-radius:16px;box-shadow:var(--aw-shadow-sm)}
+/* pop-ups – same shell as every other pop-up on the platform */
+.ov{background:var(--aw-scrim);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:awFade var(--aw-t2) ease}
+.md{position:relative;border-radius:var(--aw-r-xl);box-shadow:var(--aw-shadow-pop);animation:awPop var(--aw-t3) var(--aw-spring)}
+.md::before{content:"";position:sticky;top:0;display:block;height:4px;margin-bottom:-4px;background:var(--aw-grad);z-index:6}
+.mh{padding:18px 22px 14px;border-bottom:1px solid var(--bd);z-index:5}
+.mh h3{font:600 21px/1.25 var(--aw-display);color:var(--aw-indigo)}
+.mh .bt.ic,.mh [data-a=x]{border-color:var(--bd);transition:transform var(--aw-t2) var(--aw-spring),background var(--aw-t1),border-color var(--aw-t1),color var(--aw-t1)}
+.mh .bt.ic:hover,.mh [data-a=x]:hover{transform:rotate(90deg);background:var(--aw-bronze-soft);border-color:var(--aw-bronze);box-shadow:none}
+.mb{padding:20px 22px}
+.ft{margin:18px -22px -20px;padding:14px 22px;background:var(--aw-bg);border-top:1px solid var(--bd);border-radius:0 0 var(--aw-r-xl) var(--aw-r-xl);gap:10px}
+.cfm .ft,.cft{margin:10px 0 0;padding:0;background:none;border:0}
+/* toast – same as the admin panel and portal */
+#ts{left:50%;right:auto;bottom:26px;transform:translateX(-50%);align-items:center}
+.t{display:flex;align-items:center;gap:10px;padding:12px 18px 12px 14px;border-radius:var(--aw-r);background:var(--aw-indigo);font-weight:600;box-shadow:0 14px 36px rgba(30,26,51,.32);animation:awToast var(--aw-t3) var(--aw-spring)}
+.t::before{content:"✓";display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--aw-bronze);color:#fff;font-size:12px;font-weight:800}
+/* demo login pop-up – same plan cards and chips as the website trial pop-up */
+.dmb .dh{color:var(--aw-bronze-ink);font-size:11.5px;font-weight:800;letter-spacing:.14em;display:flex;align-items:center;gap:10px}
+.dmb .dh::after{content:"";flex:1;height:1px;background:var(--bd)}
+.dplans{gap:10px}
+.dplan{position:relative;border-radius:16px;padding:14px 10px;transition:border-color var(--aw-t1),background var(--aw-t2),box-shadow var(--aw-t2),transform var(--aw-t2) var(--aw-ease)}
+.dplan:hover{border-color:#D2C3AA;transform:translateY(-2px);box-shadow:var(--aw-shadow-sm)}
+.dplan.on{border-color:var(--aw-bronze);background:linear-gradient(180deg,#FFFBF5,var(--aw-bronze-soft));box-shadow:0 0 0 3px rgba(172,117,41,.14),0 10px 24px rgba(172,117,41,.12)}
+.dchip{border-width:1.5px;font-weight:600;padding:6px 13px;transition:background var(--aw-t1),border-color var(--aw-t1),color var(--aw-t1),transform var(--aw-t2) var(--aw-spring)}
+.dchip:hover{border-color:var(--aw-bronze);transform:translateY(-1px)}
+.dchip.on{background:var(--aw-indigo);border-color:var(--aw-indigo);color:#fff}
+.derr{background:var(--aw-err-soft);color:var(--aw-err);border-color:#F2C4BF;font-weight:600}
+.dok i{background:var(--aw-ok);color:#fff;animation:awRing .5s var(--aw-spring) both}
+.dcred{background:var(--aw-bg);border:1.5px solid var(--bd)}
+.cvf{border-radius:18px;background:linear-gradient(#fff,var(--aw-bronze-soft))}
+.chp{border-width:1.5px}
+@media(max-width:800px){.sb{left:-270px}.ct{padding:16px 14px 40px}.tb{padding:10px 14px}}
+/* the one-screen Create / Edit customer form keeps its compact fields */
+.tile .in,.tile select,.tile textarea{min-height:0;border-width:1px;border-radius:9px;padding:5px 9px}
+.tile label{font-weight:600}

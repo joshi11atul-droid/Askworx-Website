@@ -467,3 +467,9 @@ figure.quote{margin:0}.ticks+p{margin-top:16px}
 .doc h2{font-family:var(--display);color:var(--indigo);font-size:1.3rem;margin:30px 0 8px;font-weight:600}
 .doc p{margin:0 0 12px}.doc ul,.doc ol{margin:0 0 14px;padding-left:22px}.doc li{margin:5px 0}
 .doc ul.plain{list-style:none;padding:0}.doc a{color:var(--bronze-ink);text-decoration:underline}
+
+/* ---- AskWorx design system: website parts that match the portal, admin panel and CRM ---- */
+.nav .btn{border-radius:999px;padding:11px 22px}
+.fmsg.show{animation:awRise var(--aw-t2,.26s) var(--ease)}
+.fld input:hover,.fld textarea:hover,.fld select:hover{border-color:#CDBFA8}
+.btn:active{transform:translateY(0) scale(.98)}

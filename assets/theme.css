@@ -1,14 +1,53 @@
-/* AskWorx shared theme – the single source of colours and fonts for the website, customer portal, admin panel and CRM.
-   Palette sampled from the AskWorx logo: indigo #2F2752 and bronze #AC7529. Headings use Fraunces, everything else Manrope. */
+/* AskWorx design system – one source of colours, type, shapes, shadows and motion for the website, customer portal, admin panel and CRM.
+   Palette from the AskWorx logo: indigo #2F2752 and bronze #AC7529. Headings use Fraunces, everything else Manrope.
+   Each area's own stylesheet maps its components onto these tokens, so buttons, fields, pop-ups, toasts and animations look and move the same everywhere. */
 :root{
-  --aw-indigo:#2F2752;--aw-indigo-2:#463C77;--aw-bronze:#AC7529;--aw-bronze-ink:#8A5A1C;--aw-bronze-soft:#F3E7D5;--aw-gold-light:#E2B873;
-  --aw-bg:#FBF8F3;--aw-bg2:#F4EEE4;--aw-card:#FFFFFF;--aw-ink:#1E1A33;--aw-text:#3C3852;--aw-muted:#6A6680;--aw-line:#E7DFD2;
-  --aw-ok:#1F7A4D;--aw-err:#B3261E;--aw-focus:#AC7529;
+  /* colour */
+  --aw-indigo:#2F2752;--aw-indigo-2:#463C77;--aw-indigo-3:#5A4E95;--aw-bronze:#AC7529;--aw-bronze-ink:#8A5A1C;--aw-bronze-soft:#F3E7D5;--aw-gold-light:#E2B873;
+  --aw-bg:#FBF8F3;--aw-bg2:#F4EEE4;--aw-card:#FFFFFF;--aw-ink:#1E1A33;--aw-text:#3C3852;--aw-muted:#6A6680;--aw-line:#E7DFD2;--aw-line-2:#DCD2C2;
+  --aw-ok:#1F7A4D;--aw-ok-soft:#E3F3EA;--aw-err:#B3261E;--aw-err-soft:#FCE9E7;--aw-warn-soft:#FBF0D9;--aw-focus:#AC7529;
+  --aw-hover-row:#FFF7EA;--aw-thead:#F7F2EA;
+  --aw-grad:linear-gradient(90deg,var(--aw-indigo) 0%,var(--aw-indigo-2) 45%,var(--aw-bronze) 100%);
+  --aw-grad-deep:radial-gradient(120% 90% at 100% 0%,rgba(172,117,41,.35),transparent 55%),linear-gradient(160deg,#3A3166 0%,var(--aw-indigo) 55%,#241D42 100%);
+  /* type */
   --aw-display:"Fraunces",Georgia,"Times New Roman",serif;
   --aw-body:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  /* shape */
+  --aw-r-xs:8px;--aw-r-sm:10px;--aw-r:14px;--aw-r-lg:18px;--aw-r-xl:22px;--aw-pill:999px;
+  --aw-shadow-sm:0 1px 2px rgba(47,39,82,.06),0 2px 8px rgba(47,39,82,.05);
   --aw-shadow:0 1px 2px rgba(47,39,82,.06),0 8px 24px rgba(47,39,82,.07);
+  --aw-shadow-lg:0 2px 4px rgba(47,39,82,.06),0 18px 48px rgba(47,39,82,.14);
+  --aw-shadow-pop:0 30px 90px rgba(30,26,51,.35),0 2px 6px rgba(30,26,51,.08);
+  --aw-ring:0 0 0 4px rgba(47,39,82,.12);
+  --aw-scrim:rgba(30,26,51,.55);
+  /* motion */
+  --aw-ease:cubic-bezier(.2,.7,.2,1);--aw-spring:cubic-bezier(.34,1.36,.64,1);
+  --aw-t1:.16s;--aw-t2:.26s;--aw-t3:.42s;
 }
 html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}  /* no sideways jump when a page gets a scrollbar */
 body{font-family:var(--aw-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 :focus-visible{outline:3px solid var(--aw-focus);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+::selection{background:var(--aw-bronze-soft);color:var(--aw-ink)}
+
+/* shared motion: every pop-up, toast, page and list uses these */
+@keyframes awFade{from{opacity:0}}
+@keyframes awPop{from{opacity:0;transform:translateY(18px) scale(.965)}}
+@keyframes awRise{from{opacity:0;transform:translateY(12px)}}
+@keyframes awToast{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes awSpin{to{transform:rotate(360deg)}}
+@keyframes awDraw{from{stroke-dashoffset:var(--len,60)}}
+@keyframes awRing{0%{transform:scale(.6);opacity:0}60%{opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes awPulse{0%{box-shadow:0 0 0 0 rgba(172,117,41,.45)}70%{box-shadow:0 0 0 10px rgba(172,117,41,0)}100%{box-shadow:0 0 0 0 rgba(172,117,41,0)}}
+@keyframes awShimmer{to{background-position:-200% 0}}
+
+/* every native pop-up (dialog) shares one shell: scrim with blur, rounded panel, brand strip on top, spring-in */
+dialog{border:0;padding:0;border-radius:var(--aw-r-xl);background:var(--aw-card);color:inherit;box-shadow:var(--aw-shadow-pop);max-height:min(92vh,100% - 24px);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:var(--aw-scrim);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog[open]{animation:awPop var(--aw-t3) var(--aw-spring)}
+dialog[open]::backdrop{animation:awFade var(--aw-t2) ease both}
+dialog::before{content:"";position:sticky;top:0;display:block;height:4px;margin-bottom:-4px;background:var(--aw-grad);z-index:5}
+
+/* shared scrollbars inside app panels */
+@supports (scrollbar-width:thin){*{scrollbar-width:thin;scrollbar-color:#D8CDBB transparent}}
+
+@media (prefers-reduced-motion:reduce){*,::before,::after,::backdrop{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
