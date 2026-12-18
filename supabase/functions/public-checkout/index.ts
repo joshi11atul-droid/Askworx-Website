@@ -112,8 +112,13 @@ Deno.serve(async (req) => {
     if (!price || price < 1) return J({ error: 'This plan and duration is not available online. Please contact us.' }, 400);
     const end = addMonths(o.start, DUR[o.duration].months), ref = crypto.randomUUID();
     const tax = taxOf(price), total = Math.round((price + tax) * 100) / 100;
-    const r = await fetch('https://api.razorpay.com/v1/orders', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Basic ' + btoa(KEY + ':' + SECRET) }, body: JSON.stringify({ amount: Math.round(total * 100), currency: 'INR', receipt: ref.slice(0, 40), notes: { company: o.company, plan: o.coverage, duration: o.duration, base: String(price), gst: String(tax) } }) });
-    const rj = await r.json().catch(() => ({}));
+    /* Razorpay only accepts the API key from the website's whitelisted IP, so the order goes through the forwarder on askworx.com (api/razorpay-order.php); direct call is the fallback. */
+    const body = JSON.stringify({ amount: Math.round(total * 100), currency: 'INR', receipt: ref.slice(0, 40), notes: { company: o.company, plan: o.coverage, duration: o.duration, base: String(price), gst: String(tax) } });
+    const basic = 'Basic ' + btoa(KEY + ':' + SECRET);
+    const PROXY = Deno.env.get('RAZORPAY_PROXY_URL') ?? 'https://askworx.com/api/razorpay-order.php';
+    let r: Response | null = null, rj: any = {};
+    if (PROXY) { try { const x = await fetch(PROXY, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-RZP-Auth': basic }, body }); const j = await x.json(); if (x.status !== 404 && x.status !== 405) { r = x; rj = j; } } catch (_e) { r = null; } }
+    if (!r) { r = await fetch('https://api.razorpay.com/v1/orders', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: basic }, body }); rj = await r.json().catch(() => ({})); }
     if (!r.ok || !rj.id) {
       const why = String(rj?.error?.description || rj?.error?.code || ('HTTP ' + r.status)).slice(0, 160);
       console.error('Razorpay order failed:', r.status, JSON.stringify(rj?.error || rj).slice(0, 400));
