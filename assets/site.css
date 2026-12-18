@@ -39,7 +39,7 @@ p{margin:0 0 1em}
 .hdr.scrolled{border-color:var(--line);box-shadow:0 6px 20px rgba(47,39,82,.06)}
 .hdr .w{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px}
 .brand{display:flex;align-items:center}
-.brand img{height:40px;width:auto;display:block}
+.brand img{height:52px;width:auto;display:block}
 .nav{display:flex;align-items:center;gap:4px}
 .nav a{position:relative;padding:10px 14px;border-radius:10px;color:var(--ink);font-weight:600;text-decoration:none;font-size:.97rem}
 .nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:2px;background:var(--bronze);border-radius:2px;transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
@@ -486,10 +486,6 @@ footer.site h4{color:var(--aw-gold-light)}
 .btn.ghost:hover{background:var(--aw-grad-tab);border-color:var(--indigo)}
 .card.lift:hover .ic{background:var(--aw-grad-tab)}
 .skip{background:var(--aw-grad-tab)}
-
-/* bronze buttons with an indigo glow (same on the website, portal, admin panel and CRM) */
-.btn.gold{background:var(--aw-btn);border-color:transparent;color:#fff;box-shadow:var(--aw-btn-shadow)}
-.btn.gold:hover{background:var(--aw-btn);border-color:transparent;color:#fff;filter:brightness(1.06);transform:translateY(-2px);box-shadow:var(--aw-btn-shadow-hover)}
 
 /* ---- header: logo left, page links in the middle, Login and Free Trial on the right ---- */
 .nav-links{display:flex;align-items:center;gap:4px}

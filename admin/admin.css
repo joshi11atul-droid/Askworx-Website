@@ -174,7 +174,7 @@ h3{font-weight:700;color:var(--aw-ink)}
 /* sidebar – identical to the CRM */
 .side{background:#fff;color:var(--aw-text);border-right:1px solid var(--line);padding:0 12px 12px;gap:10px}
 .brand{display:flex;align-items:center;min-height:72px;background:none;border-radius:0;padding:0 8px;margin:0 -12px;padding-left:20px;border-bottom:1px solid var(--line)}
-.brand img{height:40px;width:auto;margin:0}
+.brand{justify-content:center;padding-left:8px}.brand img{height:40px;width:auto;margin:0}
 #nav{gap:3px;padding-top:6px}
 #nav a{min-height:42px;padding:9px 12px;border-radius:12px;color:var(--aw-text);font-weight:600;font-size:14px;transition:background var(--aw-t1),color var(--aw-t1),transform var(--aw-t2) var(--aw-ease)}
 #nav a .i{color:var(--aw-muted);transition:color var(--aw-t1)}
@@ -288,7 +288,3 @@ dialog::backdrop{background:var(--aw-scrim)}
 @media (max-width:960px){.cards{padding:14px;border-radius:20px}}
 /* dashboard tiles: white (same as the CRM Activity tiles) */
 .cards .stat:nth-child(n){background:#fff}
-
-/* bronze buttons with an indigo glow (same on the website, portal, admin panel and CRM) */
-.btn.pri{background:var(--aw-btn);border-color:transparent;color:#fff;box-shadow:var(--aw-btn-shadow)}
-.btn.pri:hover{background:var(--aw-btn);border-color:transparent;color:#fff;filter:brightness(1.06);transform:translateY(-2px);box-shadow:var(--aw-btn-shadow-hover)}
