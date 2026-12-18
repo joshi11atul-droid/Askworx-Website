@@ -228,3 +228,60 @@ dialog.cx[open]{animation:awPop var(--aw-t3,.42s) var(--aw-spring,cubic-bezier(.
 
 /* selected category chips use the indigo-and-bronze tab look */
 .cx-chip.tg.on{background:var(--aw-grad-tab);border-color:var(--indigo)}
+
+/* ======================================================================
+   Trial / plan step: category first, plan cards with icons, free-trial badge, compact Next
+   ====================================================================== */
+.cx-hint{margin:-6px 0 10px;font-size:.84rem;color:var(--muted);font-weight:600}
+.cx-hint .req{color:var(--err)}
+.cx-chip.tg{gap:8px;padding:8px 16px 8px 10px}
+.cx-ci{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--bronze-soft);color:var(--bronze-ink);flex:none;transition:background var(--aw-t1),color var(--aw-t1)}
+.cx-ci svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cx-chip.tg.on .cx-ci{background:rgba(255,255,255,.16);color:var(--aw-gold-light)}
+.cx-chip.tg.on .cx-ci svg{stroke-width:2.6}
+/* plan cards */
+.cx-opt{padding:14px 16px;gap:2px}
+.cx-opt::before{left:auto;right:14px;top:14px}
+.cx-oi{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;margin-bottom:8px;background:var(--bronze-soft);color:var(--bronze-ink);transition:background var(--aw-t2),color var(--aw-t2),transform var(--aw-t2) var(--aw-spring)}
+.cx-oi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cx-opt:hover .cx-oi{transform:rotate(-6deg) scale(1.05)}
+.cx-opt.on .cx-oi{background:var(--aw-grad-tab);color:var(--aw-gold-light)}
+.cx-pick{margin-top:2px}
+/* free-trial badge next to the title */
+.cx-free{flex:none;align-self:center;display:inline-flex;align-items:center;gap:9px;padding:8px 16px 8px 8px;border-radius:999px;background:var(--aw-grad-tab);color:#fff;font:600 .86rem/1.1 var(--body);box-shadow:0 10px 24px rgba(47,39,82,.22);white-space:nowrap}
+.cx-free>svg{width:30px;height:30px;padding:6px;border-radius:50%;background:rgba(226,184,115,.18);fill:none;stroke:var(--aw-gold-light);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:awPulse 2.6s ease-out infinite}
+.cx-free b{color:var(--aw-gold-light);font-weight:800}
+/* footer: reassurance on the left, normal-size Next on the right */
+.cx-fnote{display:inline-flex;align-items:center;gap:8px;margin-right:auto;color:var(--muted);font-weight:600;font-size:.86rem}
+.cx-fnote svg{width:20px;height:20px;padding:3px;border-radius:50%;background:var(--aw-ok-soft);fill:none;stroke:var(--ok);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* the card on the home and contact pages */
+.cx-inline .cx-h{align-items:center;gap:14px;flex-wrap:wrap}
+.cx-inline .cx-h h2{margin:.25em 0 0}
+.cx-inline .cx-steps{margin:14px 0 0;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.cx-inline section{margin-top:18px}
+.cx-inline section>h3{margin-bottom:12px;font-size:.72rem}
+.cx-inline .cx-hint{margin:-4px 0 10px}
+.cx-inline .cx-chip.tg{min-height:40px;padding:6px 14px 6px 7px;font-size:.86rem}
+.cx-inline .cx-cov{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.cx-inline .cx-opt{padding:12px 14px;border-radius:16px}
+.cx-inline .cx-opt::before{left:auto;right:12px;top:12px}
+.cx-inline .cx-oi{width:34px;height:34px;border-radius:11px;margin-bottom:6px}
+.cx-inline .cx-oi svg{width:18px;height:18px}
+.cx-inline .cx-f{flex-wrap:nowrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.cx-inline .cx-f .btn,.cx-inline .cx-f .btn.gold{flex:0 0 auto;min-width:150px;min-height:46px;padding:11px 26px}
+.cx-inline .cx-msg.show{margin-top:14px}
+@media (max-width:640px){
+ .cx-inline .cx-cov{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cx-inline .cx-opt{padding:10px 6px;text-align:center;align-items:center}
+ .cx-inline .cx-opt::before{display:none}
+ .cx-inline .cx-oi{margin:0 auto 4px}
+ .cx-inline .cx-h{flex-direction:column;align-items:flex-start}
+ .cx-free{font-size:.8rem}
+ .cx-inline .cx-f{flex-wrap:wrap;gap:12px}
+ .cx-inline .cx-fnote{flex:1 1 100%}
+ .cx-inline .cx-f .btn.gold{margin-left:auto}
+ .cx-f .btn{flex:1 1 auto}
+}
+.cx-inline .cx-hint{margin:-2px 0 12px}
+@media (max-width:640px){.cx-inline .cx-free{align-self:flex-start}}
