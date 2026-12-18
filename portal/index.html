@@ -345,27 +345,86 @@ aside{background:radial-gradient(120% 40% at 100% 0%,rgba(172,117,41,.38),rgba(1
 .fh{background:transparent;border-bottom:1px solid rgba(255,255,255,.14)}.fh h2{color:#fff}.link{color:#E2B873}
 details{border-bottom:1px solid rgba(255,255,255,.12)}summary{color:#fff}summary::after{color:#E2B873}
 .opt{color:#e9e5f7}.opt span.n{color:rgba(255,255,255,.55)}.osearch{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff}.osearch::placeholder{color:rgba(255,255,255,.55)}.onone{color:rgba(255,255,255,.6)}
+
+/* ---- new layout: blue left side (logo + filters), dashboard and leads on the right ---- */
+.shell{display:block}.content{min-width:0}
+.slogo{display:block;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.12)}.slogo img{display:block;background:#fff;border-radius:10px;padding:6px 12px;box-sizing:content-box;height:34px;width:auto}
+.vnav{display:grid;gap:6px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+.vb{display:block;width:100%;height:auto;min-height:42px;line-height:1.25;border:0;background:transparent;color:rgba(255,255,255,.82);text-align:left;font:700 14px var(--aw-body);padding:10px 14px;border-radius:12px;cursor:pointer;transition:background .15s,color .15s}
+.vb:hover{background:rgba(255,255,255,.09);color:#fff}.vb.on{background:linear-gradient(135deg,#C08638,#AC7529 60%,#8A5A1C);color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.fh{position:static}
+.layout{display:block;padding:8px 20px 56px}.layout>main{max-width:1320px;margin:0 auto}
+#vsearch{padding-top:18px}#vsearch .search{margin-top:0}
+.mlogo{display:none}
+@media (min-width:961px){
+ .shell{display:grid;grid-template-columns:272px minmax(0,1fr);align-items:start}
+ .shell>aside{position:sticky;top:0;height:100vh;max-height:none;border-radius:0;box-shadow:none}
+ .nav{display:flex!important;justify-content:flex-end}.menu{display:flex!important}.menu .ml,.menu .mr{display:flex;align-items:center;gap:4px}
+ header.main .logo{display:none}
+}
+@media (max-width:960px){.mlogo{display:flex}.vnav{grid-template-columns:1fr 1fr}.vb{text-align:center;padding:9px 8px;font-size:13px}.shell>aside{padding-top:env(safe-area-inset-top,0px)}}
+/* reports and charts */
+.reps{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px;margin-top:16px}
+.cdc{background:#fff;border:1px solid var(--aw-line);border-radius:16px;padding:14px 16px;box-shadow:var(--aw-shadow);min-width:0}
+.cdc h4{margin:0;font:700 14px var(--aw-body);color:var(--aw-ink);display:flex;justify-content:space-between;gap:8px}.cdc h4 button{border:0;background:none;color:var(--aw-bronze);font:700 11.5px var(--aw-body);cursor:pointer;padding:0}
+.cdc p{margin:2px 0 10px;color:#6A6680;font-size:11.5px}
+.cdc .em{color:#8a879a;font-size:13px;padding:18px 0;text-align:center}
+.cbr{display:grid;grid-template-columns:minmax(70px,96px) 1fr auto;gap:8px;align-items:center;width:100%;border:0;background:none;padding:4px 0;cursor:pointer;font:inherit;text-align:left;border-radius:8px}
+.cbr:disabled{cursor:default}.cbr:not(:disabled):hover{background:var(--aw-bronze-soft)}
+.cbr .cl{font-size:12px;font-weight:700;color:#463C77;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cbr .ct{height:12px;border-radius:9px;background:#EFE8DB;overflow:hidden}.cbr .ct i{display:block;height:100%;border-radius:9px;transition:width .6s var(--aw-ease)}.cbr b{font-size:12px;min-width:22px;text-align:right}
+.dnw{display:flex;align-items:center;gap:16px}
+.dn{position:relative;flex:none;width:112px;height:112px;border-radius:50%}.dn::after{content:"";position:absolute;inset:26px;border-radius:50%;background:#fff}.dn b{position:absolute;inset:0;display:grid;place-items:center;z-index:1;font:600 20px var(--aw-display);color:var(--aw-indigo)}
+.lgd{display:grid;gap:4px;min-width:0;flex:1}.lgd button{min-width:0;width:100%;display:flex;align-items:center;gap:8px;border:0;background:none;font:600 12px var(--aw-body);color:var(--aw-ink);cursor:pointer;padding:3px 6px;border-radius:8px;text-align:left}.lgd button:hover{background:var(--aw-bronze-soft)}.lgd button:disabled{cursor:default}.lgd i{flex:none;width:11px;height:11px;border-radius:3px}.lgd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lgd em{margin-left:auto;font-style:normal;font-weight:800;padding-left:6px}
+.colc{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:18px}.colc button{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;cursor:pointer;font:inherit;padding:0}.colc button:disabled{cursor:default}
+.colc i{display:block;width:100%;max-width:54px;border-radius:7px 7px 3px 3px;min-height:3px;transition:height .6s var(--aw-ease)}.colc span{font-size:10.5px;color:#6A6680;text-align:center;line-height:1.2}.colc b{font-size:11px}
+.cdc svg.ln{width:100%;height:auto;display:block}
+.rtile{display:flex;align-items:center;gap:16px;width:100%;margin-top:16px;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,#FFF6E8,#F3E7D5);border:1px solid #E7D3AE;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:transform .2s var(--aw-ease),box-shadow .2s}
+.rtile:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(172,117,41,.22)}.rtile[hidden]{display:none}
+.ric{flex:none;width:46px;height:46px;border-radius:13px;background:var(--aw-indigo);color:#E2B873;display:grid;place-items:center}.ric svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rtx{display:grid;gap:2px;min-width:0}.rtx b{font:600 17px var(--aw-display);color:var(--aw-indigo)}.rtx small{color:#6A6680;font-size:12.5px}
+.rgo{margin-left:auto;flex:none;background:var(--aw-indigo);color:#fff;border-radius:999px;padding:10px 20px;font-weight:800;font-size:13.5px}
+.reps[hidden]{display:none}
+#vrep{display:none}body[data-view=reports] #vrep{display:block}body[data-view=reports] #vdash,body[data-view=reports] #vsearch,body[data-view=reports] #list{display:none}
+.rhd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}.rhd h1{font:600 28px var(--aw-display);color:var(--aw-indigo);margin:0}.rhd p{margin:4px 0 0;color:#6A6680;max-width:640px}.rbt{display:flex;gap:8px;flex-wrap:wrap}
+.rchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.rchips button{padding:8px 15px;border-radius:999px;border:1px solid #DCD3C4;background:#fff;font:700 13px var(--aw-body);color:var(--aw-indigo);cursor:pointer}.rchips button.on{background:var(--aw-indigo);color:#fff;border-color:var(--aw-indigo)}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-bottom:40px}.rgrid .w2{grid-column:span 2}.rgrid .cdc[hidden]{display:none}
+@media (max-width:1100px){.reps,.rgrid{grid-template-columns:1fr 1fr}.rgrid .w2{grid-column:span 2}}
+@media (max-width:640px){.reps,.rgrid{grid-template-columns:1fr}.rgrid .w2{grid-column:auto}.rtile{flex-wrap:wrap}.rgo{margin-left:0}}
+@media print{.topbar,header.main,aside,.scrim,footer,.rbt,.rchips,#vnav{display:none!important}.shell{display:block!important}.cdc{break-inside:avoid;box-shadow:none}body{background:#fff}}
 </style>
 </head>
 <body>
 <a class="skip" href="#list">Skip to content</a>
+<div class="shell">
+<aside id="side"><a class="slogo" href="../index.html" aria-label="Askworx home"><img src="../assets/logo.png" alt="Askworx" width="117" height="52"></a>
+<div class="vnav" id="vnav" role="tablist" aria-label="Portal views"><button type="button" class="vb on" data-view="dash">Dashboard &amp; leads</button><button type="button" class="vb" data-view="reports">All reports &amp; charts</button></div>
+<div class="fh"><h2>Filters</h2><button class="link" id="reset">Reset Filters</button></div><div id="filters"></div></aside>
+<div class="scrim" onclick="document.body.classList.remove('drawer')"></div>
+<div class="content">
 <div class="topbar"><div class="w"><a href="tel:+918269294031"><span aria-hidden="true">☎</span> +91 82692 94031</a><a class="em" href="mailto:contact@askworx.com"><span aria-hidden="true">✉</span> contact@askworx.com</a></div></div>
 <header class="main"><div class="w nav">
-<a class="logo" href="../index.html" aria-label="Askworx home"><img src="../assets/logo.png" alt="Askworx – ensures your customer" width="117" height="52"></a>
+<a class="logo mlogo" href="../index.html" aria-label="Askworx home"><img src="../assets/logo.png" alt="Askworx – ensures your customer" width="117" height="52"></a>
 <nav class="menu"><span class="ml"><a href="../index.html">Home</a><a href="../services.html">Services</a><a href="../plans.html">Plans</a><a href="../contact.html">Contact</a><a class="on" href="#list" aria-current="page">My Projects</a></span><span class="mr"><span class="who" id="who"></span><button class="btn gold" id="auth" type="button">Login</button></span></nav>
 </div></header>
-<section class="dash"><div class="w">
+<div id="vdash"><section class="dash"><div class="w">
 <div class="dpanel">
 <div class="dtop"><div class="dhi"><span class="eyebrow">Project intelligence</span><h1>Upcoming Project Leads</h1><p id="dwho">Verified project information and direct promoter contacts, so you can reach decision-makers before your competition does.</p></div>
 <div class="plan" id="plan" hidden></div></div>
 <div class="kpis" id="kpis" hidden aria-label="Your plan at a glance"></div>
 </div>
-<div class="search"><label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search by project title, code, product, company, state or city" autocomplete="off"></label><button class="btn gold" id="qgo" type="button">Search</button></div>
-</div></section>
 
+
+<div class="reps" id="mini" hidden></div>
+<button type="button" class="rtile" id="rtile" data-view="reports" hidden><span class="ric" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="rtx"><b>All reports &amp; charts</b><small>8 ready reports: state, city, category, status, value, timeline and more.</small></span><span class="rgo">Open reports →</span></button>
+</div></section></div>
+<section class="dash" id="vrep"><div class="w">
+<div class="rhd"><div><h1>All reports &amp; charts</h1><p id="rsub">Every chart is based on the project leads in your plan. Use the Filters on the left to narrow them, and tap a bar or slice to open those leads.</p></div><div class="rbt"><button class="btn fb" type="button" onclick="document.body.classList.add('drawer')">Filters</button><button class="btn" type="button" id="rprint">Print / Save as PDF</button><button class="btn gold" type="button" data-view="dash">← Dashboard &amp; leads</button></div></div>
+<div class="rchips" id="rchips"><button type="button" class="on" data-g="all">All</button><button type="button" data-g="loc">Location</button><button type="button" data-g="cat">Category</button><button type="button" data-g="status">Status</button><button type="button" data-g="value">Value</button><button type="button" data-g="time">Time</button></div>
+<div class="rgrid" id="rgrid"></div></div></section>
+<section class="dash" id="vsearch"><div class="w"><div class="search"><label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search by project title, code, product, company, state or city" autocomplete="off"></label><button class="btn gold" id="qgo" type="button">Search</button></div></div></section>
 <div class="w layout" id="list">
-<aside id="side"><div class="fh"><h2>Filters</h2><button class="link" id="reset">Reset Filters</button></div><div id="filters"></div></aside>
-<div class="scrim" onclick="document.body.classList.remove('drawer')"></div>
+
+
 <main>
 <div class="bar"><h2><span id="cnt">0</span> project leads found<small id="busy" role="status" aria-live="polite"></small></h2>
 <div style="display:flex;gap:8px;align-items:center"><button class="btn fb" onclick="document.body.classList.add('drawer')"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filters</button>
@@ -374,7 +433,6 @@ details{border-bottom:1px solid rgba(255,255,255,.12)}summary{color:#fff}summary
 <div class="grid" id="grid"></div>
 <div class="pgbar" id="pgbar" hidden></div>
 </main></div>
-
 <footer id="about" class="site"><div class="w">
 <div class="cols">
 <div><a class="flogo" href="../index.html" aria-label="Askworx home"><img src="../assets/logo.png" alt="Askworx" width="117" height="52" loading="lazy"></a><p>Subscription-based upcoming project leads for State, Multi-state and Pan-India businesses.</p></div>
@@ -384,6 +442,7 @@ details{border-bottom:1px solid rgba(255,255,255,.12)}summary{color:#fff}summary
 </div>
 <div class="legal"><span>© 2026 Ask Worx. All rights reserved.</span><span>Market intelligence for upcoming projects across India.</span></div>
 </div></footer>
+</div></div>
 <div id="awtoast" class="toast" role="status" aria-live="polite"></div>
 
 <dialog id="ldlg" aria-label="Customer login"><form id="lf" class="lbox" novalidate><h3>Customer login</h3><p class="lm">Use the email and password sent to you by Askworx.</p><label for="le">Email</label><input id="le" type="email" autocomplete="username" autocapitalize="none" spellcheck="false"><p class="lerr" id="lee"></p><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"><p class="lerr" id="lpe"></p><p class="lm"><a href="#" id="lfg">Forgot password? Email me a reset link</a></p><div class="lrow"><button type="button" class="btn" id="lc">Cancel</button><button class="btn gold" id="lgo">Login</button></div></form></dialog>
@@ -461,8 +520,9 @@ function leftText(end){const t=new Date();t.setHours(0,0,0,0);const e=ymd(end),d
  const d=Math.round((e-a)/864e5);return[m+(m===1?" month":" months")+(d?" "+d+(d===1?" day":" days"):"")+" left",days]}
 /* dashboard tiles: projects in the plan, by category, total value and time left */
 const KIC={all:'<path d="M3 7h18v13H3zM8 7V4h8v3"/><path d="M3 12h18"/>',Industrial:'<path d="M3 21V10l6 4V10l6 4V5h4v16z"/>',Residential:'<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>',Commercial:'<path d="M5 21V4h10v17M15 9h4v12"/><path d="M8 8h1M11 8h1M8 12h1M11 12h1"/>','Residential & Commercial':'<path d="M2 21V11l5-4 5 4v10M12 21V4h10v17"/><path d="M15 8h1M18 8h1M15 12h1M18 12h1M15 16h1M18 16h1M5 21v-4h4v4"/>',Government:'<path d="M3 21h18M5 18V10M9.5 18V10M14.5 18V10M19 18V10M3 10l9-6 9 6z"/>',val:'<path d="M7 5h10M7 9h10M13 21 7 13h3a4 4 0 0 0 0-8"/>',time:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>'};
-function kpiUI(f){const el=$("kpis");if(!el)return;if(!sess){el.hidden=true;el.innerHTML="";return}
- if(!f){if(SRV.on)return;const c={};P.forEach(p=>(p.cats||[]).forEach(x=>c[x]=(c[x]||0)+1));f={total:P.length,category:c,cost_sum:P.reduce((a,p)=>a+(+p.cost||0),0)}}
+function kpiUI(f){const el=$("kpis");if(!el)return;if(!sess){el.hidden=true;el.innerHTML="";miniUI(null);return}
+ if(!f){if(SRV.on)return;f=lfac(P)}
+ miniUI(f);
  const cat=f.category||{},n=v=>Number(v||0).toLocaleString("en-IN"),cs=Math.round(+f.cost_sum||0);
  const pl=sess.plan||(sess.end?{end:sess.end}:null),lt=pl&&pl.end?leftText(pl.end):null,tot=pl&&pl.start?Math.max(1,(ymd(pl.end)-ymd(pl.start))/864e5):0,w=lt&&tot?Math.max(0,Math.min(100,lt[1]/tot*100)):0;
  const T=[["all","Total project leads",n(f.total),"in your plan",null]],ORD=["Industrial","Residential","Commercial","Residential & Commercial","Government"];
@@ -574,6 +634,7 @@ $("xbtn").addEventListener("click",async()=>{if(!sess||sess.trial||(!sess.server
  rows=src.map(p=>[p.code,p.title,p.status,p.industry||"",p.cost||0,p.product||"",p.cap||"",p.country||"",p.state||"",p.city||"",p.place||"",p.contact||"",p.contractor||"",p.constr||"",p.architect||"",p.close?dt(p.close):"",dt(p.upd),(p.cats||[]).join(", "),p.details||""]);
  const a=document.createElement("a");a.href=URL.createObjectURL(makeXlsx(head,rows,[14,46,18,30,16,26,16,12,16,16,28,50,24,24,24,16,14,28,60]));a.download="askworx-project-leads-"+new Date().toISOString().slice(0,10)+".xlsx";document.body.append(a);a.click();a.remove()});
 function render(){
+  if(document.body.dataset.view==="reports")repUI();
   if(sess&&sess.server)return renderSrv();
   if(!sess){CUR=[];$("cnt").textContent=0;$("chips").innerHTML="";$("grid").innerHTML=`<div class="empty" style="grid-column:1/-1"><h3>Please login to view your project leads</h3><p>Your Askworx login shows the upcoming projects included in your subscription.</p><a class="btn gold" href="../login.html">Login</a></div>`;document.querySelectorAll("[data-n]").forEach(e=>e.textContent="");$("xbtn").hidden=true;return}
   const st=lstate();let L=P.filter(p=>match(p,null,st));
@@ -610,6 +671,65 @@ $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)
 let qt=0,lastQ="";const runQ=()=>{clearTimeout(qt);const v=$("q").value.trim();if(v===lastQ)return;lastQ=v;PG=1;render()};
 $("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(runQ,SRV.on?350:150)});
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();runQ()}});$("qgo").addEventListener("click",()=>{runQ();$("list").scrollIntoView({behavior:"smooth"})});$("sort").addEventListener("change",()=>{PG=1;render()});$("reset").addEventListener("click",resetAll);
+/* ---- dashboard charts and the All reports & charts page ---- */
+const PAL=["#2F2752","#AC7529","#8F86C2","#D9C4A0","#5B4F99","#C08638","#7a6fb0","#8A5A1C"];
+const inc=(o,k,n=1)=>{if(k&&k!=="-")o[k]=(o[k]||0)+n};
+function lfac(L){const o={state:{},city:{},status:{},cost:{},category:{},month:{},cat_cost:{},total:L.length,cost_sum:0};
+ L.forEach(p=>{inc(o.state,p.state);inc(o.city,p.city);inc(o.status,p.status);inc(o.cost,val(p,"cost"));(p.cats||[]).forEach(c=>{inc(o.category,c);inc(o.cat_cost,c,+p.cost||0)});if(p.upd)inc(o.month,String(p.upd).slice(0,7));o.cost_sum+=+p.cost||0});return o}
+function localFac(){const o=lfac(P.filter(p=>match(p,null)));CFG.forEach(([k])=>{o[k]=lfac(P.filter(p=>match(p,k)))[k]});return o}
+const topN=(o,n)=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).slice(0,n);
+const crv=v=>"₹"+Math.round(v).toLocaleString("en-IN")+" Cr";
+function barsH(rows,col,k,fv){fv=fv||(n=>n.toLocaleString("en-IN"));if(!rows.length)return'<div class="em">No data yet</div>';const m=Math.max(1,...rows.map(r=>r[1]));
+ return rows.map(([l,n])=>`<button type="button" class="cbr" ${k?`data-ck="${k}" data-cv="${esc(l)}" title="Show these leads"`:"disabled"}><span class="cl" title="${esc(l)}">${esc(l)}</span><span class="ct"><i style="width:${Math.max(3,n/m*100).toFixed(1)}%;background:${col}"></i></span><b>${fv(n)}</b></button>`).join("")}
+function donutH(rows,k,fmtv=v=>v.toLocaleString("en-IN")){if(!rows.length)return'<div class="em">No data yet</div>';const T=rows.reduce((a,r)=>a+r[1],0)||1;let a=0;
+ const g=rows.map((r,i)=>{const s=a;a+=r[1]/T*100;return PAL[i%PAL.length]+" "+s.toFixed(2)+"% "+a.toFixed(2)+"%"}).join(",");
+ return `<div class="dnw"><div class="dn" style="background:conic-gradient(${g})"><b>${fmtv(T===1&&!rows[0][1]?0:rows.reduce((x,r)=>x+r[1],0))}</b></div><div class="lgd">${rows.map((r,i)=>`<button type="button" ${k?`data-ck="${k}" data-cv="${esc(r[0])}" title="Show these leads"`:"disabled"}><i style="background:${PAL[i%PAL.length]}"></i><span title="${esc(r[0])}">${esc(r[0])}</span><em>${fmtv(r[1])}</em></button>`).join("")}</div></div>`}
+function colsH(rows,col,k,fmtv=v=>v.toLocaleString("en-IN")){if(!rows.length||!rows.some(r=>r[1]))return'<div class="em">No data yet</div>';const m=Math.max(1,...rows.map(r=>r[1]));
+ return `<div class="colc">${rows.map(([l,n])=>`<button type="button" ${k?`data-ck="${k}" data-cv="${esc(l)}" title="Show these leads"`:"disabled"}><b>${fmtv(n)}</b><i style="height:${Math.max(2,n/m*100).toFixed(1)}%;background:${col}"></i><span>${esc(l)}</span></button>`).join("")}</div>`}
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function lineH(mo){const keys=Object.keys(mo||{}).sort();if(!keys.length)return'<div class="em">No dated leads yet</div>';
+ const last=keys[keys.length-1],[ly,lm]=last.split("-").map(Number),ser=[];for(let i=11;i>=0;i--){const d=new Date(ly,lm-1-i,1),k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");ser.push([MN[d.getMonth()]+" "+String(d.getFullYear()).slice(2),+mo[k]||0])}
+ const W=640,H=190,m=Math.max(1,...ser.map(x=>x[1])),pts=ser.map((x,i)=>[30+i*(W-60)/11,150-118*x[1]/m]);
+ return `<svg class="ln" viewBox="0 0 ${W} ${H}" role="img" aria-label="Leads by month"><path d="M${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join("L")}L${pts[11][0].toFixed(1)},150L${pts[0][0].toFixed(1)},150Z" fill="rgba(172,117,41,.18)"/><path d="M${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join("L")}" fill="none" stroke="#AC7529" stroke-width="3" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="#fff" stroke="#2F2752" stroke-width="2.5"/>${ser[i][1]?`<text x="${p[0].toFixed(1)}" y="${(p[1]-10).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#1E1A33">${ser[i][1]}</text>`:""}<text x="${p[0].toFixed(1)}" y="176" text-anchor="middle" font-size="10.5" fill="#6A6680">${ser[i][0]}</text>`).join("")}</svg>`}
+const card=(t,sub,body,x="",g="",more="")=>`<div class="cdc ${x}" data-grp="${g}"><h4>${t}${more}</h4><p>${sub}</p>${body}</div>`;
+function miniUI(f){const el=$("mini"),rt=$("rtile");if(!el)return;if(!sess||!f){el.hidden=true;if(rt)rt.hidden=true;return}
+ const st=STAT.map(k=>[k,+(f.status||{})[k]||0]).filter(r=>r[1]);Object.entries(f.status||{}).forEach(([k,v])=>{if(!STAT.includes(k)&&v)st.push([k,+v])});
+ el.hidden=false;rt.hidden=false;
+ el.innerHTML=card("Leads by state","Top states in your plan",barsH(topN(f.state,5),"#AC7529","state"),"","",'<button type="button" data-view="reports">View all</button>')+card("By category","Industrial, residential, commercial, government",donutH(topN(f.category,6),"category"),"","",'<button type="button" data-view="reports">View all</button>')+card("By project status","Where the projects stand",donutH(st,"status"),"","",'<button type="button" data-view="reports">View all</button>')}
+let repSeq=0;
+async function repUI(){if(document.body.dataset.view!=="reports")return;const g=$("rgrid"),my=++repSeq;
+ if(!sess){g.innerHTML='<div class="cdc w2"><div class="em">Please login to see your reports.</div></div>';return}
+ let f,tp;
+ try{if(SRV.on){const par=params();[f,tp]=await Promise.all([facetsFor(par),fetchPage({...par,sort:"hi"},1,5).then(r=>r.rows)])}
+  else{f=localFac();tp=P.filter(p=>match(p,null)).sort((a,b)=>b.cost-a.cost).slice(0,5)}}catch(x){if(my===repSeq)g.innerHTML='<div class="cdc w2"><div class="em">Could not load the reports. Please try again.</div></div>';return}
+ if(my!==repSeq)return;
+ const total=+f.total||0,nf=CFG.some(([k])=>SEL[k].size)||$("q").value.trim();
+ $("rsub").textContent=(nf?"Charts for the "+total.toLocaleString("en-IN")+" leads matching your filters. ":"Charts for all "+total.toLocaleString("en-IN")+" project leads in your plan. ")+"Use the Filters on the left to narrow them, and tap a bar or slice to open those leads.";
+ const st=STAT.map(k=>[k,+(f.status||{})[k]||0]).filter(r=>r[1]);Object.entries(f.status||{}).forEach(([k,v])=>{if(!STAT.includes(k)&&v)st.push([k,+v])});
+ const bands=COST.map(c=>[c[0],+(f.cost||{})[c[0]]||0]),cc=topN(f.cat_cost,6),tpr=(tp||[]).map(p=>[p.title,+p.cost||0]);
+ g.innerHTML=
+  card("Leads by state","Which states your leads are in",barsH(topN(f.state,8),"#AC7529","state"),"","loc")+
+  card("Top cities","Cities with the most leads",barsH(topN(f.city,8),"#2F2752","city"),"","loc")+
+  card("By category","Industrial, residential, commercial, government",donutH(topN(f.category,6),"category"),"","cat")+
+  card("New and updated leads by month","Leads by their last updated month (last 12 months)",lineH(f.month),"w2","time")+
+  card("By project status","Upcoming, planning, under construction…",donutH(st,"status"),"","status")+
+  card("Project value ranges","How many projects in each size band",colsH(bands,"#463C77","cost"),"","value")+
+  card("Total value by category","₹ Cr in each category",colsH(cc,"#AC7529","category",v=>Math.round(v).toLocaleString("en-IN")),"","value cat")+
+  card("Top 5 biggest projects","Highest project value",barsH(tpr,"#2F2752",null,crv),"","value")+
+  card("Summary","Your plan in numbers",`<div class="dnw"><div class="lgd" style="gap:8px"><button disabled><span>Project leads</span><em>${total.toLocaleString("en-IN")}</em></button><button disabled><span>Total value</span><em>${crv(+f.cost_sum||0)}</em></button><button disabled><span>States</span><em>${Object.keys(f.state||{}).length}</em></button><button disabled><span>Cities</span><em>${Object.keys(f.city||{}).length}</em></button></div></div>`,"","all");
+ repFilt()}
+function repFilt(){const on=document.querySelector("#rchips .on"),gk=on?on.dataset.g:"all";document.querySelectorAll("#rgrid .cdc").forEach(c=>{c.hidden=gk!=="all"&&!(c.dataset.grp||"").split(" ").includes(gk)})}
+function setView(v){if(v!=="reports"&&v!=="dash")v="dash";document.body.dataset.view=v;document.querySelectorAll("#vnav .vb").forEach(b=>b.classList.toggle("on",b.dataset.view===v));document.body.classList.remove("drawer");
+ try{history.replaceState(null,"",v==="reports"?"#reports":location.pathname+location.search)}catch(e){}
+ if(v==="reports")repUI();window.scrollTo({top:0,behavior:"smooth"})}
+function applyFilter(k,v){SEL[k].clear();SEL[k].add(v);document.querySelectorAll("#filters input").forEach(i=>{if(i.dataset.k===k)i.checked=i.value.replace(/&amp;/g,"&")===v});PG=1;document.body.dataset.view="dash";document.querySelectorAll("#vnav .vb").forEach(b=>b.classList.toggle("on",b.dataset.view==="dash"));try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}render();$("list").scrollIntoView({behavior:"smooth",block:"start"})}
+document.addEventListener("click",e=>{const v=e.target.closest("button[data-view]");if(v){e.preventDefault();setView(v.dataset.view);return}
+ const c=e.target.closest("[data-ck]");if(c&&!c.disabled){applyFilter(c.dataset.ck,c.dataset.cv.replace(/&amp;/g,"&"));return}
+ const g=e.target.closest("#rchips [data-g]");if(g){document.querySelectorAll("#rchips button").forEach(b=>b.classList.toggle("on",b===g));repFilt()}});
+$("rprint").addEventListener("click",()=>window.print());
+if(location.hash==="#reports")document.body.dataset.view="reports";else document.body.dataset.view="dash";
+
+
 /* Signed in on the Login page (Supabase): always load the latest projects from the database so admin changes show up straight away. */
 (async function boot(){
  if(!CS.session()){applySess();return}
@@ -620,6 +740,7 @@ $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();run
  catch(x){if(x&&x.status===401){CS.out();sess=null;try{sessionStorage.removeItem(SK)}catch(e){}location.replace("../login.html");return}
   if(!sess)$("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="alert"><h3>We could not load your projects</h3><p>Please check your internet connection and try again.</p><button class="btn gold" onclick="location.reload()">Try again</button></div>'}
 })();
+
 
 function awToast(m,k){const t=document.getElementById("awtoast");if(!t)return;t.className="toast "+(k||"ok")+" show";t.textContent=m;clearTimeout(awToast.t);awToast.t=setTimeout(()=>t.classList.remove("show"),3600)}
 </script>
