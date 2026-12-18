@@ -244,8 +244,6 @@ footer.site .legal{border-top:1px solid rgba(255,255,255,.1);margin-top:40px;pad
 @media (max-width:560px){footer.site .cols{grid-template-columns:1fr}.topbar .w{justify-content:center}}
 @media (max-width:960px){.nav{min-height:64px}#auth{min-height:42px;padding:9px 18px}}
 </style>
-<link rel="stylesheet" href="../assets/motion.css?v=20261219b">
-<script>(function(d){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('aw-m');setTimeout(function(){d.classList.add('aw-done')},2600)}}catch(e){}})(document.documentElement)</script>
 </head>
 <body>
 <a class="skip" href="#list">Skip to content</a>
@@ -254,7 +252,7 @@ footer.site .legal{border-top:1px solid rgba(255,255,255,.1);margin-top:40px;pad
 <a class="logo" href="../index.html" aria-label="Askworx home"><img src="../assets/logo.png" alt="Askworx – ensures your customer" width="90" height="40"></a>
 <nav class="menu"><a href="../index.html">Home</a><a href="../services.html">Services</a><a href="../plans.html">Plans</a><a href="../contact.html">Contact</a><a class="on" href="#list" aria-current="page">My Projects</a><span class="who" id="who"></span><button class="btn gold" id="auth" type="button">Login</button></nav>
 </div></header>
-<section class="hero pt"><div class="w">
+<section class="hero"><div class="w">
 <span class="eyebrow">Project intelligence</span>
 <h1>Upcoming Project Leads</h1>
 <p>Verified project information and direct promoter contacts, so you can reach decision-makers before your competition does.</p>
@@ -509,6 +507,5 @@ $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();run
 
 function awToast(m,k){const t=document.getElementById("awtoast");if(!t)return;t.className="toast "+(k||"ok")+" show";t.textContent=m;clearTimeout(awToast.t);awToast.t=setTimeout(()=>t.classList.remove("show"),3600)}
 </script>
-<script src="../assets/motion.js?v=20261219b" defer></script>
 </body>
 </html>
