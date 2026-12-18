@@ -288,3 +288,7 @@ dialog::backdrop{background:var(--aw-scrim)}
 @media (max-width:960px){.cards{padding:14px;border-radius:20px}}
 /* dashboard tiles: white (same as the CRM Activity tiles) */
 .cards .stat:nth-child(n){background:#fff}
+
+/* bronze buttons with an indigo glow (same on the website, portal, admin panel and CRM) */
+.btn.pri{background:var(--aw-btn);border-color:transparent;color:#fff;box-shadow:var(--aw-btn-shadow)}
+.btn.pri:hover{background:var(--aw-btn);border-color:transparent;color:#fff;filter:brightness(1.06);transform:translateY(-2px);box-shadow:var(--aw-btn-shadow-hover)}

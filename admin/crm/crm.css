@@ -363,3 +363,7 @@ tr:hover td,#tbl tr:hover td.sc0,#tbl tr:hover td.sc1,#tbl tr:hover td.sa{backgr
 @media(max-width:520px){.tdpw{flex-wrap:wrap}}
 /* dashboard tiles: white (same as the Activity tiles) */
 .cds .cd:nth-child(n){background:#fff}
+
+/* bronze buttons with an indigo glow (same on the website, portal, admin panel and CRM) */
+.bt.p{background:var(--aw-btn);border-color:transparent;color:#fff;box-shadow:var(--aw-btn-shadow)}
+.bt.p:hover{background:var(--aw-btn);border-color:transparent;color:#fff;filter:brightness(1.06);transform:translateY(-2px);box-shadow:var(--aw-btn-shadow-hover)}
