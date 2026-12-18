@@ -241,3 +241,9 @@ tr:hover td,#tbl tr:hover td.sc0,#tbl tr:hover td.sc1,#tbl tr:hover td.sa{backgr
 /* the one-screen Create / Edit customer form keeps its compact fields */
 .tile .in,.tile select,.tile textarea{min-height:0;border-width:1px;border-radius:9px;padding:5px 9px}
 .tile label{font-weight:600}
+
+/* ---- indigo-and-bronze panels (same as the payment pop-up) for selected tabs and dark areas ---- */
+.ni.on,.ni.on:hover{background:var(--aw-grad-tab)}
+.tab.on,.tab.on:hover,.dchip.on{background:var(--aw-grad-tab);border-color:var(--aw-indigo)}
+.t{background:var(--aw-grad-tab)}
+.cd:nth-child(1){background:var(--aw-grad-wide)}

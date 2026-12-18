@@ -8,6 +8,10 @@
   --aw-ok:#1F7A4D;--aw-ok-soft:#E3F3EA;--aw-err:#B3261E;--aw-err-soft:#FCE9E7;--aw-warn-soft:#FBF0D9;--aw-focus:#AC7529;
   --aw-hover-row:#FFF7EA;--aw-thead:#F7F2EA;
   --aw-grad:linear-gradient(90deg,var(--aw-indigo) 0%,var(--aw-indigo-2) 45%,var(--aw-bronze) 100%);
+  /* the indigo-and-bronze look of the payment pop-up panel, used for every dark-blue area and every selected tab */
+  --aw-grad-wide:radial-gradient(55% 130% at 100% 0%,rgba(172,117,41,.34),transparent 62%),radial-gradient(45% 90% at 0% 100%,rgba(172,117,41,.10),transparent 60%),linear-gradient(160deg,#3A3166 0%,var(--aw-indigo) 52%,#211A3D 100%);
+  --aw-grad-tab:radial-gradient(140% 170% at 100% 0%,rgba(172,117,41,.55),transparent 58%),linear-gradient(135deg,#40366F 0%,var(--aw-indigo) 55%,#251E44 100%);
+  --aw-grad-bar:radial-gradient(35% 420% at 100% 50%,rgba(172,117,41,.42),transparent 70%),linear-gradient(90deg,#241D42 0%,var(--aw-indigo) 60%);
   --aw-grad-deep:radial-gradient(120% 90% at 100% 0%,rgba(172,117,41,.35),transparent 55%),linear-gradient(160deg,#3A3166 0%,var(--aw-indigo) 55%,#241D42 100%);
   /* type */
   --aw-display:"Fraunces",Georgia,"Times New Roman",serif;

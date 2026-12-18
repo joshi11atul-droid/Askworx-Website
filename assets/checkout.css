@@ -225,3 +225,6 @@ dialog.cx[open]{animation:awPop var(--aw-t3,.42s) var(--aw-spring,cubic-bezier(.
  .cx-inline .cx-opt small{display:none}
  .cx-inline .cx-pc>*+*{margin-top:12px}
 }
+
+/* selected category chips use the indigo-and-bronze tab look */
+.cx-chip.tg.on{background:var(--aw-grad-tab);border-color:var(--indigo)}

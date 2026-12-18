@@ -259,3 +259,12 @@ dialog::backdrop{background:var(--aw-scrim)}
 .scrim{background:var(--aw-scrim);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 @media (max-width:960px){.side{box-shadow:0 0 40px rgba(30,26,51,.25)}.top{gap:8px;padding:10px 14px}.top .btn.prof{flex:0 0 auto;padding:0 4px;min-width:0}.gs{min-width:0;width:100%}.top .brand img,.top img{max-height:40px;width:auto}main{padding:18px 16px}}
 .prof{border-radius:var(--aw-pill)}
+
+/* ---- indigo-and-bronze panels (same as the payment pop-up) for selected tabs and dark areas ---- */
+#nav a.on,#nav a.on:hover,.subnav a.on{background:var(--aw-grad-tab)}
+.pill.on{background:var(--aw-grad-tab);border-color:var(--aw-indigo)}
+.toast{background:var(--aw-grad-tab)}
+.toast.err{background:var(--aw-err)}
+.vban{background:var(--aw-grad-wide)}
+.cards .stat:first-child{background:var(--aw-grad-wide)}
+.pgs .btn.sm[aria-current],.pgs .btn.pri{background:var(--aw-grad-tab);border-color:var(--aw-indigo);color:#fff}
