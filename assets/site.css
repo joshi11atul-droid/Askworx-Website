@@ -467,3 +467,22 @@ figure.quote{margin:0}.ticks+p{margin-top:16px}
 .doc h2{font-family:var(--display);color:var(--indigo);font-size:1.3rem;margin:30px 0 8px;font-weight:600}
 .doc p{margin:0 0 12px}.doc ul,.doc ol{margin:0 0 14px;padding-left:22px}.doc li{margin:5px 0}
 .doc ul.plain{list-style:none;padding:0}.doc a{color:var(--bronze-ink);text-decoration:underline}
+
+/* ---- AskWorx design system: website parts that match the portal, admin panel and CRM ---- */
+.nav .btn{border-radius:999px;padding:11px 22px}
+.fmsg.show{animation:awRise var(--aw-t2,.26s) var(--ease)}
+.fld input:hover,.fld textarea:hover,.fld select:hover{border-color:#CDBFA8}
+.btn:active{transform:translateY(0) scale(.98)}
+
+/* ---- indigo-and-bronze panels (same as the payment pop-up) for every dark-blue area and selected tab ---- */
+.topbar{background:var(--aw-grad-bar)}
+.dark{background:var(--aw-grad-wide)}
+.dark .eyebrow{color:var(--aw-gold-light)}.dark .eyebrow::before{background:var(--aw-gold-light)}
+.band{background:var(--aw-grad-wide);box-shadow:0 24px 60px rgba(47,39,82,.22)}
+footer.site{background:var(--aw-grad-wide)}
+footer.site h4{color:var(--aw-gold-light)}
+.dur .pill{background:var(--aw-grad-tab);box-shadow:0 6px 16px rgba(47,39,82,.25)}
+.cmp thead th{background:var(--aw-grad-tab)}
+.btn.ghost:hover{background:var(--aw-grad-tab);border-color:var(--indigo)}
+.card.lift:hover .ic{background:var(--aw-grad-tab)}
+.skip{background:var(--aw-grad-tab)}

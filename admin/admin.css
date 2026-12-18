@@ -154,34 +154,117 @@ select[data-wst]{min-width:120px}
 .catbtn{width:100%;justify-content:space-between;text-align:left}.catall{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--line);cursor:default}
 
 
-/* ---- Unified AskWorx theme (same look as the website, portal and CRM) ---- */
-h1,h2{font-family:var(--aw-display);font-weight:600}
-h3{font-weight:700}
-.side{background:#fff;color:var(--aw-text);border-right:1px solid var(--line)}
-.brand{background:none;border-radius:0;padding:4px 6px 12px;border-bottom:1px solid var(--line)}
-.brand img{height:40px;margin:0}
-#nav a{color:var(--aw-text)}
-#nav a:hover{background:var(--soft);color:var(--ink)}
-#nav a.on{background:var(--ink);color:#fff;box-shadow:inset 3px 0 var(--gold)}
-#nav a .nb{background:var(--gold);color:#fff}
-.site{color:var(--gold-d);font-weight:600}
-.top{background:var(--bg)}
-.btn,.btn.sm{border-radius:999px}
-.btn.icon{border-radius:50%}
-.card,.dlg,dialog{border-color:var(--line)}
 /* shell is revealed once, fully built, so the menu and profile never change after they appear */
 .app:not(.ready) #nav,.app:not(.ready) .prof .pn{visibility:hidden}
 #main{min-height:60vh}
-@media (max-width:960px){.side{box-shadow:0 0 40px rgba(30,26,51,.25)}}
-/* alignment polish */
-.btn.icon{flex:0 0 40px;min-width:40px;height:40px}
-th,td{padding:10px 10px;font-size:13px}
-.tw{max-width:100%}
 td .btn.sm,td select{white-space:nowrap}
 td select{min-width:0;width:92px;padding-left:8px;padding-right:22px}
 td:last-child{white-space:nowrap}
 td:last-child .btn.sm{padding:0 9px}
 td:nth-child(5){min-width:78px}
 .tw td select{width:88px!important;min-width:0!important;max-width:88px}
-.tw th,.tw td{padding-left:8px;padding-right:8px}
-@media (max-width:960px){.top{gap:8px}.top .btn.prof{flex:0 0 auto;padding:0 4px;min-width:0}.gs{min-width:0;width:100%}.top .brand img,.top img{max-height:40px;width:auto}}
+.tw{max-width:100%}
+
+/* ======================================================================
+   AskWorx design system – admin panel (same parts as the CRM, portal and website)
+   ====================================================================== */
+body{background:var(--aw-bg);color:var(--aw-ink)}
+h1,h2{font-family:var(--aw-display);font-weight:600;color:var(--aw-indigo)}
+h3{font-weight:700;color:var(--aw-ink)}
+/* sidebar – identical to the CRM */
+.side{background:#fff;color:var(--aw-text);border-right:1px solid var(--line);padding:0 12px 12px;gap:10px}
+.brand{display:flex;align-items:center;min-height:72px;background:none;border-radius:0;padding:0 8px;margin:0 -12px;padding-left:20px;border-bottom:1px solid var(--line)}
+.brand img{height:40px;width:auto;margin:0}
+#nav{gap:3px;padding-top:6px}
+#nav a{min-height:42px;padding:9px 12px;border-radius:12px;color:var(--aw-text);font-weight:600;font-size:14px;transition:background var(--aw-t1),color var(--aw-t1),transform var(--aw-t2) var(--aw-ease)}
+#nav a .i{color:var(--aw-muted);transition:color var(--aw-t1)}
+#nav a:hover{background:var(--aw-bronze-soft);color:var(--aw-indigo)}
+#nav a:hover .i{color:var(--aw-bronze)}
+#nav a.on,#nav a.on:hover{background:var(--aw-indigo);color:#fff;box-shadow:inset 3px 0 var(--aw-bronze),0 6px 16px rgba(47,39,82,.22)}
+#nav a.on .i{color:var(--aw-gold-light)}
+#nav a .nb{background:var(--aw-bronze);color:#fff;border-radius:var(--aw-pill);font-size:11px;padding:1px 7px;font-weight:700}
+#nav a.on .nb{background:#fff;color:var(--aw-indigo)}
+.site{margin:auto -12px -12px;padding:16px 22px;border-top:1px solid var(--line);color:var(--aw-text);font-weight:600;font-size:14px;transition:color var(--aw-t1),background var(--aw-t1)}
+.site:hover{background:var(--aw-bronze-soft);color:var(--aw-bronze-ink)}
+/* top bar – identical to the CRM */
+.top{min-height:64px;padding:10px 24px;background:rgba(251,248,243,.9);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.top h1{font-size:20px}
+.gs input{border-radius:var(--aw-pill);padding-left:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236A6680' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 13px 50%/16px no-repeat}
+.pop{border-radius:var(--aw-r);box-shadow:var(--aw-shadow-lg);animation:awRise var(--aw-t2) var(--aw-ease)}
+.pi{transition:background var(--aw-t1)}.pi:hover{background:var(--aw-bronze-soft)}
+.av{background:var(--aw-grad);box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--aw-bronze-soft)}
+/* page */
+main{padding:26px 28px}
+#main.aw-enter>*{animation:awRise var(--aw-t3) var(--aw-ease) both}
+#main.aw-enter>*:nth-child(2){animation-delay:40ms}#main.aw-enter>*:nth-child(3){animation-delay:80ms}#main.aw-enter>*:nth-child(4){animation-delay:120ms}
+.ph h2{font-size:26px}
+.card{border-radius:16px;border-color:var(--line);box-shadow:var(--aw-shadow)}
+/* buttons – same shapes, colours and hover as the CRM and website */
+.btn{min-height:40px;padding:0 16px;border-radius:var(--aw-pill);border:1.5px solid var(--aw-line-2);background:#fff;color:var(--aw-indigo);font-weight:700;font-size:13.5px;transition:transform var(--aw-t2) var(--aw-ease),box-shadow var(--aw-t2),background var(--aw-t1),border-color var(--aw-t1),color var(--aw-t1)}
+.btn:hover{border-color:var(--aw-bronze);color:var(--aw-bronze-ink);transform:translateY(-1px);box-shadow:var(--aw-shadow-sm)}
+.btn:active{transform:none}
+.btn.pri{background:var(--aw-bronze);border-color:var(--aw-bronze);color:#fff}
+.btn.pri:hover{background:var(--aw-bronze-ink);border-color:var(--aw-bronze-ink);color:#fff;box-shadow:0 8px 18px rgba(172,117,41,.28)}
+.btn.danger{color:var(--aw-err);border-color:#EFC4C0}.btn.danger:hover{background:var(--aw-err-soft);color:var(--aw-err);border-color:var(--aw-err)}
+.btn.sm{min-height:32px;padding:0 12px;font-size:12.5px}
+.btn.icon{border-radius:50%;flex:0 0 40px;min-width:40px;width:40px;height:40px;padding:0}
+.btn:disabled{transform:none;box-shadow:none}
+.pill{border-width:1.5px;transition:background var(--aw-t1),color var(--aw-t1),border-color var(--aw-t1)}.pill:hover{border-color:var(--aw-bronze)}
+.pill.on{background:var(--aw-indigo);border-color:var(--aw-indigo)}
+/* fields */
+input,select,textarea{min-height:40px;border:1.5px solid var(--aw-line-2);border-radius:12px;padding:8px 12px;transition:border-color var(--aw-t1),box-shadow var(--aw-t1)}
+input:hover,select:hover,textarea:hover{border-color:#CDBFA8}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--aw-indigo);box-shadow:var(--aw-ring)}
+input[type=checkbox],input[type=radio]{accent-color:var(--aw-bronze);min-height:0}
+.fld label,legend{color:var(--aw-ink);font-weight:700}
+.fld.bad input,.fld.bad select,[aria-invalid=true]{border-color:var(--aw-err);background:#FFFBFA}
+/* tables – same as the CRM */
+th{background:var(--aw-thead);color:var(--aw-muted);font-size:12px;font-weight:700;letter-spacing:.02em}
+tr:hover td{background:var(--aw-hover-row)}
+.b{border-radius:var(--aw-pill);font-weight:700}
+/* stat cards – same as the CRM dashboard */
+.cards{gap:14px}
+.stat{position:relative;overflow:hidden;padding:18px 18px 16px;border:1px solid var(--line);transition:transform var(--aw-t2) var(--aw-ease),box-shadow var(--aw-t2),border-color var(--aw-t1)}
+#main.aw-enter .stat{animation:awRise var(--aw-t3) var(--aw-ease) both}
+.stat::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--aw-grad);transform:scaleX(0);transform-origin:left;transition:transform var(--aw-t3) var(--aw-ease)}
+.stat:hover,.stat:focus-visible{transform:translateY(-3px);box-shadow:var(--aw-shadow-lg);border-color:var(--line)}
+.stat:hover::after{transform:none}
+.stat strong{font:600 32px/1.1 var(--aw-display);color:var(--aw-indigo);margin-top:4px}
+.stat>.muted{font-weight:700;font-size:13px;color:var(--aw-text)}
+.cards .stat:first-child{background:var(--aw-grad-deep);border-color:transparent;color:#fff}
+.cards .stat:first-child strong{color:#fff}.cards .stat:first-child>.muted{color:var(--aw-gold-light)}.cards .stat:first-child small{color:#CFC8E8}
+.aw-enter .cards .stat:nth-child(2){animation-delay:40ms}.cards .stat:nth-child(3){animation-delay:80ms}.cards .stat:nth-child(4){animation-delay:120ms}.cards .stat:nth-child(5){animation-delay:160ms}.cards .stat:nth-child(6){animation-delay:200ms}
+/* pop-ups – same shell as every other pop-up on the platform */
+dialog{border-radius:var(--aw-r-xl);box-shadow:var(--aw-shadow-pop)}
+dialog::backdrop{background:var(--aw-scrim)}
+.mh{background:#fff;color:var(--aw-ink);padding:22px 24px 16px;border-bottom:1px solid var(--line);align-items:center}
+.mh h2{color:var(--aw-indigo);font-size:22px}
+.mh .muted{color:var(--aw-muted)}
+.x{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--aw-ink);font-size:14px;display:grid;place-items:center;transition:transform var(--aw-t2) var(--aw-spring),border-color var(--aw-t1),background var(--aw-t1),color var(--aw-t1)}
+.x:hover{background:var(--aw-bronze-soft);border-color:var(--aw-bronze);color:var(--aw-bronze-ink);transform:rotate(90deg)}
+.vban .x{background:rgba(255,255,255,.14);border-color:transparent;color:#fff}.vban .x:hover{background:rgba(255,255,255,.3);color:#fff}
+.mb{padding:20px 24px}
+.mf{padding:14px 24px;background:var(--aw-bg);border-top:1px solid var(--line)}
+#cdlg{width:min(440px,92vw)}
+.cbox{padding:26px 26px 22px}.cbox h2{font-size:22px;margin-bottom:6px}.cbox .row{margin-top:18px;gap:10px}
+.sbd{border-radius:var(--aw-r-xl)}
+.actions{background:linear-gradient(transparent,var(--aw-bg) 30%)}
+/* toast – same as the CRM and portal */
+.toast{display:flex;align-items:center;gap:10px;bottom:26px;padding:12px 18px 12px 14px;border-radius:var(--aw-r);background:var(--aw-indigo);box-shadow:0 14px 36px rgba(30,26,51,.32);font-weight:600;font-size:14px;transform:translate(-50%,18px) scale(.96);transition:opacity var(--aw-t2),transform var(--aw-t3) var(--aw-spring)}
+.toast.show{transform:translate(-50%,0) scale(1)}
+.toast::before,.toast.ok::before{content:"✓";display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--aw-bronze);color:#fff;font-size:12px;font-weight:800}
+.toast.err{background:var(--aw-err)}.toast.err::before{content:"!";background:#fff;color:var(--aw-err)}
+.chip{background:var(--aw-bronze-soft);color:var(--aw-bronze-ink)}
+.subnav a{transition:background var(--aw-t1)}.subnav a:hover{background:var(--aw-bronze-soft)}.subnav a.on{background:var(--aw-indigo);color:#fff;box-shadow:inset 3px 0 var(--aw-bronze)}
+.scrim{background:var(--aw-scrim);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+@media (max-width:960px){.side{box-shadow:0 0 40px rgba(30,26,51,.25)}.top{gap:8px;padding:10px 14px}.top .btn.prof{flex:0 0 auto;padding:0 4px;min-width:0}.gs{min-width:0;width:100%}.top .brand img,.top img{max-height:40px;width:auto}main{padding:18px 16px}}
+.prof{border-radius:var(--aw-pill)}
+
+/* ---- indigo-and-bronze panels (same as the payment pop-up) for selected tabs and dark areas ---- */
+#nav a.on,#nav a.on:hover,.subnav a.on{background:var(--aw-grad-tab)}
+.pill.on{background:var(--aw-grad-tab);border-color:var(--aw-indigo)}
+.toast{background:var(--aw-grad-tab)}
+.toast.err{background:var(--aw-err)}
+.vban{background:var(--aw-grad-wide)}
+.cards .stat:first-child{background:var(--aw-grad-wide)}
+.pgs .btn.sm[aria-current],.pgs .btn.pri{background:var(--aw-grad-tab);border-color:var(--aw-indigo);color:#fff}

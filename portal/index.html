@@ -7,11 +7,10 @@
 <title>Askworx – Upcoming Project Leads</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="../assets/favicon-48.png" sizes="48x48"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/theme.css?v=20261219">
 <style>
 :root{--brand:#2F2752;--brand-2:#463C77;--gold:#AC7529;--gold-soft:#F3E7D5;--bg:#FBF8F3;--surface:#fff;--grey:#eef0f3;--line:#E7DFD2;--text:#1E1A33;--muted:#6A6680;--shadow:0 1px 2px rgba(46,39,81,.06),0 4px 14px rgba(46,39,81,.05);--hd:#fff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--brand:#cfc8f5;--brand-2:#b9b0ee;--gold:#d9a458;--gold-soft:#3a2f1d;--bg:#14121f;--surface:#1d1a2d;--grey:#262338;--line:#332f4a;--text:#ece9f7;--muted:#a09bb8;--shadow:none;--hd:#1d1a2d;color-scheme:dark}}
 :root[data-theme="dark"]{--brand:#cfc8f5;--brand-2:#b9b0ee;--gold:#d9a458;--gold-soft:#3a2f1d;--bg:#14121f;--surface:#1d1a2d;--grey:#262338;--line:#332f4a;--text:#ece9f7;--muted:#a09bb8;--shadow:none;--hd:#1d1a2d;color-scheme:dark}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
 *{box-sizing:border-box}
@@ -29,7 +28,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:-.02em;color:var(--brand)}
 .logo b{color:var(--gold)}
 .logo img{height:40px;width:auto;display:block}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo img{background:#fff;border-radius:8px;padding:3px 8px}}
 .menu{display:flex;gap:6px;align-items:center}
 .menu a{padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--muted)}
 .menu a:hover,.menu a.on{color:var(--gold)}
@@ -175,9 +173,91 @@ body.drawer aside{transform:none}
 body.drawer .scrim{display:block;position:fixed;inset:0;background:rgba(20,18,31,.5);z-index:40}
 }
 @media (max-width:520px){.grid{grid-template-columns:1fr}.search .btn{display:none}.topbar .em{display:none}}
+
+/* ======================================================================
+   AskWorx design system – customer portal (same header, footer, buttons, pop-ups and motion as the website and admin)
+   ====================================================================== */
+.skip{position:absolute;left:12px;top:-60px;background:var(--aw-indigo);color:#fff;padding:10px 16px;border-radius:8px;z-index:100;transition:top .2s}.skip:focus{top:12px}
+.topbar{background:var(--aw-indigo);color:#E9E5F5;font-size:.86rem}
+.topbar .w{display:flex;justify-content:flex-end;gap:20px;padding:7px 20px;flex-wrap:wrap}
+.topbar a{color:#fff;opacity:1;display:inline-flex;gap:6px;align-items:center}.topbar a:hover{color:#F3D9B2}
+header.main{background:rgba(251,248,243,.9);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+body::before{background:var(--bg)}
+.nav{min-height:76px;padding:0 20px}
+.menu{gap:4px}
+.menu a{position:relative;padding:10px 14px;border-radius:10px;color:var(--aw-ink);font-weight:600;font-size:.97rem}
+.menu a::after{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:2px;background:var(--aw-bronze);border-radius:2px;transform:scaleX(0);transform-origin:left;transition:transform .3s var(--aw-ease)}
+.menu a:hover::after,.menu a.on::after{transform:scaleX(1)}
+.menu a:hover,.menu a.on{color:var(--aw-indigo)}
+.who{margin-left:8px}
+/* buttons – same as the website */
+.btn{min-height:42px;padding:9px 18px;border:1.5px solid var(--aw-line-2);background:#fff;color:var(--aw-indigo);font-weight:700;transition:transform var(--aw-t2) var(--aw-ease),box-shadow var(--aw-t2),background var(--aw-t1),border-color var(--aw-t1),color var(--aw-t1)}
+.btn:hover{border-color:var(--aw-bronze);color:var(--aw-bronze-ink);transform:translateY(-1px);box-shadow:var(--aw-shadow-sm)}
+.btn.gold{background:var(--aw-bronze);border-color:var(--aw-bronze);color:#fff}
+.btn.gold:hover{background:var(--aw-bronze-ink);border-color:var(--aw-bronze-ink);color:#fff;box-shadow:0 10px 22px rgba(172,117,41,.3)}
+#auth{min-height:46px;padding:11px 22px;margin-left:8px}
+.search .btn{min-height:46px;border-radius:12px}
+.search{border-radius:18px;padding:7px}
+/* fields */
+.bar select,.osearch,.lbox input{border:1.5px solid var(--aw-line-2);border-radius:12px;min-height:42px;transition:border-color var(--aw-t1),box-shadow var(--aw-t1)}
+.bar select:hover,.osearch:hover,.lbox input:hover{border-color:#CDBFA8}
+.bar select:focus,.osearch:focus,.lbox input:focus{outline:none;border-color:var(--aw-indigo);box-shadow:var(--aw-ring)}
+aside{border-radius:16px;box-shadow:var(--aw-shadow)}
+.fh h2{font:600 17px/1.2 var(--aw-display);color:var(--aw-indigo)}
+.bar h2{font:600 20px/1.2 var(--aw-display);color:var(--aw-indigo)}
+.chip{transition:background var(--aw-t1),color var(--aw-t1)}.chip:hover{background:var(--aw-bronze);color:#fff}
+.pgs button{border-width:1.5px;border-radius:var(--aw-pill);transition:border-color var(--aw-t1),color var(--aw-t1),background var(--aw-t1)}
+.pgs button[aria-current="page"]{background:var(--aw-indigo);border-color:var(--aw-indigo)}
+.tile{border-radius:16px;box-shadow:var(--aw-shadow);transition:transform var(--aw-t2) var(--aw-ease),box-shadow var(--aw-t2)}
+.tile:hover,.tile:focus-visible{box-shadow:var(--aw-shadow-lg)}
+.tile.fresh{animation:awRise var(--aw-t3) var(--aw-ease) both;animation-delay:calc(var(--i)*45ms)}
+.empty{border-radius:18px;border-width:1.5px}
+/* pop-ups – same shell as every other pop-up on the platform */
+dialog{border:0;border-radius:var(--aw-r-xl);box-shadow:var(--aw-shadow-pop)}
+dialog::backdrop{background:var(--aw-scrim);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog[open]{animation:awPop var(--aw-t3) var(--aw-spring)}
+.ban{border-radius:0}
+.x{display:grid;place-items:center;transition:transform var(--aw-t2) var(--aw-spring),background var(--aw-t1)}.x:hover{transform:rotate(90deg)}
+#ldlg,#rdlg{width:min(420px,92vw)}
+.lbox{padding:28px 26px 24px;gap:7px}
+.lbox h3{font:600 24px/1.2 var(--aw-display);color:var(--aw-indigo)}
+.lbox label{color:var(--aw-ink);font-weight:700}
+.lrow{margin-top:12px;gap:10px}
+/* toast – same as the admin panel and CRM */
+.toast{position:fixed;left:50%;bottom:26px;z-index:100;display:flex;align-items:center;gap:10px;max-width:92vw;padding:12px 18px 12px 14px;border-radius:var(--aw-r);background:var(--aw-indigo);color:#fff;font-weight:600;font-size:14px;box-shadow:0 14px 36px rgba(30,26,51,.32);opacity:0;pointer-events:none;transform:translate(-50%,18px) scale(.96);transition:opacity var(--aw-t2),transform var(--aw-t3) var(--aw-spring)}
+.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.toast::before{content:"✓";display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--aw-bronze);color:#fff;font-size:12px;font-weight:800}
+.toast.err{background:var(--aw-err)}.toast.err::before{content:"!";background:#fff;color:var(--aw-err)}
+/* footer – same as the website */
+footer.site{background:#1F1A38;color:#C9C4DC;padding:64px 0 28px;font-size:.95rem}
+footer.site .w{display:block;padding:0 20px;max-width:1160px}
+footer.site .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.4fr;gap:32px}
+footer.site h4{font:700 .82rem/1 var(--aw-body);letter-spacing:.12em;text-transform:uppercase;color:#E9C48F;margin:0 0 16px}
+footer.site p{margin:0}
+footer.site ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+footer.site a{color:#E9E5F5;text-decoration:none}
+footer.site a:hover{color:#F3D9B2;text-decoration:underline}
+footer.site .flogo{background:#fff;border-radius:12px;padding:10px 14px;display:inline-block;margin-bottom:14px}
+footer.site .flogo img{height:40px;display:block}
+footer.site .legal{border-top:1px solid rgba(255,255,255,.1);margin-top:40px;padding-top:22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.88rem;color:#A39DBA}
+@media (max-width:900px){footer.site .cols{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){footer.site .cols{grid-template-columns:1fr}.topbar .w{justify-content:center}}
+@media (max-width:960px){.nav{min-height:64px}#auth{min-height:42px;padding:9px 18px}}
+
+/* ---- indigo-and-bronze panels (same as the payment pop-up) for dark areas and selected tabs ---- */
+.topbar{background:var(--aw-grad-bar)}
+.hero{background:var(--aw-grad-wide)}
+.ban{background:var(--aw-grad-wide)}
+footer.site{background:var(--aw-grad-wide)}
+footer.site h4{color:var(--aw-gold-light)}
+.pgs button[aria-current="page"]{background:var(--aw-grad-tab);border-color:var(--aw-indigo)}
+.btn.dark{background:var(--aw-grad-tab)}
+.toast{background:var(--aw-grad-tab)}.toast.err{background:var(--aw-err)}
 </style>
 </head>
 <body>
+<a class="skip" href="#list">Skip to content</a>
+<div class="topbar"><div class="w"><a href="tel:+918269294031"><span aria-hidden="true">☎</span> +91 82692 94031</a><a class="em" href="mailto:contact@askworx.com"><span aria-hidden="true">✉</span> contact@askworx.com</a></div></div>
 <header class="main"><div class="w nav">
 <a class="logo" href="../index.html" aria-label="Askworx home"><img src="../assets/logo.png" alt="Askworx – ensures your customer" width="90" height="40"></a>
 <nav class="menu"><a href="../index.html">Home</a><a href="../services.html">Services</a><a href="../plans.html">Plans</a><a href="../contact.html">Contact</a><a class="on" href="#list" aria-current="page">My Projects</a><span class="who" id="who"></span><button class="btn gold" id="auth" type="button">Login</button></nav>
@@ -202,7 +282,16 @@ body.drawer .scrim{display:block;position:fixed;inset:0;background:rgba(20,18,31
 <div class="pgbar" id="pgbar" hidden></div>
 </main></div>
 
-<footer id="about"><div class="w"><div><b>AskWorx</b><br>Subscription-based upcoming project leads for State, Multi-state and Pan-India businesses.</div><div><b>Contact</b><br>+91 82692 94031 · contact@askworx.com<br>101, Ashray-10, New Ranip, Ahmedabad - 382480, Gujarat</div></div></footer>
+<footer id="about" class="site"><div class="w">
+<div class="cols">
+<div><a class="flogo" href="../index.html" aria-label="Askworx home"><img src="../assets/logo.png" alt="Askworx" width="90" height="40" loading="lazy"></a><p>Subscription-based upcoming project leads for State, Multi-state and Pan-India businesses.</p></div>
+<div><h4>Company</h4><ul><li><a href="../index.html#about">About Us</a></li><li><a href="../services.html">Our Services</a></li><li><a href="../plans.html">Plans</a></li><li><a href="../contact.html">Contact Us</a></li><li><a href="../terms-and-conditions.html">Terms and Conditions</a></li><li><a href="../privacy-policy.html">Privacy Policy</a></li><li><a href="../refund-cancellation.html">Refund and Cancellation</a></li></ul></div>
+<div><h4>Sectors</h4><ul><li><a href="../services.html#industrial">Industrial Project</a></li><li><a href="../services.html#residential">Residential Project</a></li><li><a href="../services.html#commercial">Commercial Project</a></li><li><a href="../services.html#government">Government Projects</a></li></ul></div>
+<div><h4>Contact</h4><ul><li><a href="tel:+918269294031">+91 82692 94031</a></li><li><a href="mailto:contact@askworx.com">contact@askworx.com</a></li><li>101, Ashray-10, New Ranip, Ahmedabad - 382480, Gujarat</li></ul></div>
+</div>
+<div class="legal"><span>© 2026 Ask Worx. All rights reserved.</span><span>Market intelligence for upcoming projects across India.</span></div>
+</div></footer>
+<div id="awtoast" class="toast" role="status" aria-live="polite"></div>
 
 <dialog id="ldlg" aria-label="Customer login"><form id="lf" class="lbox" novalidate><h3>Customer login</h3><p class="lm">Use the email and password sent to you by Askworx.</p><label for="le">Email</label><input id="le" type="email" autocomplete="username" autocapitalize="none" spellcheck="false"><p class="lerr" id="lee"></p><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"><p class="lerr" id="lpe"></p><p class="lm"><a href="#" id="lfg">Forgot password? Email me a reset link</a></p><div class="lrow"><button type="button" class="btn" id="lc">Cancel</button><button class="btn gold" id="lgo">Login</button></div></form></dialog>
 <dialog id="dlg"><div class="in" id="dbody"></div></dialog>
@@ -374,7 +463,7 @@ function makeXlsx(head,rows,widths){const cell=(v,r,c,st)=>typeof v==="number"?`
  ["xl/worksheets/sheet1.xml",sheet]])}
 async function allRows(){const par=params(),out=[];for(let o=0;;o+=500){const r=await rpc({...par,mode:"rows",offset:o,limit:500});out.push(...r.rows.map(normRow));if(out.length>=r.total||!r.rows.length)break}return out}
 $("xbtn").addEventListener("click",async()=>{if(!sess||sess.trial||(!sess.server&&!CUR.length))return;const b=$("xbtn"),lab=b.textContent;let src=CUR;
- if(sess.server){b.disabled=true;b.textContent="Preparing…";try{src=await allRows()}catch(e){b.disabled=false;b.textContent=lab;alert("Could not prepare the export. Please try again.");return}b.disabled=false;b.textContent=lab}
+ if(sess.server){b.disabled=true;b.textContent="Preparing…";try{src=await allRows()}catch(e){b.disabled=false;b.textContent=lab;awToast("Could not prepare the export. Please try again.","err");return}b.disabled=false;b.textContent=lab}
  if(!src.length)return;const head=["Project Code","Project Title","Status","Industry","Project Value (₹ Cr)","Product","Capacity","Country","State","City","Place of Work","Contact Details","Contractor","Constructor","Architect","Expected Closure Date","Updated Date","Category","Project Details"],
  rows=src.map(p=>[p.code,p.title,p.status,p.industry||"",p.cost||0,p.product||"",p.cap||"",p.country||"",p.state||"",p.city||"",p.place||"",p.contact||"",p.contractor||"",p.constr||"",p.architect||"",p.close?dt(p.close):"",dt(p.upd),(p.cats||[]).join(", "),p.details||""]);
  const a=document.createElement("a");a.href=URL.createObjectURL(makeXlsx(head,rows,[14,46,18,30,16,26,16,12,16,16,28,50,24,24,24,16,14,28,60]));a.download="askworx-project-leads-"+new Date().toISOString().slice(0,10)+".xlsx";document.body.append(a);a.click();a.remove()});
@@ -425,6 +514,8 @@ $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();run
  catch(x){if(x&&x.status===401){CS.out();sess=null;try{sessionStorage.removeItem(SK)}catch(e){}location.replace("../login.html");return}
   if(!sess)$("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="alert"><h3>We could not load your projects</h3><p>Please check your internet connection and try again.</p><button class="btn gold" onclick="location.reload()">Try again</button></div>'}
 })();
+
+function awToast(m,k){const t=document.getElementById("awtoast");if(!t)return;t.className="toast "+(k||"ok")+" show";t.textContent=m;clearTimeout(awToast.t);awToast.t=setTimeout(()=>t.classList.remove("show"),3600)}
 </script>
 </body>
 </html>
