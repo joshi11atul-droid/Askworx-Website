@@ -486,3 +486,7 @@ footer.site h4{color:var(--aw-gold-light)}
 .btn.ghost:hover{background:var(--aw-grad-tab);border-color:var(--indigo)}
 .card.lift:hover .ic{background:var(--aw-grad-tab)}
 .skip{background:var(--aw-grad-tab)}
+
+/* bronze buttons with an indigo glow (same on the website, portal, admin panel and CRM) */
+.btn.gold{background:var(--aw-btn);border-color:transparent;color:#fff;box-shadow:var(--aw-btn-shadow)}
+.btn.gold:hover{background:var(--aw-btn);border-color:transparent;color:#fff;filter:brightness(1.06);transform:translateY(-2px);box-shadow:var(--aw-btn-shadow-hover)}

@@ -12,6 +12,10 @@
   --aw-grad-wide:radial-gradient(55% 130% at 100% 0%,rgba(172,117,41,.34),transparent 62%),radial-gradient(45% 90% at 0% 100%,rgba(172,117,41,.10),transparent 60%),linear-gradient(160deg,#3A3166 0%,var(--aw-indigo) 52%,#211A3D 100%);
   --aw-grad-tab:radial-gradient(140% 170% at 100% 0%,rgba(172,117,41,.55),transparent 58%),linear-gradient(135deg,#40366F 0%,var(--aw-indigo) 55%,#251E44 100%);
   --aw-grad-bar:radial-gradient(35% 420% at 100% 50%,rgba(172,117,41,.42),transparent 70%),linear-gradient(90deg,#241D42 0%,var(--aw-indigo) 60%);
+  /* bronze buttons with an indigo glow in the top-right corner (mirror of the indigo panels' bronze glow) */
+  --aw-btn:radial-gradient(120% 170% at 100% 0%,rgba(47,39,82,.85),rgba(47,39,82,0) 55%),linear-gradient(135deg,#C08638 0%,#AC7529 50%,#8A5A1C 100%);
+  --aw-btn-shadow:0 12px 26px rgba(138,90,28,.32),inset 0 1px 0 rgba(255,255,255,.22);
+  --aw-btn-shadow-hover:0 16px 32px rgba(47,39,82,.32),inset 0 1px 0 rgba(255,255,255,.25);
   --aw-grad-deep:radial-gradient(120% 90% at 100% 0%,rgba(172,117,41,.35),transparent 55%),linear-gradient(160deg,#3A3166 0%,var(--aw-indigo) 55%,#241D42 100%);
   /* type */
   --aw-display:"Fraunces",Georgia,"Times New Roman",serif;
