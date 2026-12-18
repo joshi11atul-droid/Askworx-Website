@@ -340,3 +340,26 @@ tr:hover td,#tbl tr:hover td.sc0,#tbl tr:hover td.sc1,#tbl tr:hover td.sa{backgr
 .cds .cd:nth-child(n) span{margin-top:6px;font-size:11.5px;line-height:1.3}
 @media(max-width:1100px){.cds{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:800px){.cds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- Activity: creator picker and by-creator table ---- */
+.tdmw{position:relative}
+.tdpw .tdm{right:0}
+.tdwho{font:600 18px/1 var(--aw-display);color:var(--aw-gold-light)}
+.tdtab{position:relative;z-index:1;margin-top:14px;padding:14px;border-radius:18px;background:#fff;box-shadow:0 6px 18px rgba(20,16,40,.16)}
+.tdtab-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 2px 10px}
+.tdtab-h b{font:600 17px/1.2 var(--aw-display);color:var(--aw-indigo)}
+.tdtab-h span{color:var(--aw-muted);font-size:12.5px}
+.tdtab .tw{border-radius:12px}
+.tdtab table{min-width:760px}
+.tdtab td,.tdtab th{white-space:nowrap}
+.tdtab tr.on td{background:var(--aw-hover-row)}
+.tdcr{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0;font-weight:700;color:var(--aw-indigo);cursor:pointer}
+.tdcr i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--aw-grad-tab);color:var(--aw-gold-light);font-style:normal;font-size:12px;font-weight:800}
+.tdcr:hover{color:var(--aw-bronze-ink)}
+.tdb{--c:var(--aw-indigo);display:flex;align-items:center;gap:8px;min-width:90px}
+.tdb b{min-width:22px;color:var(--aw-ink)}
+.tdb i{display:block;height:6px;width:var(--w);max-width:70px;min-width:2px;border-radius:4px;background:var(--c);opacity:.75}
+.tdb.t-ct{--c:var(--aw-bronze)}.tdb.t-dm{--c:#5A46B8}.tdb.t-fu{--c:var(--aw-ok)}.tdb.t-pr{--c:#2B4A99}
+@media(max-width:520px){.tdpw{flex-wrap:wrap}}
+/* dashboard tiles: white (same as the Activity tiles) */
+.cds .cd:nth-child(n){background:#fff}
