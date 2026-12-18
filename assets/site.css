@@ -487,10 +487,6 @@ footer.site h4{color:var(--aw-gold-light)}
 .card.lift:hover .ic{background:var(--aw-grad-tab)}
 .skip{background:var(--aw-grad-tab)}
 
-/* bronze buttons with an indigo glow (same on the website, portal, admin panel and CRM) */
-.btn.gold{background:var(--aw-btn);border-color:transparent;color:#fff;box-shadow:var(--aw-btn-shadow)}
-.btn.gold:hover{background:var(--aw-btn);border-color:transparent;color:#fff;filter:brightness(1.06);transform:translateY(-2px);box-shadow:var(--aw-btn-shadow-hover)}
-
 /* ---- header: logo left, page links in the middle, Login and Free Trial on the right ---- */
 .nav-links{display:flex;align-items:center;gap:4px}
 .nav-cta{display:flex;align-items:center;gap:10px}
