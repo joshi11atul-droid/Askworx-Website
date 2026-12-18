@@ -114,7 +114,11 @@ Deno.serve(async (req) => {
     const tax = taxOf(price), total = Math.round((price + tax) * 100) / 100;
     const r = await fetch('https://api.razorpay.com/v1/orders', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Basic ' + btoa(KEY + ':' + SECRET) }, body: JSON.stringify({ amount: Math.round(total * 100), currency: 'INR', receipt: ref.slice(0, 40), notes: { company: o.company, plan: o.coverage, duration: o.duration, base: String(price), gst: String(tax) } }) });
     const rj = await r.json().catch(() => ({}));
-    if (!r.ok || !rj.id) return J({ error: 'The payment gateway could not start the payment. Please try again.' }, 502);
+    if (!r.ok || !rj.id) {
+      const why = String(rj?.error?.description || rj?.error?.code || ('HTTP ' + r.status)).slice(0, 160);
+      console.error('Razorpay order failed:', r.status, JSON.stringify(rj?.error || rj).slice(0, 400));
+      return J({ error: 'The payment gateway could not start the payment (' + why + '). Please try again or contact us.' }, 502);
+    }
     const { error } = await admin.from('orders').insert({ id: ref, razorpay_order_id: rj.id, amount: total, base_amount: price, tax_amount: tax, tax_rate: GST, plan: o.coverage, duration: o.duration, coverage: o.coverage, states: o.states, categories: o.categories, company: o.company, contact: person(o), phone: o.phone, email: o.email, email2: o.email2 || null, start_date: o.start, end_date: end, note: o.remark || null });
     if (error) return J({ error: 'Could not save the order. Please try again.' }, 500);
     return J({ key: KEY, order_id: rj.id, amount: Math.round(total * 100), currency: 'INR', price, tax, total, start: o.start, end, name: person(o), email: o.email, phone: o.phone });
