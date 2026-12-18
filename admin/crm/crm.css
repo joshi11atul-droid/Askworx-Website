@@ -289,3 +289,21 @@ tr:hover td,#tbl tr:hover td.sc0,#tbl tr:hover td.sc1,#tbl tr:hover td.sa{backgr
 @media(max-width:1250px){.tdg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:800px){.tdg{grid-template-columns:repeat(2,minmax(0,1fr))}.tday{padding:14px;border-radius:18px}.tdn{font-size:32px}.tdd{font-size:10px;padding:2px 6px}}
 @media(max-width:420px){.tdt{flex-wrap:wrap}}
+/* period picker: Today, 3 days, Week, Month */
+.tdpw{position:relative;display:flex;align-items:center;gap:10px;z-index:5}
+.tdp{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 12px 6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:#fff;color:var(--aw-indigo);font-weight:800;font-size:13.5px;cursor:pointer;box-shadow:0 6px 16px rgba(20,16,40,.22);transition:transform var(--aw-t2) var(--aw-ease),box-shadow var(--aw-t2)}
+.tdp:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(20,16,40,.3)}
+.tdp svg{width:16px;height:16px;color:var(--aw-bronze)}
+.tdp em{font-style:normal;color:var(--aw-bronze);transition:transform var(--aw-t2)}
+.tdp[aria-expanded=true] em{transform:rotate(180deg)}
+.tdm{position:absolute;right:0;top:calc(100% + 8px);width:250px;padding:6px;border-radius:16px;background:#fff;box-shadow:0 20px 48px rgba(20,16,40,.32);border:1px solid var(--bd);animation:awPop var(--aw-t2) var(--aw-spring);transform-origin:top right}
+.tdm::before{content:"";position:absolute;top:-6px;right:28px;width:12px;height:12px;background:#fff;transform:rotate(45deg);border-left:1px solid var(--bd);border-top:1px solid var(--bd)}
+.tdo{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:11px;background:none;text-align:left;cursor:pointer;color:var(--aw-ink);transition:background var(--aw-t1)}
+.tdo:hover,.tdo:focus-visible{background:var(--aw-bronze-soft)}
+.tdo b{display:block;font-size:14px}
+.tdo small{display:block;color:var(--aw-muted);font-size:12px}
+.tdo i{font-style:normal;font-weight:800;color:#fff;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px}
+.tdo.on{background:var(--aw-grad-tab);color:#fff}
+.tdo.on small{color:#CFC8E8}
+.tdo.on i{background:var(--aw-bronze)}
+@media(max-width:520px){.tdh{flex-direction:column}.tdpw{align-self:stretch;justify-content:space-between}}
