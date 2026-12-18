@@ -29,7 +29,7 @@ addEventListener('pageshow',e=>{if(e.persisted)document.body.classList.remove('l
 /* ---------- live content managed in the admin panel ---------- */
 const PATH=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 function applyContent(C){
- $$('[data-c]').forEach(el=>{const v=PATH(C,el.dataset.c);if(typeof v==='string'&&v.trim())el.textContent=v});
+ $$('[data-c]').forEach(el=>{const v=PATH(C,el.dataset.c);if(typeof v==='string'&&v.trim()&&el.textContent!==v)el.textContent=v});
  const ct=C.contact||{};
  if(ct.phone)$$('[data-tel]').forEach(a=>a.href='tel:'+ct.phone.replace(/[^\d+]/g,''));
  if(ct.email)$$('[data-mail]').forEach(a=>a.href='mailto:'+ct.email);
