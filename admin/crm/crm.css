@@ -121,3 +121,21 @@ td{padding:9px 12px;border-top:1px solid var(--bd);white-space:nowrap}tr:hover t
 #tbl tr:hover td.sc0,#tbl tr:hover td.sc1,#tbl tr:hover td.sa{background:#fff3df}
 #tbl .tw{overscroll-behavior-x:contain}
 .ni.on .nb,.ni.on:hover .nb{background:#fff;color:var(--pr)}.ni.on .nb.warn{background:#dc2626;color:#fff}
+/* conversation window */
+.cvh{align-items:flex-start}.cvh h3{margin:0}.cvh p{margin:2px 0 0;color:var(--mu);font-size:13px}
+.cvb{display:flex;flex-direction:column;gap:14px}
+.cvf{background:linear-gradient(#fff,var(--pl));border:1px solid var(--bd);border-radius:16px;padding:12px;box-shadow:0 2px 10px #2a1d5a10}
+.cvf textarea{width:100%;box-sizing:border-box;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font:inherit;resize:vertical;min-height:58px;background:#fff}
+.cvf textarea:focus{outline:2px solid color-mix(in srgb,var(--pr) 35%,#fff);border-color:var(--pr)}
+.cvo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.cvo label{font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:3px}
+.cvo .in{padding:6px 8px;font-size:13px}
+.cvs{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.cvm{display:flex;gap:6px;align-items:center;font-weight:600;color:var(--pr);cursor:pointer}
+.cvt h4{margin:2px 0 8px;font-size:14px;color:var(--pr)}.cvt h4 span{background:var(--pl);border-radius:999px;padding:1px 9px;font-size:12px;margin-left:4px}
+.cvi{display:flex;gap:10px;position:relative;padding-bottom:12px}.cvi::before{content:"";position:absolute;left:5px;top:14px;bottom:0;width:2px;background:var(--bd)}.cvi:last-child::before{display:none}
+.cvi>i{flex:0 0 12px;height:12px;border-radius:50%;background:var(--ac);margin-top:5px;box-shadow:0 0 0 3px var(--pl)}
+.cvc{flex:1;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:9px 12px}
+.cvd{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mu)}.cvd b{color:var(--pr)}.cvc p{margin:4px 0 0;line-height:1.45;word-break:break-word}
+.cvg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.cvn,.cvmt{font-size:12px;border-radius:999px;padding:2px 10px;background:var(--pl);color:#7a4a12;font-weight:600}.cvmt{background:#e9e7fb;color:var(--pr)}
+@media(max-width:640px){.cvo{grid-template-columns:1fr 1fr}}
+/* compact action buttons */
+#tbl td.sa .bt{padding:6px 8px}#tbl td.sa .bt svg{width:15px;height:15px}
