@@ -363,3 +363,5 @@ tr:hover td,#tbl tr:hover td.sc0,#tbl tr:hover td.sc1,#tbl tr:hover td.sa{backgr
 @media(max-width:520px){.tdpw{flex-wrap:wrap}}
 /* dashboard tiles: white (same as the Activity tiles) */
 .cds .cd:nth-child(n){background:#fff}
+
+.lg{justify-content:center;padding-left:12px;padding-right:12px}.sb.col .lg{padding:0}
