@@ -365,3 +365,36 @@ tr:hover td,#tbl tr:hover td.sc0,#tbl tr:hover td.sc1,#tbl tr:hover td.sa{backgr
 .cds .cd:nth-child(n){background:#fff}
 
 .lg{justify-content:center;padding-left:12px;padding-right:12px}.sb.col .lg{padding:0}
+
+/* ---- Create / Edit customer pop-up: indigo summary panel + sectioned form (same look as the Free Trial pop-up) ---- */
+.md.cxmd{overflow:auto}.md.cxmd::before{display:none}
+.cxw{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100%}
+.cxr{background:radial-gradient(100% 70% at 100% 0%,rgba(172,117,41,.5),rgba(172,117,41,0) 60%),linear-gradient(170deg,#2F2752,#3b3266);color:#fff;padding:26px 22px;display:flex;flex-direction:column;gap:14px}
+.cxl{background:#fff;border-radius:12px;padding:6px 12px;align-self:flex-start}.cxl img{display:block;height:34px;width:auto}
+.cxr h3{font:600 24px/1.2 var(--aw-display);margin:6px 0 0}.cxr p{margin:0;font-size:12.5px;opacity:.72}
+.cxr .av{width:58px;height:58px;border-radius:50%;background:#AC7529;display:grid;place-items:center;font:600 24px var(--aw-display);box-shadow:0 0 0 4px rgba(255,255,255,.14)}
+.cxsm{display:grid;gap:9px}.cxsm>div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 12px;min-width:0}
+.cxsm small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.6}.cxsm span{font-size:13.5px;font-weight:700;overflow-wrap:anywhere}
+.cxt{margin-top:auto;font-size:12px;opacity:.7;border-top:1px solid rgba(255,255,255,.15);padding-top:12px}
+.cxm{min-width:0;display:flex;flex-direction:column}
+.cxf{padding:14px 26px 16px;display:grid;gap:14px}
+.cxs h4{margin:0 0 8px;font:800 11px/1 var(--aw-body);letter-spacing:.12em;text-transform:uppercase;color:#AC7529;display:flex;gap:8px;align-items:center}
+.cxs h4 u{text-decoration:none;width:22px;height:22px;border-radius:7px;background:#F3E7D5;display:grid;place-items:center;font-size:12px;letter-spacing:0}.cxs h4::after{content:"";flex:1;height:1px;background:#E7DFD2}
+.cxg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;align-items:start}.cxg .w2{grid-column:span 2}.cxg .w3{grid-column:1/-1}
+.cxmf{grid-template-columns:1fr 1fr 1.2fr 1.6fr}.cxmf[hidden]{display:none}
+.cxf label{font-size:12px;font-weight:700;color:#463C77}
+.cxf .in,.cxf select,.cxf textarea{margin-top:5px;padding:9px 12px;font-size:13.5px;border-radius:10px;background:#FBF8F3;border:1px solid #DCD3C4}
+.cxf textarea{resize:none;min-height:56px}.cxf .pw{display:flex;gap:8px;margin-top:5px}.cxf .pw .in{margin-top:0;flex:1}.cxf .pw .bt{width:40px;padding:0;justify-content:center}
+.cxf .er{display:block;font-size:11px;color:#dc2626;line-height:1.2}.cxf .er:empty{display:none}
+.cxc{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.cx{padding:7px 13px;border-radius:999px;border:1px solid #DCD3C4;background:#fff;font:700 12.5px var(--aw-body);color:#2F2752;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.cx:hover{border-color:#AC7529}.cx.on{background:#2F2752;color:#fff;border-color:#2F2752}
+.cxp{margin-top:8px!important;max-width:240px}.cxp[hidden]{display:none}
+.cxf .sr{margin-top:5px;font-size:21px;line-height:1;display:flex;align-items:center;gap:2px}
+.cxf .iw{margin-left:8px;font:800 12px var(--aw-body);color:#AC7529;background:#F3E7D5;border-radius:999px;padding:3px 10px}
+@media(max-width:860px){.cxw{grid-template-columns:1fr}.cxr{display:none}}
+@media(max-width:600px){.cxg,.cxmf{grid-template-columns:1fr}.cxg .w2,.cxg .w3{grid-column:auto}.cxf{padding:12px 16px 14px}}
+.cxf{padding:10px 26px 14px;gap:10px}.cxs h4{margin-bottom:6px}.cxg{gap:8px 12px}.cxf .in,.cxf select,.cxf textarea{margin-top:4px;padding:7px 12px}.cxf textarea{min-height:46px}.cxc{margin-top:4px}.cx{padding:6px 12px}.cxm .mh{padding:14px 22px 12px}.cxf .cft{margin-top:2px}
+@media(max-height:820px){.cxr{padding:20px 22px;gap:10px}.cxr .av{width:48px;height:48px;font-size:20px}}
+.md.cxmd{max-height:97vh}.cxf textarea{min-height:40px}
+@media(max-height:780px){.cxf{gap:8px;padding-top:8px}.cxs h4{margin-bottom:4px}.cxf .in,.cxf select,.cxf textarea{padding:6px 12px}.cxm .mh{padding:10px 22px 8px}.cxr .cxt{display:none}}
