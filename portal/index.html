@@ -422,12 +422,35 @@ details{border-bottom:1px solid rgba(255,255,255,.12)}summary{color:#fff}summary
 /* merged dashboard: synopsis, then all reports; filters only in My Leads */
 .repsec{margin-top:18px}.rh2{font:600 24px var(--aw-display);color:var(--aw-indigo);margin:0}
 body[data-view=dash] #side .fh,body[data-view=dash] #side #filters{display:none}
-@keyframes vRise{from{opacity:0;transform:translateY(34px)}}
+@keyframes vRise{from{opacity:0;transform:translateY(20px)}}
 @keyframes fSlide{from{opacity:0;transform:translateX(-22px)}}
 body[data-view=dash] #vdash,body[data-view=leads] #stick,body[data-view=leads] #list{animation:vRise .6s var(--aw-ease,ease) both}
 body[data-view=leads] #side .fh,body[data-view=leads] #side #filters{animation:fSlide .55s var(--aw-ease,ease) both}
-@media (min-width:961px){#side{display:flex;flex-direction:column}body[data-view=dash] #side .acct{margin-top:auto}body[data-view=dash] #side .vnav{margin-bottom:auto}body[data-view=dash] #side .snl{margin-top:0}}
 @media (prefers-reduced-motion:reduce){body[data-view] #vdash,body[data-view] #stick,body[data-view] #list,body[data-view] #side .fh,body[data-view] #side #filters{animation:none}}
+
+/* ---- lead tiles: premium look ---- */
+.tile{position:relative;border:1px solid #ECE6F2;border-left:1px solid #ECE6F2;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(47,39,82,.05),0 10px 24px -14px rgba(47,39,82,.22);transition:transform .2s var(--aw-ease,ease),box-shadow .2s,border-color .2s}
+.tile::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:0 6px 6px 0;background:var(--ac)}
+.tile:hover,.tile:focus-visible{border-color:#E4CB9E;box-shadow:0 2px 4px rgba(47,39,82,.06),0 18px 34px -14px rgba(172,117,41,.38)}
+.tt{display:block;padding:14px 56px 4px 22px}.tt .lbl{display:none}
+.tile h3{font:700 15.5px/1.38 var(--aw-body);color:#2A2347;-webkit-line-clamp:2}
+.tmeta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.tmeta .badge{font-size:11.5px;font-weight:700;padding:3px 11px}
+.cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:10px 60px 14px 14px}
+.tile .cell{background:transparent;border-radius:0;border-left:1px solid #EEE8F3;padding:4px 14px}.tile .cell:first-child{border-left:0}
+.tile:hover .cell{background:transparent}
+.cell .lbl{display:flex;align-items:center;gap:5px;font:700 10px/1 var(--aw-body);letter-spacing:.09em;text-transform:uppercase;color:#9A8FB0;margin-bottom:5px}
+.cell .lbl svg{width:12px;height:12px;flex:none;fill:none;stroke:#AC7529;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile .cell b{font-size:14.5px;font-weight:600;color:#2A2347}
+.tile .cell.nil b{color:#BDB6CC;font-weight:500}
+.tile .cell.val,.tile:hover .cell.val{background:linear-gradient(135deg,#FFF8EC,#FBEBD0);border:1px solid #F0DDB8;border-radius:12px;margin:0 8px}
+.tile .cell.val b{font-size:16px;font-weight:800;color:#8A5A1C}.tile .cell.val.nil b{color:#BDB6CC;font-weight:500;font-size:14.5px}
+.tgo{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#F4EFFA;color:#2F2752;transition:background .2s,color .2s,transform .2s}
+.tgo svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tile:hover .tgo,.tile:focus-visible .tgo{background:#AC7529;color:#fff;transform:translateY(-50%) translateX(3px)}
+@media (min-width:1100px){.tile{grid-template-columns:minmax(250px,33%) minmax(0,1fr)}.tt{padding:12px 6px 12px 24px}.cells{padding:12px 62px 12px 0}}
+@media (max-width:1099px) and (min-width:701px){.cells{padding:4px 58px 14px 14px}.tile .cell{padding:4px 10px}.cell .lbl{font-size:9px;letter-spacing:.06em;white-space:nowrap}.tile .cell.val,.tile:hover .cell.val{margin:0 4px}}
+@media (max-width:880px) and (min-width:701px){.cells{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}.tile .cell:nth-child(4){border-left:0}}
+@media (max-width:700px){.tt{padding:14px 16px 2px 20px}.cells{grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 14px 18px}.tile .cell{border:0;background:#F7F4FB;border-radius:10px;padding:8px 11px}.tile .cell.val,.tile:hover .cell.val{margin:0;border:1px solid #F0DDB8}.tgo{display:none}}
 /* ---- sidebar redesign: logo card, account card, menu, filters ---- */
 .slogo{padding:22px 20px 8px;border-bottom:0}.slogo img{height:40px;padding:10px 18px;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.30)}
 .acct{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:16px 14px 6px;padding:11px 12px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.07)}.acct[hidden]{display:none}
@@ -533,8 +556,9 @@ function match(p,skip,st=lstate()){return baseOk(p,st)&&CFG.every(([k])=>k===ski
 let shown=new Set();
 let MAXC=1;
 const isNew=p=>(Date.now()-Date.parse(p.upd))/864e5<=15,sc=p=>p.status.replace(/ /g,"-");
-const cell=(l,v,x="",e="")=>`<div class="cell ${x}"><small class="lbl">${l}</small><b title="${esc(String(v))}">${esc(String(v))}</b>${e}</div>`;
-function tile(p,i){return `<div class="tile a-${sc(p)}${shown.has(p.code)?"":" fresh"}" style="--i:${Math.min(i,10)}" role="button" tabindex="0" aria-label="Open details: ${esc(p.title)}" onclick="openLead('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLead('${p.id}')}"><div class="tt"><div><small class="lbl">Title</small><h3 title="${esc(p.title)}">${esc(p.title)}</h3></div><div class="tr"><span class="go">View details ${ic("chev")}</span>${isNew(p)?'<span class="new">Project update</span>':""}<span class="badge s-${sc(p)}">${p.status}</span></div></div><div class="cells">${cell("Project Code",p.code)}${cell("Project Value",fmt(p.cost),"val",`<div class="vb"><i style="--w:${Math.max(6,Math.round(p.cost/MAXC*100))}%"></i></div>`)}${cell("State",p.state)}${cell("City",p.city)}${cell("Updated Date",dt(p.upd))}</div></div>`}
+const CI={"code": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 9h14M5 15h14M9 4 7 20M17 4l-2 16\"/></svg>", "val": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 5h10M7 9h10M7 13h4a4 4 0 0 0 0-4M7 13l6 7\"/></svg>", "state": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z\"/></svg>", "city": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 21V8l6-3v16M10 21h10V11l-6-2M14 14h2M14 17h2\"/></svg>", "date": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 5h14v15H5zM5 10h14M9 3v4M15 3v4\"/></svg>"};
+const cell=(l,v,x="",e="",k="")=>{const s=String(v==null?"":v).trim(),nil=!s||s==="-"||s==="–";return `<div class="cell ${x}${nil?" nil":""}"><small class="lbl">${CI[k]||""}${l}</small><b title="${esc(s)}">${nil?"—":esc(s)}</b>${e}</div>`};
+function tile(p,i){return `<div class="tile a-${sc(p)}${shown.has(p.code)?"":" fresh"}" style="--i:${Math.min(i,10)}" role="button" tabindex="0" aria-label="Open details: ${esc(p.title)}" onclick="openLead('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLead('${p.id}')}"><div class="tt"><div class="tmain"><h3 title="${esc(p.title)}">${esc(p.title)}</h3><div class="tmeta"><span class="badge s-${sc(p)}">${p.status}</span>${isNew(p)?'<span class="new">Project update</span>':""}</div></div></div><div class="cells">${cell("Project Code",p.code,"",'',"code")}${cell("Value",fmt(p.cost),"val",`<div class="vb"><i style="--w:${Math.max(6,Math.round(p.cost/MAXC*100))}%"></i></div>`,"val")}${cell("State",p.state,"","","state")}${cell("City",p.city,"","","city")}${cell("Updated Date",dt(p.upd),"","","date")}</div><span class="tgo" aria-hidden="true">${ic("chev")}</span></div>`}
 const LK=id=>SRV.byId.get(id)||P.find(x=>x.id===id);
 function openLead(c){
   const p=LK(c);if(!p)return;let d=0;
