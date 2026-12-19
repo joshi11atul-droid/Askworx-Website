@@ -363,7 +363,7 @@ details{border-bottom:1px solid rgba(255,255,255,.12)}summary{color:#fff}summary
  .nav{display:flex!important;justify-content:flex-end}.menu{display:flex!important}.menu .ml,.menu .mr{display:flex;align-items:center;gap:4px}
  header.main .logo{display:none}
 }
-@media (max-width:960px){.mlogo{display:flex}.vnav{grid-template-columns:repeat(3,1fr)}.vbn{flex-direction:column;justify-content:center;gap:4px;text-align:center;padding:9px 4px;font-size:12px}.vbn svg{width:18px;height:18px}.shell>aside{padding-top:env(safe-area-inset-top,0px)}}
+@media (max-width:960px){.mlogo{display:flex}.vnav{grid-template-columns:repeat(2,1fr)}.vbn{flex-direction:column;justify-content:center;gap:4px;text-align:center;padding:9px 4px;font-size:12px}.vbn svg{width:18px;height:18px}.shell>aside{padding-top:env(safe-area-inset-top,0px)}}
 /* reports and charts */
 .reps{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px;margin-top:16px}
 .cdc{background:#fff;border:1px solid var(--aw-line);border-radius:16px;padding:14px 16px;box-shadow:var(--aw-shadow);min-width:0}
@@ -417,7 +417,17 @@ details{border-bottom:1px solid rgba(255,255,255,.12)}summary{color:#fff}summary
 }
 
 .mtabs{display:none}
-@media (max-width:960px){.mtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 14px 0}.mtabs .mt{height:auto;min-height:40px;border:1px solid var(--aw-line,#E4DDEE);background:#fff;color:#2F2752;border-radius:12px;font:700 13px var(--aw-body);padding:8px 4px;cursor:pointer}.mtabs .mt.on{background:linear-gradient(135deg,#C08638,#AC7529 60%,#8A5A1C);border-color:transparent;color:#fff}}
+@media (max-width:960px){.mtabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:10px 14px 0}.mtabs .mt{height:auto;min-height:40px;border:1px solid var(--aw-line,#E4DDEE);background:#fff;color:#2F2752;border-radius:12px;font:700 13px var(--aw-body);padding:8px 4px;cursor:pointer}.mtabs .mt.on{background:linear-gradient(135deg,#C08638,#AC7529 60%,#8A5A1C);border-color:transparent;color:#fff}}
+
+/* merged dashboard: synopsis, then all reports; filters only in My Leads */
+.repsec{margin-top:18px}.rh2{font:600 24px var(--aw-display);color:var(--aw-indigo);margin:0}
+body[data-view=dash] #side .fh,body[data-view=dash] #side #filters{display:none}
+@keyframes vRise{from{opacity:0;transform:translateY(34px)}}
+@keyframes fSlide{from{opacity:0;transform:translateX(-22px)}}
+body[data-view=dash] #vdash,body[data-view=leads] #stick,body[data-view=leads] #list{animation:vRise .6s var(--aw-ease,ease) both}
+body[data-view=leads] #side .fh,body[data-view=leads] #side #filters{animation:fSlide .55s var(--aw-ease,ease) both}
+@media (min-width:961px){#side{display:flex;flex-direction:column}body[data-view=dash] #side .acct{margin-top:auto}body[data-view=dash] #side .vnav{margin-bottom:auto}body[data-view=dash] #side .snl{margin-top:0}}
+@media (prefers-reduced-motion:reduce){body[data-view] #vdash,body[data-view] #stick,body[data-view] #list,body[data-view] #side .fh,body[data-view] #side #filters{animation:none}}
 /* ---- sidebar redesign: logo card, account card, menu, filters ---- */
 .slogo{padding:22px 20px 8px;border-bottom:0}.slogo img{height:40px;padding:10px 18px;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.30)}
 .acct{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:16px 14px 6px;padding:11px 12px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.07)}.acct[hidden]{display:none}
@@ -437,7 +447,7 @@ details{border-bottom:1px solid rgba(255,255,255,.12)}summary{color:#fff}summary
 <div class="shell">
 <aside id="side"><a class="slogo" href="../index.html" aria-label="Askworx home"><img src="../assets/logo.png" alt="Askworx" width="117" height="52"></a>
 <div class="acct" id="acct" hidden><span class="av" id="av" aria-hidden="true"></span><span class="ai"><b class="an" id="an"></b><small>Customer account</small></span><button type="button" class="lgo" id="auth2">Logout</button></div>
-<div class="snl">Menu</div><div class="vnav" id="vnav" role="tablist" aria-label="Portal views"><button type="button" class="vbn on" data-view="dash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg>Dashboard</button><button type="button" class="vbn" data-view="leads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>My Leads</button><button type="button" class="vbn" data-view="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>All reports &amp; charts</button></div>
+<div class="snl">Menu</div><div class="vnav" id="vnav" role="tablist" aria-label="Portal views"><button type="button" class="vbn on" data-view="dash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg>Dashboard</button><button type="button" class="vbn" data-view="leads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>My Leads</button></div>
 <div class="fh"><h2>Filters</h2><button class="link" id="reset">Reset Filters</button></div><div id="filters"></div></aside>
 <div class="scrim" onclick="document.body.classList.remove('drawer')"></div>
 <div class="content">
@@ -446,7 +456,7 @@ details{border-bottom:1px solid rgba(255,255,255,.12)}summary{color:#fff}summary
 <a class="logo mlogo" href="../index.html" aria-label="Askworx home"><img src="../assets/logo.png" alt="Askworx – ensures your customer" width="117" height="52"></a>
 <nav class="menu"><span class="ml"><a href="../index.html">Home</a><a href="../services.html">Services</a><a href="../plans.html">Plans</a><a href="../contact.html">Contact</a><a class="on" href="#list" aria-current="page">My Projects</a></span><span class="mr"><span class="who" id="who"></span><button class="btn gold" id="auth" type="button">Login</button></span></nav>
 </div></header>
-<div class="mtabs" role="tablist" aria-label="Portal views"><button type="button" class="mt on" data-view="dash">Dashboard</button><button type="button" class="mt" data-view="leads">My Leads</button><button type="button" class="mt" data-view="reports">Reports</button></div>
+<div class="mtabs" role="tablist" aria-label="Portal views"><button type="button" class="mt on" data-view="dash">Dashboard</button><button type="button" class="mt" data-view="leads">My Leads</button></div>
 <div id="vdash"><section class="dash"><div class="w">
 <div class="dpanel">
 <div class="dtop"><div class="dhi"><span class="eyebrow">Project intelligence</span><h1>Upcoming Project Leads</h1><p id="dwho">Verified project information and direct promoter contacts, so you can reach decision-makers before your competition does.</p></div>
@@ -455,13 +465,12 @@ details{border-bottom:1px solid rgba(255,255,255,.12)}summary{color:#fff}summary
 </div>
 
 
-<div class="reps" id="mini" hidden></div>
-<button type="button" class="rtile" id="rtile" data-view="reports" hidden><span class="ric" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="rtx"><b>All reports &amp; charts</b><small>8 ready reports: state, city, category, status, value, timeline and more.</small></span><span class="rgo">Open reports →</span></button>
-</div></section></div>
-<section class="dash" id="vrep"><div class="w">
-<div class="rhd"><div><h1>All reports &amp; charts</h1><p id="rsub">Every chart is based on the project leads in your plan. Use the Filters on the left to narrow them, and tap a bar or slice to open those leads.</p></div><div class="rbt"><button class="btn fb" type="button" onclick="document.body.classList.add('drawer')">Filters</button><button class="btn" type="button" id="rprint">Print / Save as PDF</button><button class="btn gold" type="button" data-view="dash">← Dashboard &amp; leads</button></div></div>
+<div class="repsec" id="rsec">
+<div class="rhd"><div><h2 class="rh2">All reports &amp; charts</h2><p id="rsub">Every chart is based on the project leads in your plan. Tap a bar or slice to open those leads.</p></div><div class="rbt"><button class="btn" type="button" id="rprint">Print / Save as PDF</button></div></div>
 <div class="rchips" id="rchips"><button type="button" class="on" data-g="all">All</button><button type="button" data-g="loc">Location</button><button type="button" data-g="cat">Category</button><button type="button" data-g="status">Status</button><button type="button" data-g="value">Value</button><button type="button" data-g="time">Time</button></div>
-<div class="rgrid" id="rgrid"></div></div></section>
+<div class="rgrid" id="rgrid"></div></div>
+</div></section></div>
+
 <div class="stick" id="stick"><section class="dash" id="vsearch"><div class="w"><div class="search"><label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search by project title, code, product, company, state or city" autocomplete="off"></label><button class="btn gold" id="qgo" type="button">Search</button></div></div></section><div class="w sbar"><div class="bar"><h2><span id="cnt">0</span> project leads found<small id="busy" role="status" aria-live="polite"></small></h2>
 <div style="display:flex;gap:8px;align-items:center"><button class="btn fb" onclick="document.body.classList.add('drawer')"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filters</button>
 <button class="btn" id="xbtn" type="button" hidden>Export to Excel</button><select id="per" aria-label="Projects per page"><option value="10" selected>10 per page</option><option value="25">25 per page</option><option value="50">50 per page</option></select><select id="sort" aria-label="Sort projects"><option value="15">Project update – 15 days</option><option value="30">Project update – 1 Month</option><option value="90">Project update – 3 Months</option><option value="180">Project update – 6 Months</option><option value="hi">Project Cost – High to Low</option><option value="lo">Project Cost – Low to High</option><option value="upd" selected>Recently Updated</option></select></div></div>
@@ -552,7 +561,7 @@ async function tryBundle(id,pw){const h=await sha(id.toLowerCase()),e=(window.AW
  try{const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]),key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64d(e.s),iterations:150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
   const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.v)},key,b64d(e.c))));return{status:"Active",...d}}catch(x){return null}}
 function setLeads(a){setTimeout(()=>kpiUI(null),0);P.splice(0,P.length,...a.map(l=>({...l,cost:+l.cost||0,cats:l.cats||(l.category?[l.category]:[])})));MAXC=Math.max(1,...P.map(p=>p.cost));CFG.forEach(c=>SEL[c[0]].clear());buildFilters()}
-function authUI(){document.body.classList.toggle("in",!!sess);{const a=$("acct");if(a){a.hidden=!sess;$("an").textContent=sess?sess.name:"";const av=$("av");if(av)av.textContent=sess?String(sess.name||"?").trim().charAt(0).toUpperCase():""}}$("auth").textContent=sess?"Logout":"Login";$("who").textContent=sess?sess.name:"";$("xbtn").hidden=!sess||!!sess.trial;planUI();if(!sess)kpiUI(null);const dw=$("dwho");if(dw)dw.innerHTML=sess?"Welcome back, <b>"+esc(sess.name||"")+"</b>. Here is your plan at a glance.":"Verified project information and direct promoter contacts, so you can reach decision-makers before your competition does."}
+function authUI(){document.body.classList.toggle("in",!!sess);{const d=document.body.dataset;if(!sess)d.view="leads";else if(!window._vsw&&location.hash!=="#leads")d.view="dash";document.querySelectorAll("#vnav .vbn,.mtabs .mt").forEach(b=>b.classList.toggle("on",b.dataset.view===d.view))}{const a=$("acct");if(a){a.hidden=!sess;$("an").textContent=sess?sess.name:"";const av=$("av");if(av)av.textContent=sess?String(sess.name||"?").trim().charAt(0).toUpperCase():""}}$("auth").textContent=sess?"Logout":"Login";$("who").textContent=sess?sess.name:"";$("xbtn").hidden=!sess||!!sess.trial;planUI();if(!sess)kpiUI(null);const dw=$("dwho");if(dw)dw.innerHTML=sess?"Welcome back, <b>"+esc(sess.name||"")+"</b>. Here is your plan at a glance.":"Verified project information and direct promoter contacts, so you can reach decision-makers before your competition does."}
 /* compact plan strip in the hero: plan, coverage, duration, end date and time left */
 const ymd=d=>{const [y,m,x]=String(d).slice(0,10).split("-").map(Number);return new Date(y,m-1,x)};
 function leftText(end){const t=new Date();t.setHours(0,0,0,0);const e=ymd(end),days=Math.round((e-t)/864e5);
@@ -676,7 +685,7 @@ $("xbtn").addEventListener("click",async()=>{if(!sess||sess.trial||(!sess.server
  const a=document.createElement("a");a.href=URL.createObjectURL(makeXlsx(head,rows,[14,46,18,30,16,26,16,12,16,16,28,50,24,24,24,16,14,28,60]));a.download="askworx-project-leads-"+new Date().toISOString().slice(0,10)+".xlsx";document.body.append(a);a.click();a.remove()});
 function render(){
   CFG.forEach(([k])=>{if(SEL[k].size){const d=document.querySelector('#filters details[data-fk="'+k+'"]');if(d)d.open=true}});
-  if(document.body.dataset.view==="reports")repUI();
+  if(document.body.dataset.view==="dash")repUI();
   if(sess&&sess.server)return renderSrv();
   if(!sess){CUR=[];$("cnt").textContent=0;$("chips").innerHTML="";$("grid").innerHTML=`<div class="empty" style="grid-column:1/-1"><h3>Please login to view your project leads</h3><p>Your Askworx login shows the upcoming projects included in your subscription.</p><a class="btn gold" href="../login.html">Login</a></div>`;document.querySelectorAll("[data-n]").forEach(e=>e.textContent="");$("xbtn").hidden=true;return}
   const st=lstate();let L=P.filter(p=>match(p,null,st));
@@ -737,16 +746,16 @@ const card=(t,sub,body,x="",g="",more="")=>`<div class="cdc ${x}" data-grp="${g}
 function miniUI(f){const el=$("mini"),rt=$("rtile");if(!el)return;if(!sess||!f){el.hidden=true;if(rt)rt.hidden=true;return}
  const st=STAT.map(k=>[k,+(f.status||{})[k]||0]).filter(r=>r[1]);Object.entries(f.status||{}).forEach(([k,v])=>{if(!STAT.includes(k)&&v)st.push([k,+v])});
  el.hidden=false;rt.hidden=false;
- el.innerHTML=card("Leads by state","Top states in your plan",barsH(topN(f.state,5),"#AC7529","state"),"","",'<button type="button" data-view="reports">View all</button>')+card("By category","Industrial, residential, commercial, government",donutH(topN(f.category,6),"category"),"","",'<button type="button" data-view="reports">View all</button>')+card("By project status","Where the projects stand",donutH(st,"status"),"","",'<button type="button" data-view="reports">View all</button>')}
+ el.innerHTML=card("Leads by state","Top states in your plan",barsH(topN(f.state,5),"#AC7529","state"),"","",'<button type="button" data-go="rsec">View all</button>')+card("By category","Industrial, residential, commercial, government",donutH(topN(f.category,6),"category"),"","",'<button type="button" data-go="rsec">View all</button>')+card("By project status","Where the projects stand",donutH(st,"status"),"","",'<button type="button" data-go="rsec">View all</button>')}
 let repSeq=0;
-async function repUI(){if(document.body.dataset.view!=="reports")return;const g=$("rgrid"),my=++repSeq;
+async function repUI(){if(document.body.dataset.view!=="dash")return;const g=$("rgrid"),my=++repSeq;
  if(!sess){g.innerHTML='<div class="cdc w2"><div class="em">Please login to see your reports.</div></div>';return}
  let f,tp;
  try{if(SRV.on){const par=params();[f,tp]=await Promise.all([facetsFor(par),fetchPage({...par,sort:"hi"},1,5).then(r=>r.rows)])}
   else{f=localFac();tp=P.filter(p=>match(p,null)).sort((a,b)=>b.cost-a.cost).slice(0,5)}}catch(x){if(my===repSeq)g.innerHTML='<div class="cdc w2"><div class="em">Could not load the reports. Please try again.</div></div>';return}
  if(my!==repSeq)return;
  const total=+f.total||0,nf=CFG.some(([k])=>SEL[k].size)||$("q").value.trim();
- $("rsub").textContent=(nf?"Charts for the "+total.toLocaleString("en-IN")+" leads matching your filters. ":"Charts for all "+total.toLocaleString("en-IN")+" project leads in your plan. ")+"Use the Filters on the left to narrow them, and tap a bar or slice to open those leads.";
+ $("rsub").textContent=(nf?"Charts for the "+total.toLocaleString("en-IN")+" leads matching your filters. ":"Charts for all "+total.toLocaleString("en-IN")+" project leads in your plan. ")+"Tap a bar or slice to open those leads.";
  const st=STAT.map(k=>[k,+(f.status||{})[k]||0]).filter(r=>r[1]);Object.entries(f.status||{}).forEach(([k,v])=>{if(!STAT.includes(k)&&v)st.push([k,+v])});
  const bands=COST.map(c=>[c[0],+(f.cost||{})[c[0]]||0]),cc=topN(f.cat_cost,6),tpr=(tp||[]).map(p=>[p.title,+p.cost||0]);
  g.innerHTML=
@@ -761,16 +770,16 @@ async function repUI(){if(document.body.dataset.view!=="reports")return;const g=
   card("Summary","Your plan in numbers",`<div class="dnw"><div class="lgd" style="gap:8px"><button disabled><span>Project leads</span><em>${total.toLocaleString("en-IN")}</em></button><button disabled><span>Total value</span><em>${crv(+f.cost_sum||0)}</em></button><button disabled><span>States</span><em>${Object.keys(f.state||{}).length}</em></button><button disabled><span>Cities</span><em>${Object.keys(f.city||{}).length}</em></button></div></div>`,"","all");
  repFilt()}
 function repFilt(){const on=document.querySelector("#rchips .on"),gk=on?on.dataset.g:"all";document.querySelectorAll("#rgrid .cdc").forEach(c=>{c.hidden=gk!=="all"&&!(c.dataset.grp||"").split(" ").includes(gk)})}
-function setView(v){if(v!=="reports"&&v!=="dash"&&v!=="leads")v="dash";document.body.dataset.view=v;document.querySelectorAll("#vnav .vbn,.mtabs .mt").forEach(b=>b.classList.toggle("on",b.dataset.view===v));document.body.classList.remove("drawer");
- try{history.replaceState(null,"",v==="reports"?"#reports":v==="leads"?"#leads":location.pathname+location.search)}catch(e){}
- if(v==="reports")repUI();window.scrollTo({top:0,behavior:"smooth"})}
+function setView(v){window._vsw=1;if(v!=="dash"&&v!=="leads")v="dash";document.body.dataset.view=v;document.querySelectorAll("#vnav .vbn,.mtabs .mt").forEach(b=>b.classList.toggle("on",b.dataset.view===v));document.body.classList.remove("drawer");
+ try{history.replaceState(null,"",v==="leads"?"#leads":location.pathname+location.search)}catch(e){}
+ if(v==="dash")repUI();window.scrollTo({top:0,behavior:"smooth"})}
 function applyFilter(k,v){SEL[k].clear();SEL[k].add(v);document.querySelectorAll("#filters input").forEach(i=>{if(i.dataset.k===k)i.checked=i.value.replace(/&amp;/g,"&")===v});PG=1;render();setView("leads")}
-document.addEventListener("click",e=>{const v=e.target.closest("button[data-view]");if(v){e.preventDefault();setView(v.dataset.view);return}
+document.addEventListener("click",e=>{const gg=e.target.closest("[data-go]");if(gg){const t=$(gg.dataset.go);t&&t.scrollIntoView({behavior:"smooth",block:"start"});return}const v=e.target.closest("button[data-view]");if(v){e.preventDefault();setView(v.dataset.view);return}
  const c=e.target.closest("[data-ck]");if(c&&!c.disabled){applyFilter(c.dataset.ck,c.dataset.cv.replace(/&amp;/g,"&"));return}
  const g=e.target.closest("#rchips [data-g]");if(g){document.querySelectorAll("#rchips button").forEach(b=>b.classList.toggle("on",b===g));repFilt()}});
 $("auth2").addEventListener("click",()=>$("auth").click());
 $("rprint").addEventListener("click",()=>window.print());
-document.body.dataset.view=location.hash==="#reports"?"reports":location.hash==="#leads"?"leads":"dash";document.querySelectorAll("#vnav .vbn,.mtabs .mt").forEach(b=>b.classList.toggle("on",b.dataset.view===document.body.dataset.view));
+document.body.dataset.view=(location.hash==="#leads"||!sess)?"leads":"dash";document.querySelectorAll("#vnav .vbn,.mtabs .mt").forEach(b=>b.classList.toggle("on",b.dataset.view===document.body.dataset.view));
 
 
 
