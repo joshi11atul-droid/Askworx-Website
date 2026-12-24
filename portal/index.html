@@ -463,15 +463,63 @@ body[data-view=leads] #side .fh,body[data-view=leads] #side #filters{animation:f
 .fh .link{font-size:12px;font-weight:700;border:1px solid rgba(226,184,115,.4);border-radius:999px;padding:4px 11px;background:transparent;cursor:pointer}.fh .link:hover{background:rgba(226,184,115,.14)}
 #filters{padding:0 14px 24px}#filters details{margin:0 0 8px;padding:0 14px;border:1px solid rgba(255,255,255,.10);border-radius:12px;background:rgba(255,255,255,.05)}#filters details[open]{background:rgba(255,255,255,.09)}
 #filters summary{padding:12px 0;font-size:13.5px}
+
+/* ---- trial: Subscribe + open limit ---- */
+.subside{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 14px 4px;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,#C08638,#AC7529 60%,#8A5A1C);color:#fff;font:700 13.5px var(--aw-body);text-decoration:none;box-shadow:0 8px 18px -10px rgba(0,0,0,.5);transition:transform .15s,filter .15s}.subside[hidden]{display:none}.subside:hover{transform:translateY(-1px);filter:brightness(1.08)}.subside svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.plan .opc{color:#fff}.plan a.rn{text-decoration:none}
+.opn{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:10px auto 0;padding:11px 16px;border:1px solid #E7D9BE;border-radius:14px;background:linear-gradient(135deg,#FFF9EE,#FBF1DE);color:#2F2752}.opn[hidden]{display:none}.opn.full{border-color:#E2B3A8;background:linear-gradient(135deg,#FFF5F2,#FCE9E4)}
+.opn .oi{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#8A5A1C;flex:none}.opn .oi svg{width:17px;height:17px}
+.opn .ot{display:grid;flex:1 1 260px;min-width:0}.opn .ot b{font-size:14px}.opn .ot small{font-size:12.5px;color:#6b5f86}
+.opn .om{width:110px;height:6px;border-radius:6px;background:rgba(47,39,82,.12);overflow:hidden}.opn .om i{display:block;height:100%;width:var(--w);background:#AC7529;border-radius:6px}.opn.full .om i{background:#C0463A}
+.opn .oc{font-weight:800;font-size:14px}.opn a.rn{color:#fff;background:#AC7529;font-weight:700;font-size:13px;padding:7px 16px;border-radius:10px;text-decoration:none}
+.lkc,.opd{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px}.lkc{background:#F4EFFA;color:#5a4a86}.lkc svg{width:12px;height:12px}.opd{background:#E5F5EA;color:#1F7A3E}
+.lmt{position:relative;padding:34px 28px 26px;text-align:center;display:grid;gap:10px;justify-items:center}.lmt .x{position:absolute;right:12px;top:10px;border:0;background:transparent;font-size:18px;cursor:pointer;color:#6b5f86}.lmt .li{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#FBF1DE;color:#AC7529}.lmt .li svg{width:26px;height:26px}.lmt h3{margin:4px 0 0}.lmt p{margin:0;color:#6b5f86;max-width:380px}.lmt .la{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+dialog#dlg:has(.lmt){width:min(460px,92vw)}
+@media (max-width:560px){.opn{margin:8px 10px 0;padding:10px 12px}.opn .om{display:none}}
+
+/* ---- toolbar: Filter + Sort + Export; account at the bottom of the menu ---- */
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tb{display:inline-flex;align-items:center;gap:7px;min-height:42px}.tb .i{width:16px;height:16px}
+.fcnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#AC7529;color:#fff;font:700 11.5px var(--aw-body)}.fcnt[hidden]{display:none}
+.sortw{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 4px 0 14px;border:1.5px solid var(--aw-line-2,#E4DDEE);border-radius:12px;background:#fff;color:#6b5f86;font:600 13px var(--aw-body)}.sortw select{border:0!important;box-shadow:none!important;background:transparent;min-height:38px!important;font-weight:700;color:#2F2752;padding-right:6px;cursor:pointer}
+.fwrap{position:relative}
+.fpanel{position:absolute;left:0;top:calc(100% + 10px);width:min(380px,92vw);max-height:min(72vh,640px);display:flex;flex-direction:column;background:#fff;border:1px solid #E4DDEE;border-radius:16px;box-shadow:0 24px 60px -18px rgba(47,39,82,.45);z-index:60;animation:fpIn .18s ease both}.fpanel[hidden]{display:none}
+@keyframes fpIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.fph{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #EFE9F6}.fph h3{margin:0;font:700 16px var(--aw-body);color:#2F2752;flex:1}
+.fph .link{font-size:12.5px;font-weight:700;color:#AC7529;background:transparent;border:1px solid #E7D9BE;border-radius:999px;padding:5px 12px;cursor:pointer}.fph .link:hover{background:#FBF1DE}
+.fpx{border:0;background:#F4EFFA;color:#2F2752;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px}
+#fpanel #filters{padding:10px 14px;overflow:auto;flex:1}
+#fpanel #filters details{margin:0 0 8px;padding:0 14px;border:1px solid #ECE6F2;border-radius:12px;background:#fff}#fpanel #filters details[open]{background:#FBF9FE}
+#fpanel summary{color:#2F2752;padding:12px 0;font-size:14px}#fpanel summary::after{color:#AC7529}
+#fpanel .opt{color:#2F2752}#fpanel .opt span.n{color:#8a879a}
+#fpanel .osearch{background:#fff;border:1.5px solid #E4DDEE;color:#2F2752}#fpanel .osearch::placeholder{color:#9a93ad}#fpanel .onone{color:#8a879a}
+.fpf{padding:12px 16px;border-top:1px solid #EFE9F6}.fpf .btn{width:100%}
+@media (max-width:960px){.fpanel{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:82vh;border-radius:20px 20px 0 0;animation:fpUp .22s ease both}@keyframes fpUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}body.fpo::after{content:"";position:fixed;inset:0;background:rgba(20,18,31,.45);z-index:55}.sortw span{display:none}.sortw{padding-left:4px}}
+aside#side{display:flex;flex-direction:column}
+.sfoot{margin-top:auto;padding:14px;border-top:1px solid rgba(255,255,255,.12);display:grid;gap:8px}
+.sfoot .acct{margin:0;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;transition:background .15s,border-color .15s}.sfoot .acct:hover{background:rgba(255,255,255,.13);border-color:rgba(226,184,115,.5)}.acct .ach{width:16px;height:16px;fill:none;stroke:#E2B873;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sfoot .lgo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:9px 13px}.sfoot .lgo svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sfoot .acct[hidden]+.lgo{display:none}
+.who{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+#adlg{width:min(520px,94vw)}#abody{padding:0}
+.adh{display:flex;align-items:center;gap:14px;padding:22px 22px 16px;background:linear-gradient(135deg,#2F2752,#3b3266);color:#fff;border-radius:18px 18px 0 0;position:relative}.adh h3{margin:0;color:#fff;font-size:18px}.adh span{font-size:13px;color:rgba(255,255,255,.7)}.adh .x{position:absolute;right:12px;top:10px;border:0;background:rgba(255,255,255,.14);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer}
+.av.big{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#C08638,#8A5A1C);color:#fff;font:700 21px var(--aw-body);flex:none}
+.asec{padding:16px 22px 0}.asec h4{margin:0 0 10px;font:700 11px var(--aw-body);letter-spacing:.14em;text-transform:uppercase;color:#8a7bb0}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ar{padding:9px 12px;border:1px solid #ECE6F2;border-radius:11px;background:#FBF9FE;min-width:0}.ar small{display:block;font-size:11px;color:#8a879a}.ar b{font-size:14px;color:#2F2752;overflow-wrap:anywhere}
+.abar{height:6px;border-radius:6px;background:#ECE6F2;margin-top:12px;overflow:hidden}.abar i{display:block;height:100%;width:var(--w);background:#AC7529}.abar.warn i{background:#C0463A}
+.aact{display:flex;gap:10px;flex-wrap:wrap;padding:18px 22px 22px}.aact .btn{flex:1 1 150px;justify-content:center;text-align:center;text-decoration:none}
+@media (max-width:520px){.ag{grid-template-columns:1fr}}
+body[data-view=leads] #side .sfoot{animation:none}
+.sfoot .lgo{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:999px;font:700 12.5px var(--aw-body);cursor:pointer;transition:background .15s,border-color .15s}.sfoot .lgo:hover{background:#AC7529;border-color:#AC7529}
 </style>
 </head>
 <body>
 <a class="skip" href="#list">Skip to content</a>
 <div class="shell">
 <aside id="side"><a class="slogo" href="../index.html" aria-label="Askworx home"><img src="../assets/logo.png" alt="Askworx" width="117" height="52"></a>
-<div class="acct" id="acct" hidden><span class="av" id="av" aria-hidden="true"></span><span class="ai"><b class="an" id="an"></b><small>Customer account</small></span><button type="button" class="lgo" id="auth2">Logout</button></div>
+<a class="subside" id="subb" href="../plans.html" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Subscribe now</a>
 <div class="snl">Menu</div><div class="vnav" id="vnav" role="tablist" aria-label="Portal views"><button type="button" class="vbn on" data-view="dash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg>Dashboard</button><button type="button" class="vbn" data-view="leads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>My Leads</button></div>
-<div class="fh"><h2>Filters</h2><button class="link" id="reset">Reset Filters</button></div><div id="filters"></div></aside>
+<div class="sfoot"><button type="button" class="acct" id="acct" hidden aria-haspopup="dialog" aria-label="My account"><span class="av" id="av" aria-hidden="true"></span><span class="ai"><b class="an" id="an"></b><small>My account</small></span><svg class="ach" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" class="lgo" id="auth2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"/></svg>Logout</button></div></aside>
 <div class="scrim" onclick="document.body.classList.remove('drawer')"></div>
 <div class="content">
 <div class="topbar"><div class="w"><a href="tel:+918269294031"><span aria-hidden="true">☎</span> +91 82692 94031</a><a class="em" href="mailto:contact@askworx.com"><span aria-hidden="true">✉</span> contact@askworx.com</a></div></div>
@@ -495,13 +543,16 @@ body[data-view=leads] #side .fh,body[data-view=leads] #side #filters{animation:f
 </div></section></div>
 
 <div class="stick" id="stick"><section class="dash" id="vsearch"><div class="w"><div class="search"><label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search by project title, code, product, company, state or city" autocomplete="off"></label><button class="btn gold" id="qgo" type="button">Search</button></div></div></section><div class="w sbar"><div class="bar"><h2><span id="cnt">0</span> project leads found<small id="busy" role="status" aria-live="polite"></small></h2>
-<div style="display:flex;gap:8px;align-items:center"><button class="btn fb" onclick="document.body.classList.add('drawer')"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filters</button>
-<button class="btn" id="xbtn" type="button" hidden>Export to Excel</button><select id="per" aria-label="Projects per page"><option value="10" selected>10 per page</option><option value="25">25 per page</option><option value="50">50 per page</option></select><select id="sort" aria-label="Sort projects"><option value="15">Project update – 15 days</option><option value="30">Project update – 1 Month</option><option value="90">Project update – 3 Months</option><option value="180">Project update – 6 Months</option><option value="hi">Project Cost – High to Low</option><option value="lo">Project Cost – Low to High</option><option value="upd" selected>Recently Updated</option></select></div></div>
+<div class="tools"><div class="fwrap"><button class="btn tb" id="fbtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="fpanel"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filter<span class="fcnt" id="fcnt" hidden>0</span></button>
+<div class="fpanel" id="fpanel" role="dialog" aria-label="Filters" hidden><div class="fph"><h3>Filters</h3><button class="link" id="reset" type="button">Reset all</button><button class="fpx" id="fpx" type="button" aria-label="Close filters">✕</button></div><div id="filters"></div><div class="fpf"><button class="btn gold" id="fdone" type="button">Show <span id="fres">0</span> leads</button></div></div></div>
+<label class="sortw"><span>Sort</span><select id="sort" aria-label="Sort projects"><option value="upd" selected>Updated: newest first</option><option value="old">Updated: oldest first</option><option value="hi">Cost: high to low</option><option value="lo">Cost: low to high</option><option value="az">Title: A to Z</option></select></label>
+<button class="btn tb" id="xbtn" type="button" hidden>Export to Excel</button><select id="per" aria-label="Projects per page"><option value="10" selected>10 per page</option><option value="25">25 per page</option><option value="50">50 per page</option></select></div></div>
 </div></div>
 <div class="w layout" id="list">
 
 
 <main>
+<div class="opn" id="opn" hidden></div>
 <div class="chips" id="chips"></div>
 <div class="grid" id="grid"></div>
 <div class="pgbar" id="pgbar" hidden></div>
@@ -519,30 +570,31 @@ body[data-view=leads] #side .fh,body[data-view=leads] #side #filters{animation:f
 <div id="awtoast" class="toast" role="status" aria-live="polite"></div>
 
 <dialog id="ldlg" aria-label="Customer login"><form id="lf" class="lbox" novalidate><h3>Customer login</h3><p class="lm">Use the email and password sent to you by Askworx.</p><label for="le">Email</label><input id="le" type="email" autocomplete="username" autocapitalize="none" spellcheck="false"><p class="lerr" id="lee"></p><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"><p class="lerr" id="lpe"></p><p class="lm"><a href="#" id="lfg">Forgot password? Email me a reset link</a></p><div class="lrow"><button type="button" class="btn" id="lc">Cancel</button><button class="btn gold" id="lgo">Login</button></div></form></dialog>
+<dialog id="adlg" aria-label="My account"><div class="in" id="abody"></div></dialog>
 <dialog id="dlg"><div class="in" id="dbody"></div></dialog>
 
 <script src="../data/customers.js"></script>
 <script src="../assets/sb.js?v=20261216"></script>
 <script>
-const IC={doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',chev:'<path d="m9 6 6 6-6 6"/>',hash:'<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>',inr:'<path d="M6 4h12M6 9h12M6 4c6 0 6 10 0 10l8 6"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',box:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',map:'<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/>',bld:'<path d="M4 21V5l8-2v18M12 9h8v12M7 9h2M7 13h2M7 17h2"/>',usr:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',ph:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'};
+const IC={lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',chev:'<path d="m9 6 6 6-6 6"/>',hash:'<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>',inr:'<path d="M6 4h12M6 9h12M6 4c6 0 6 10 0 10l8 6"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',box:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',map:'<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/>',bld:'<path d="M4 21V5l8-2v18M12 9h8v12M7 9h2M7 13h2M7 17h2"/>',usr:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',ph:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
 const P=[];
 /* Server mode (Supabase login): the database filters, sorts and pages; the browser only ever holds the chunks it has opened. */
 const SRV={on:false,ready:false,opts:null,pages:new Map(),byId:new Map(),facets:new Map(),req:0,ctl:null,fctl:null};
 const dt=s=>new Date(s).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
 const COST=[["Under ₹100 Cr",c=>c<100],["₹100 – 500 Cr",c=>c>=100&&c<500],["₹500 – 1,000 Cr",c=>c>=500&&c<1000],["Above ₹1,000 Cr",c=>c>=1000]];
-const CFG=[["category","Project Category",0],["state","State",0],["city","City",0],["status","Project Status",0],["cost","Project Cost Range",0]];
+const CFG=[["category","Project Category",0],["industry","Industry",0],["state","State",0],["city","City",0],["cost","Project Cost",0],["status","Project Status",0]];
 const SEL={};CFG.forEach(c=>SEL[c[0]]=new Set());
 const $=id=>document.getElementById(id);
 const fmt=c=>c?"₹"+(+c).toLocaleString("en-IN")+" Cr":"–";
 const esc=s=>s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
-const val=(p,k)=>k==="cost"?(COST.find(x=>x[1](+p.cost||0))||COST[0])[0]:k==="category"?(p.cats||[]):p[k];
+const val=(p,k)=>k==="cost"?(COST.find(x=>x[1](+p.cost||0))||COST[0])[0]:k==="category"?(p.cats||[]):k==="industry"?(p.industry||""):p[k];
 const STAT=["Upcoming","Planning","Under Construction","Completed"];
 function opts(k){if(k==="cost")return COST.map(x=>x[0]);
  const raw=SRV.on?Object.keys((SRV.opts||{})[k]||{}):P.flatMap(p=>[].concat(val(p,k)));
  const r=[...new Set(raw)].filter(v=>v&&v!=="-").sort((a,b)=>a.localeCompare(b));
  return k==="status"?[...STAT,...r.filter(v=>!STAT.includes(v))]:r}
-const SRCH={state:"Search state…",city:"Search city…"};
+const SRCH={industry:"Search industry…",state:"Search state…",city:"Search city…"};
 function buildFilters(){
   $("filters").innerHTML=CFG.map(([k,l,o])=>`<details data-fk="${k}"><summary>${l}</summary>${SRCH[k]?`<input type="search" class="osearch" data-os="${k}" placeholder="${SRCH[k]}" autocomplete="off" aria-label="${SRCH[k].replace("…","")}">`:""}<div class="opts">${opts(k).map(v=>`<label class="opt"><input type="checkbox" data-k="${k}" value="${esc(v)}"><span>${esc(v)}</span><span class="n" data-n="${k}|${esc(v)}"></span></label>`).join("")}<div class="onone" hidden>No match</div></div></details>`).join("");
 }
@@ -558,10 +610,31 @@ let MAXC=1;
 const isNew=p=>(Date.now()-Date.parse(p.upd))/864e5<=15,sc=p=>p.status.replace(/ /g,"-");
 const CI={"code": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 9h14M5 15h14M9 4 7 20M17 4l-2 16\"/></svg>", "val": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 5h10M7 9h10M7 13h4a4 4 0 0 0 0-4M7 13l6 7\"/></svg>", "state": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z\"/></svg>", "city": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 21V8l6-3v16M10 21h10V11l-6-2M14 14h2M14 17h2\"/></svg>", "date": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 5h14v15H5zM5 10h14M9 3v4M15 3v4\"/></svg>"};
 const cell=(l,v,x="",e="",k="")=>{const s=String(v==null?"":v).trim(),nil=!s||s==="-"||s==="–";return `<div class="cell ${x}${nil?" nil":""}"><small class="lbl">${CI[k]||""}${l}</small><b title="${esc(s)}">${nil?"—":esc(s)}</b>${e}</div>`};
-function tile(p,i){return `<div class="tile a-${sc(p)}${shown.has(p.code)?"":" fresh"}" style="--i:${Math.min(i,10)}" role="button" tabindex="0" aria-label="Open details: ${esc(p.title)}" onclick="openLead('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLead('${p.id}')}"><div class="tt"><div class="tmain"><h3 title="${esc(p.title)}">${esc(p.title)}</h3><div class="tmeta"><span class="badge s-${sc(p)}">${p.status}</span>${isNew(p)?'<span class="new">Project update</span>':""}</div></div></div><div class="cells">${cell("Project Code",p.code,"",'',"code")}${cell("Value",fmt(p.cost),"val",`<div class="vb"><i style="--w:${Math.max(6,Math.round(p.cost/MAXC*100))}%"></i></div>`,"val")}${cell("State",p.state,"","","state")}${cell("City",p.city,"","","city")}${cell("Updated Date",dt(p.upd),"","","date")}</div><span class="tgo" aria-hidden="true">${ic("chev")}</span></div>`}
+function tile(p,i){return `<div class="tile a-${sc(p)}${shown.has(p.code)?"":" fresh"}${p.locked?" lk":""}" data-id="${esc(p.id)}" style="--i:${Math.min(i,10)}" role="button" tabindex="0" aria-label="Open details: ${esc(p.title)}" onclick="openLead('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLead('${p.id}')}"><div class="tt"><div class="tmain"><h3 title="${esc(p.title)}">${esc(p.title)}</h3><div class="tmeta"><span class="badge s-${sc(p)}">${p.status}</span>${isNew(p)?'<span class="new">Project update</span>':""}${p.locked?'<span class="lkc">'+ic("lock")+' Tap to open</span>':p.opened?'<span class="opd">Opened ✓</span>':""}</div></div></div><div class="cells">${cell("Project Code",p.code,"",'',"code")}${cell("Value",fmt(p.cost),"val",`<div class="vb"><i style="--w:${Math.max(6,Math.round(p.cost/MAXC*100))}%"></i></div>`,"val")}${cell("State",p.state,"","","state")}${cell("City",p.city,"","","city")}${cell("Updated Date",dt(p.upd),"","","date")}</div><span class="tgo" aria-hidden="true">${ic("chev")}</span></div>`}
 const LK=id=>SRV.byId.get(id)||P.find(x=>x.id===id);
-function openLead(c){
-  const p=LK(c);if(!p)return;let d=0;
+function openUI(){const o=sess&&sess.trial&&sess.server&&sess.open,b=$("opn"),c2=$("opc2"),sb=$("subb");
+ if(sb)sb.hidden=!(sess&&sess.trial);
+ if(!o){if(b){b.hidden=true;b.innerHTML=""}if(c2)c2.textContent="";return}
+ const left=Math.max(0,o.limit-o.used),w=Math.min(100,o.used/o.limit*100);
+ if(c2)c2.innerHTML=`Opened <b>${o.used}</b> of <b>${o.limit}</b> leads`;
+ if(b){b.hidden=false;b.className="opn"+(left===0?" full":"");b.innerHTML=`<span class="oi">${ic("lock")}</span><span class="ot"><b>Free trial: you can open ${o.limit} leads</b><small>${left===0?"You have opened all "+o.limit+" free leads. Subscribe to open every lead in your plan.":left+" free opens left. You can still see every project; contact details unlock when you open a lead."}</small></span><span class="om" aria-hidden="true"><i style="--w:${w}%"></i></span><span class="oc">${o.used}/${o.limit}</span><a class="rn" href="../plans.html">Subscribe</a>`}}
+function limitDlg(){const o=(sess&&sess.open)||{used:25,limit:25};
+ $("dbody").innerHTML=`<div class="lmt"><button class="x" onclick="$('dlg').close()" aria-label="Close">✕</button><span class="li">${ic("lock")}</span><h3>You have opened ${o.used} of ${o.limit} free leads</h3><p>Your free trial lets you open ${o.limit} leads with full contact details. Subscribe to open every lead in your plan, including all new projects.</p><div class="la"><a class="btn gold" href="../plans.html">Subscribe now</a><button type="button" class="btn" onclick="$('dlg').close()">Maybe later</button></div></div>`;
+ if(!$("dlg").open)$("dlg").showModal()}
+let OPENING=false;
+async function openLead(c){
+  let p=LK(c);if(!p)return;
+  if(p.locked&&sess&&sess.server){
+   if(OPENING)return;OPENING=true;
+   try{const r=await CS.rest("rpc/portal_open_lead",{method:"POST",body:{p_id:String(p.id)}});
+    if(!r||!r.ok){if(r&&r.reason==="limit"){sess.open={used:r.used,limit:r.limit};openUI();limitDlg()}else{$("dbody").innerHTML='<div class="lmt"><h3>Could not open this lead</h3><p>Please try again.</p><div class="la"><button type="button" class="btn gold" onclick="$(\'dlg\').close()">OK</button></div></div>';if(!$("dlg").open)$("dlg").showModal()}return}
+    Object.assign(p,normRow(r.data||{}),{locked:false,opened:true});delete p.locked;
+    if(r.trial)sess.open={used:r.used,limit:r.limit};openUI();
+    const t=document.querySelector('.tile[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(p.id)):p.id)+'"]');if(t){t.classList.remove("lk");const k=t.querySelector(".lkc");if(k)k.outerHTML='<span class="opd">Opened ✓</span>'}
+   }catch(x){if(x&&x.status===401){srvFail(x)}else{$("dbody").innerHTML='<div class="lmt"><h3>Could not open this lead</h3><p>Please check your connection and try again.</p><div class="la"><button type="button" class="btn gold" onclick="$(\'dlg\').close()">OK</button></div></div>';if(!$("dlg").open)$("dlg").showModal()}return}
+   finally{OPENING=false}
+  }
+  let d=0;
   const pc=(l,v,ico,k="")=>`<div class="${k}" style="--d:${d++}"><span class="ic">${ic(ico)}</span><div><small class="lbl">${l}</small><b>${esc(String(v||"–"))}</b></div></div>`;
   $("dbody").innerHTML=`<div class="ban a-${sc(p)}"><div><small>Project Code</small><strong>${esc(p.code)}</strong></div><div><small>Status</small><span class="stat"><i class="dot"></i>${p.status}</span></div><div><small>Updated Date</small><strong>${dt(p.upd)}</strong></div><button class="x" onclick="$('dlg').close()" aria-label="Close">✕</button></div><div class="pb"><div class="pop">${pc("Title",p.title,"hash","s3 ttl")}${pc("Industry",p.industry,"bld","s3")}${pc("Project Value",p.cost?fmt(p.cost):"","inr","val")}${pc("Product",p.product,"box")}${pc("Capacity",p.cap,"box")}${pc("Country",p.country,"map")}${pc("State",p.state,"map")}${pc("City",p.city,"pin")}${pc("Place of Work",p.place,"pin","s3")}<div class="cd" style="--d:${d++}"><span class="ic">${ic("ph")}</span><div><small class="lbl">Contact Details</small><b class="ct">${esc(p.contact||"–")}</b></div></div>${pc("Contractor",p.contractor,"bld")}${pc("Constructor",p.constr,"bld")}${pc("Architect",p.architect,"usr")}${pc("Expected date of Closure",p.close?dt(p.close):"","cal")}${pc("Category",(p.cats||[]).join(", "),"hash","s2")}${pc("Project Details",p.details,"doc","s3 ct")}</div></div>`;
   if(!$("dlg").open)$("dlg").showModal();
@@ -615,12 +688,12 @@ function planUI(){const el=$("plan"),pl=sess&&(sess.plan||(sess.end?{type:sess.t
  el.innerHTML=`<span class="g"><span class="pt${tr?" tr":""}">${tr?"TRIAL":"PAID"}</span><span><b>${esc(cov)}</b>${esc(area)}${pl.dur?" · "+esc(pl.dur):""}</span></span>`+
   `<span>Valid till <b>${dt(pl.end)}</b></span>`+
   `<span class="left" title="${days>=0?days+" days remaining":"Plan expired"}">${tot?`<span class="pm" aria-hidden="true"><i style="--w:${w.toFixed(1)}%"></i></span>`:""}${txt}</span>`+
-  (warn?`<a class="rn" href="../plans.html">Renew</a>`:"")}
+  (tr?`<span class="opc" id="opc2"></span><a class="rn" href="../plans.html">Subscribe</a>`:warn?`<a class="rn" href="../plans.html">Renew</a>`:"");openUI()}
 const normRow=l=>({...l,cost:+l.cost||0,cats:l.cats||(l.category?[l.category]:[])});
 function params(){const sv=$("sort").value,d={"15":15,"30":30,"90":90,"180":180}[sv];
- return{q:$("q").value.trim(),sort:sv==="hi"||sv==="lo"?sv:"upd",days:d||null,state:[...SEL.state].sort(),city:[...SEL.city].sort(),status:[...SEL.status].sort(),cost:[...SEL.cost].sort(),category:[...SEL.category].sort()}}
+ return{q:$("q").value.trim(),sort:["hi","lo","old","az"].includes(sv)?sv:"upd",days:d||null,industry:[...SEL.industry].sort(),state:[...SEL.state].sort(),city:[...SEL.city].sort(),status:[...SEL.status].sort(),cost:[...SEL.cost].sort(),category:[...SEL.category].sort()}}
 const rpc=(b,signal)=>CS.rest("rpc/portal_query",{method:"POST",body:{p:b},signal});
-const BASE={q:"",sort:"upd",days:null,state:[],city:[],status:[],cost:[],category:[]};
+const BASE={q:"",sort:"upd",days:null,industry:[],state:[],city:[],status:[],cost:[],category:[]};
 function busy(on,txt){$("grid").classList.toggle("busy",on&&!!$("grid").querySelector(".tile"));$("busy").textContent=on?(txt||"Updating…"):"";$("list").setAttribute("aria-busy",on)}
 function fillCounts(f){document.querySelectorAll("[data-n]").forEach(e=>{const [k,v]=e.dataset.n.split("|");e.textContent=(f[k]||{})[v.replace(/&amp;/g,"&")]||0})}
 async function srvInit(){SRV.on=true;CFG.forEach(c=>SEL[c[0]].clear());SRV.pages=new Map();SRV.byId=new Map();SRV.facets=new Map();
@@ -631,7 +704,7 @@ async function srvInit(){SRV.on=true;CFG.forEach(c=>SEL[c[0]].clear());SRV.pages
  SRV.ready=true}
 /* one request = exactly the page on screen (10/25/50 rows), cached per search + page */
 function fetchPage(par,pg,per,signal){const key=JSON.stringify(par)+"|"+pg+"|"+per;let p=SRV.pages.get(key);if(p)return p;
- p=rpc({...par,mode:"rows",offset:(pg-1)*per,limit:per},signal).then(r=>{const rows=r.rows.map(normRow);rows.forEach(x=>SRV.byId.set(x.id,x));p.done=true;return{total:r.total,rows}});
+ p=rpc({...par,mode:"rows",offset:(pg-1)*per,limit:per},signal).then(r=>{if(r.trial&&sess){sess.open={used:r.open_used,limit:r.open_limit};openUI()}const rows=r.rows.map(normRow);rows.forEach(x=>SRV.byId.set(x.id,x));p.done=true;return{total:r.total,rows}});
  p.catch(()=>SRV.pages.delete(key));SRV.pages.set(key,p);
  if(SRV.pages.size>80)SRV.pages.delete(SRV.pages.keys().next().value);return p}
 function facetsFor(par){const sig=JSON.stringify(par);let p=SRV.facets.get(sig);if(p)return p;
@@ -714,7 +787,7 @@ function render(){
   if(!sess){CUR=[];$("cnt").textContent=0;$("chips").innerHTML="";$("grid").innerHTML=`<div class="empty" style="grid-column:1/-1"><h3>Please login to view your project leads</h3><p>Your Askworx login shows the upcoming projects included in your subscription.</p><a class="btn gold" href="../login.html">Login</a></div>`;document.querySelectorAll("[data-n]").forEach(e=>e.textContent="");$("xbtn").hidden=true;return}
   const st=lstate();let L=P.filter(p=>match(p,null,st));
   const s=$("sort").value;
-  L.sort((a,b)=>s==="hi"?b.cost-a.cost:s==="lo"?a.cost-b.cost:b.upd.localeCompare(a.upd));
+  L.sort((a,b)=>s==="hi"?b.cost-a.cost:s==="lo"?a.cost-b.cost:s==="old"?a.upd.localeCompare(b.upd):s==="az"?String(a.title).localeCompare(String(b.title)):b.upd.localeCompare(a.upd));
   CUR=L;$("cnt").textContent=L.length;$("xbtn").disabled=!L.length;
   const pages=Math.max(1,Math.ceil(L.length/PER));if(PG>pages)PG=pages;if(PG<1)PG=1;
   const rows=L.slice((PG-1)*PER,PG*PER);
@@ -802,6 +875,30 @@ document.addEventListener("click",e=>{const gg=e.target.closest("[data-go]");if(
  const c=e.target.closest("[data-ck]");if(c&&!c.disabled){applyFilter(c.dataset.ck,c.dataset.cv.replace(/&amp;/g,"&"));return}
  const g=e.target.closest("#rchips [data-g]");if(g){document.querySelectorAll("#rchips button").forEach(b=>b.classList.toggle("on",b===g));repFilt()}});
 $("auth2").addEventListener("click",()=>$("auth").click());
+/* ---- filter panel (next to Export to Excel) ---- */
+function fcUI(){const n=CFG.reduce((a,[k])=>a+SEL[k].size,0),b=$("fcnt");b.hidden=!n;b.textContent=n;$("fres").textContent=$("cnt").textContent||"0"}
+function fpOpen(on){const p=$("fpanel"),mob=matchMedia("(max-width:960px)").matches,home=document.querySelector(".fwrap");if(mob&&p.parentNode!==document.body)document.body.appendChild(p);else if(!mob&&p.parentNode!==home)home.appendChild(p);p.hidden=!on;$("fbtn").setAttribute("aria-expanded",on?"true":"false");document.body.classList.toggle("fpo",on);fcUI()}
+$("fbtn").addEventListener("click",e=>{e.stopPropagation();fpOpen($("fpanel").hidden)});
+$("fpx").addEventListener("click",()=>fpOpen(false));$("fdone").addEventListener("click",()=>fpOpen(false));
+document.addEventListener("click",e=>{if(!$("fpanel").hidden&&!e.target.closest("#fpanel")&&!e.target.closest("#fbtn")&&!e.target.closest(".chip"))fpOpen(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("fpanel").hidden){fpOpen(false);$("fbtn").focus()}});
+new MutationObserver(fcUI).observe($("cnt"),{childList:true,characterData:true,subtree:true});new MutationObserver(fcUI).observe($("chips"),{childList:true});
+/* ---- my account ---- */
+function accountDlg(){if(!sess)return;const pl=sess.plan||(sess.end?{type:sess.trial?"Trial":"Paid",end:sess.end}:{}),tr=!!sess.trial,[txt,days]=pl.end?leftText(pl.end):["",0];
+ let em="";try{em=(CS.user()||{}).email||""}catch(e){}
+ const st=pl.states||[],cov=pl.cov?(/india/i.test(pl.cov)?"Pan India":pl.cov):(tr?"Free trial":"Subscription"),o=sess.open;
+ const row=(l,v)=>v?`<div class="ar"><small>${l}</small><b>${esc(String(v))}</b></div>`:"";
+ const expired=pl.end&&days<0,soon=!expired&&days<=7;
+ $("abody").innerHTML=`<div class="adh"><span class="av big">${esc(String(sess.name||"?").trim().charAt(0).toUpperCase())}</span><div><h3>${esc(sess.name||"My account")}</h3><span>${esc(em)}</span></div><button class="x" onclick="$('adlg').close()" aria-label="Close">✕</button></div>
+ <div class="asec"><h4>Account details</h4><div class="ag">${row("Company",sess.name)}${row("Login email",em)}${row("Account status",sess.status||"Active")}${row("Account type",tr?"Free trial":"Paid subscription")}</div></div>
+ <div class="asec"><h4>Subscription details</h4><div class="ag">${row("Plan",cov+(tr?"":" plan"))}${row("Duration",pl.dur)}${row("Area covered",st.length?st.join(", "):(cov==="Pan India"?"All India":""))}${row("Started on",pl.start?dt(pl.start):"")}${row("Valid till",pl.end?dt(pl.end):"")}${row("Time left",pl.end?(expired?"Expired":txt):"")}${tr&&o?row("Free lead opens",o.used+" of "+o.limit+" used"):""}</div>
+ ${pl.end?`<div class="abar${expired||soon?" warn":""}"><i style="--w:${pl.start?Math.max(0,Math.min(100,days/Math.max(1,(ymd(pl.end)-ymd(pl.start))/864e5)*100)).toFixed(1):50}%"></i></div>`:""}</div>
+ <div class="aact"><a class="btn gold" href="../plans.html">${tr?"Subscribe now":"Upgrade the plan"}</a><button type="button" class="btn" id="alo">Logout</button></div>`;
+ $("alo").onclick=()=>{$("adlg").close();$("auth").click()};
+ if(!$("adlg").open)$("adlg").showModal()}
+$("acct").addEventListener("click",accountDlg);$("who").addEventListener("click",accountDlg);
+$("adlg").addEventListener("click",e=>{if(e.target===$("adlg"))$("adlg").close()});
+
 $("rprint").addEventListener("click",()=>window.print());
 document.body.dataset.view=(location.hash==="#leads"||!sess)?"leads":"dash";document.querySelectorAll("#vnav .vbn,.mtabs .mt").forEach(b=>b.classList.toggle("on",b.dataset.view===document.body.dataset.view));
 
