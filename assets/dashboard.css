@@ -8,7 +8,7 @@
 .dx-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:22px 0 12px}
 .dx-head h2{margin:0;font:600 24px var(--aw-display);color:var(--aw-indigo)}.dx-head p{margin:2px 0 0;color:#6A6680;font-size:13.5px}
 .dx-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.dx-chips button{padding:8px 15px;border-radius:999px;border:1px solid #DCD3C4;background:#fff;font:700 13px var(--aw-body);color:var(--aw-indigo);cursor:pointer}
-.dx-chips button.on{background:var(--aw-grad-tab);border-color:var(--aw-indigo);color:#fff}
+.dx-chips button.on{background:linear-gradient(135deg,#C08638,#AC7529 60%,#8A5A1C);border-color:#AC7529;color:#fff}
 .dx-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;grid-auto-flow:row dense}
 .dx-card{background:#fff;border:1px solid var(--aw-line);border-radius:16px;padding:16px 18px;box-shadow:var(--aw-shadow);min-width:0;grid-column:span 2}
 .dx-card.w2{grid-column:span 4}.dx-card.wh{grid-column:span 3}.dx-card.w3{grid-column:1/-1}

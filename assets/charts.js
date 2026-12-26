@@ -2,8 +2,8 @@
    "act" is a ready-made HTML attribute string that makes a mark clickable. */
 window.AWChart=(function(){
  const TYPES=["Industrial","Residential","Residential + Commercial","Commercial","Government","Not classified"];
- const COL={"Industrial":"#5546A0","Residential":"#C08627","Residential + Commercial":"#8C7BD6","Commercial":"#8A4B16","Government":"#C9A45C","Not classified":"#B9B4C6"};
- const HUES=["#5546A0","#C08627","#8C7BD6","#8A4B16","#C9A45C","#B9B4C6"];
+ const COL={"Industrial":"#2F2752","Residential":"#AC7529","Residential + Commercial":"#7C72AE","Commercial":"#DDB679","Government":"#6E4712","Not classified":"#C9C4BD"};
+ const HUES=["#2F2752","#AC7529","#7C72AE","#6E4712","#DDB679","#C9C4BD"];
  const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const num=v=>Number(v||0).toLocaleString("en-IN",{maximumFractionDigits:0});
  const money=v=>"₹"+Number(v||0).toLocaleString("en-IN",{maximumFractionDigits:Number(v)<100?2:0})+" Cr";
