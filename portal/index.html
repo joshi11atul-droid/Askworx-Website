@@ -153,7 +153,7 @@ dialog[open]::backdrop{animation:fade .25s both}
 .who{font-size:13px;color:var(--muted);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who:empty{display:none}
 #ldlg,#rdlg{width:min(400px,92vw)}.lbox{padding:22px;display:grid;gap:6px}.lbox h3{margin:0}.lbox .lm{margin:0 0 8px;color:var(--muted);font-size:13px}.lbox label{font-weight:600;font-size:13px}.lbox input{width:100%;min-height:40px;padding:6px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text)}.lerr{margin:0;min-height:1.1em;color:#b3261e;font-size:12.5px}.lrow{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
 [hidden]{display:none!important}
-.pop .s2{grid-column:span 2}.ct{white-space:pre-line;line-height:1.5}
+.lfh{margin:4px 0 10px;font-size:16px}.pb .pop+.pop,.pb .pop+.lfh{margin-top:12px}.pop .s2{grid-column:span 2}.ct{white-space:pre-line;line-height:1.5}
 .empty{text-align:center;padding:60px 20px;background:var(--surface);border:1px dashed var(--line);border-radius:16px;color:var(--muted)}
 .empty h3{color:var(--text);margin:0 0 6px}
 footer{background:#2F2752;color:#d8d3ef;font-size:14px}
@@ -575,7 +575,8 @@ body[data-view=leads] #side .sfoot{animation:none}
 
 <script src="../data/customers.js"></script>
 <script src="../assets/sb.js?v=20261216"></script>
-<script src="../assets/rera.js?v=20261226"></script>
+<script src="../assets/leadformat.js?v=20261228"></script>
+<script src="../assets/rera.js?v=20261228"></script>
 <script>
 const IC={lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',chev:'<path d="m9 6 6 6-6 6"/>',hash:'<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>',inr:'<path d="M6 4h12M6 9h12M6 4c6 0 6 10 0 10l8 6"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',box:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',map:'<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/>',bld:'<path d="M4 21V5l8-2v18M12 9h8v12M7 9h2M7 13h2M7 17h2"/>',usr:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',ph:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
@@ -645,7 +646,9 @@ function openUI(){const o=sess&&sess.trial&&sess.server&&sess.open,b=$("opn"),c2
 function limitDlg(){const o=(sess&&sess.open)||{used:25,limit:25};
  $("dbody").innerHTML=`<div class="lmt"><button class="x" onclick="$('dlg').close()" aria-label="Close">✕</button><span class="li">${ic("lock")}</span><h3>You have opened ${o.used} of ${o.limit} free leads</h3><p>Your free trial lets you open ${o.limit} leads with full contact details. Subscribe to open every lead in your plan, including all new projects.</p><div class="la"><a class="btn gold" href="../plans.html">Subscribe now</a><button type="button" class="btn" onclick="$('dlg').close()">Maybe later</button></div></div>`;
  if(!$("dlg").open)$("dlg").showModal()}
-let OPENING=false;
+let OPENING=false,FMTP=null;
+/* the popup layout saved by the admin; the original layout if it cannot be read */
+const loadFmt=()=>FMTP||(FMTP=sess&&sess.server?CS.rest("lead_formats?select=id,data").then(AWFormat.set).catch(e=>{if(!e||e.status!==404)FMTP=null}):Promise.resolve());
 async function openLead(c,keep){
   let p=LK(c)||NAV.rows.find(x=>x.id===c);if(!p)return;
   if(p.locked&&sess&&sess.server){
@@ -658,11 +661,13 @@ async function openLead(c,keep){
    }catch(x){if(x&&x.status===401){srvFail(x)}else{$("dbody").innerHTML='<div class="lmt"><h3>Could not open this lead</h3><p>Please check your connection and try again.</p><div class="la"><button type="button" class="btn gold" onclick="$(\'dlg\').close()">OK</button></div></div>';if(!$("dlg").open)$("dlg").showModal()}return}
    finally{OPENING=false}
   }
+  await loadFmt();
   if(p.src==="rera")return showRera(p,keep);
   $("dlg").classList.remove("rr-wide");
   let d=0;
   const pc=(l,v,ico,k="")=>`<div class="${k}" style="--d:${d++}"><span class="ic">${ic(ico)}</span><div><small class="lbl">${l}</small><b>${esc(String(v||"–"))}</b></div></div>`;
-  $("dbody").innerHTML=`<div class="ban a-${sc(p)}"><div><small>Project Code</small><strong>${esc(p.code)}</strong></div><div><small>Status</small><span class="stat"><i class="dot"></i>${p.status}</span></div><div><small>Updated Date</small><strong>${dt(p.upd)}</strong></div><button class="x" onclick="$('dlg').close()" aria-label="Close">✕</button></div><div class="pb"><div class="pop">${pc("Title",p.title,"hash","s3 ttl")}${pc("Industry",p.industry,"bld","s3")}${pc("Project Value",p.cost?fmt(p.cost):"","inr","val")}${pc("Product",p.product,"box")}${pc("Capacity",p.cap,"box")}${pc("Country",p.country,"map")}${pc("State",p.state,"map")}${pc("City",p.city,"pin")}${pc("Place of Work",p.place,"pin","s3")}<div class="cd" style="--d:${d++}"><span class="ic">${ic("ph")}</span><div><small class="lbl">Contact Details</small><b class="ct">${esc(p.contact||"–")}</b></div></div>${pc("Contractor",p.contractor,"bld")}${pc("Constructor",p.constr,"bld")}${pc("Architect",p.architect,"usr")}${pc("Expected date of Closure",p.close?dt(p.close):"","cal")}${pc("Category",(p.cats||[]).join(", "),"hash","s2")}${pc("Project Details",p.details,"doc","s3 ct")}</div></div>`;
+  const F=AWFormat.get("projects"),on=k=>F.fields.find(f=>f.k===k&&f.show),ban=(k,h)=>on(k)?`<div><small>${esc(on(k).label)}</small>${h}</div>`:"<div></div>";
+  $("dbody").innerHTML=`<div class="ban a-${sc(p)}">${ban("code",`<strong>${esc(p.code)}</strong>`)}${ban("status",`<span class="stat"><i class="dot"></i>${esc(p.status)}</span>`)}${ban("upd",`<strong>${dt(p.upd)}</strong>`)}<button class="x" onclick="$('dlg').close()" aria-label="Close">✕</button></div><div class="pb">${AWFormat.normalBody(F,p,{pc,cost:fmt,date:dt,grid:"pop",full:"s3",title:"ttl",highlight:"val",long:"ct"})}</div>`;
   if(!$("dlg").open)$("dlg").showModal();
 }
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
@@ -790,7 +795,7 @@ function zipStore(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;
  const cs=cen.reduce((a,x)=>a+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
 const xe=s=>String(s??"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const colL=i=>String.fromCharCode(65+i);
+const colL=i=>(i>=26?colL(Math.floor(i/26)-1):"")+String.fromCharCode(65+i%26);
 function makeXlsx(head,rows,widths){const cell=(v,r,c,st)=>typeof v==="number"?`<c r="${colL(c)}${r}" s="${st}"><v>${v}</v></c>`:`<c r="${colL(c)}${r}" t="inlineStr" s="${st}"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData><row r="1">${head.map((h,c)=>cell(h,1,c,1)).join("")}</row>${rows.map((r,i)=>`<row r="${i+2}">${r.map((v,c)=>cell(v,i+2,c,2)).join("")}</row>`).join("")}</sheetData></worksheet>`;
  const NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
@@ -805,7 +810,11 @@ $("xbtn").addEventListener("click",async()=>{if(!sess||sess.trial||(!sess.server
  if(sess.server){b.disabled=true;b.textContent="Preparing…";try{src=await allRows()}catch(e){b.disabled=false;b.textContent=lab;awToast("Could not prepare the export. Please try again.","err");return}b.disabled=false;b.textContent=lab}
  if(!src.length)return;const head=["Project Code","Project Title","Status","Industry","Project Value (₹ Cr)","Product","Capacity","Country","State","City","Place of Work","Contact Details","Contractor","Constructor","Architect","Expected Closure Date","Updated Date","Category","Project Details"],
  rows=src.map(p=>[p.code,p.title,p.status,p.industry||"",p.cost||0,p.product||"",p.cap||"",p.country||"",p.state||"",p.city||"",p.place||"",p.contact||"",p.contractor||"",p.constr||"",p.architect||"",p.close?dt(p.close):"",dt(p.upd),(p.cats||[]).join(", "),p.details||""]);
- const a=document.createElement("a");a.href=URL.createObjectURL(makeXlsx(head,rows,[14,46,18,30,16,26,16,12,16,16,28,50,24,24,24,16,14,28,60]));a.download="askworx-project-leads-"+new Date().toISOString().slice(0,10)+".xlsx";document.body.append(a);a.click();a.remove()});
+ await loadFmt();
+ const widths=[14,46,18,30,16,26,16,12,16,16,28,50,24,24,24,16,14,28,60];
+ /* details added in the lead format, by their popup name */
+ ["projects","rera"].forEach(t=>{const F=AWFormat.get(t);AWFormat.extraValues(F,{}).forEach(([l],i)=>{const vals=src.map(p=>(p.src==="rera")===(t==="rera")?AWFormat.extraValues(F,p)[i][1]:"");let j=head.indexOf(l);if(j<19){j=head.length;head.push(l);widths.push(22);rows.forEach(r=>r.push(""))}vals.forEach((v,n)=>{if(v)rows[n][j]=v})})});
+ const a=document.createElement("a");a.href=URL.createObjectURL(makeXlsx(head,rows,widths));a.download="askworx-project-leads-"+new Date().toISOString().slice(0,10)+".xlsx";document.body.append(a);a.click();a.remove()});
 function render(){
   CFG.forEach(([k])=>{if(SEL[k].size){const d=document.querySelector('#filters details[data-fk="'+k+'"]');if(d)d.open=true}});
   if(document.body.dataset.view==="dash")repUI();
