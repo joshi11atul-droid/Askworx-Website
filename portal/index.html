@@ -482,8 +482,7 @@ dialog#dlg:has(.lmt){width:min(460px,92vw)}
 .pcounts{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .ptot{display:flex;align-items:center;gap:14px;margin:0 0 10px;font:700 13px var(--aw-body);color:#6b5f86;white-space:nowrap}.ptot::before,.ptot::after{content:"";flex:1;height:1.5px;background:linear-gradient(90deg,transparent,#AC7529)}.ptot::after{transform:scaleX(-1)}.ptot b{margin-left:6px;font:600 22px/1 var(--aw-display);color:#2F2752;font-variant-numeric:tabular-nums;vertical-align:-2px}
 .ptiles{display:flex;gap:8px}
-[data-t=Industrial]{--tc:#2F2752;--tbg:#EEEAF8}[data-t=Residential]{--tc:#9A6620;--tbg:#FBF0DC}[data-t=Commercial]{--tc:#5B4F99;--tbg:#ECE9F7}[data-t=Government]{--tc:#463C77;--tbg:#EEEAF8}
-[data-pc=Industrial]{--tc:#2F2752}[data-pc=Residential]{--tc:#9A6620}[data-pc=Commercial]{--tc:#5B4F99}
+[data-t],[data-pc]{--tc:#9A6620;--tbg:#FBF0DC}
 .pcounts button{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i l" "i n";column-gap:10px;align-items:center;text-align:left;min-width:132px;padding:6px 14px 6px 12px;border:1.5px solid var(--aw-line-2,#E4DDEE);border-radius:12px;background:#fff;cursor:pointer;font-family:var(--aw-body);transition:background .25s,border-color .25s,transform .25s}
 .pcounts button svg{grid-area:i;width:22px;height:22px;fill:none;stroke:var(--tc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pcounts button span{grid-area:l;font-size:11.5px;font-weight:700;color:#6b5f86}.pcounts button b{grid-area:n;font:600 20px/1.15 var(--aw-display);color:var(--tc);font-variant-numeric:tabular-nums}
