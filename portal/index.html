@@ -478,7 +478,15 @@ dialog#dlg:has(.lmt){width:min(460px,92vw)}
 @media (max-width:560px){.opn{margin:8px 10px 0;padding:10px 12px}.opn .om{display:none}}
 
 /* ---- toolbar: Filter + Sort + Export; account at the bottom of the menu ---- */
-.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
+.pcounts{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.pcounts button{display:grid;gap:1px;text-align:left;min-width:112px;padding:6px 14px;border:1.5px solid var(--aw-line-2,#E4DDEE);border-radius:12px;background:#fff;cursor:pointer;font-family:var(--aw-body)}
+.pcounts button span{font-size:11.5px;font-weight:700;color:#6b5f86}.pcounts button b{font:600 20px/1.15 var(--aw-display);color:#AC7529;font-variant-numeric:tabular-nums}
+.pcounts button:hover{border-color:#AC7529}.pcounts button.on{background:#FFF8EC;border-color:#AC7529}
+.pcounts small{align-self:center;font-size:13px;color:var(--muted)}.pcounts small:empty{display:none}
+.pgrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end;margin:18px 0 4px}.pgrow .pgbar{flex:1;margin:0}.pgbar[hidden]+select{display:none}
+.pgrow select{border:1.5px solid var(--aw-line-2,#E4DDEE);background:#fff;border-radius:12px;min-height:42px;padding:8px 10px;font-size:14px}
+@media (max-width:560px){.pcounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%}.pcounts button{min-width:0;padding:5px 3px;text-align:center}.pcounts button span{font-size:10px}.pcounts button b{font-size:15px}.pcounts small{grid-column:1/-1}}
 .tb{display:inline-flex;align-items:center;gap:7px;min-height:42px}.tb .i{width:16px;height:16px}
 .fcnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#AC7529;color:#fff;font:700 11.5px var(--aw-body)}.fcnt[hidden]{display:none}
 .sortw{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 4px 0 14px;border:1.5px solid var(--aw-line-2,#E4DDEE);border-radius:12px;background:#fff;color:#6b5f86;font:600 13px var(--aw-body)}.sortw select{border:0!important;box-shadow:none!important;background:transparent;min-height:38px!important;font-weight:700;color:#2F2752;padding-right:6px;cursor:pointer}
@@ -542,11 +550,11 @@ body[data-view=leads] #side .sfoot{animation:none}
 <div class="rgrid" id="rgrid"></div></div>
 </div></section></div>
 
-<div class="stick" id="stick"><section class="dash" id="vsearch"><div class="w"><div class="search"><label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search by project title, code, product, company, state or city" autocomplete="off"></label><button class="btn gold" id="qgo" type="button">Search</button></div></div></section><div class="w sbar"><div class="bar"><h2><span id="cnt">0</span> project leads found<small id="busy" role="status" aria-live="polite"></small></h2>
+<div class="stick" id="stick"><section class="dash" id="vsearch"><div class="w"><div class="search"><label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search by project title, code, product, company, state or city" autocomplete="off"></label><button class="btn gold" id="qgo" type="button">Search</button></div></div></section><div class="w sbar"><div class="bar"><div class="pcounts" id="pcounts" role="group" aria-label="Number of projects by type"><button type="button" data-pc="all" class=on><span>Total Projects</span><b id="pc-all">0</b></button><button type="button" data-pc="Industrial"><span>Industrial</span><b id="pc-Industrial">0</b></button><button type="button" data-pc="Residential"><span>Residential</span><b id="pc-Residential">0</b></button><button type="button" data-pc="Commercial"><span>Commercial</span><b id="pc-Commercial">0</b></button><span id="cnt" hidden>0</span><small id="busy" role="status" aria-live="polite"></small></div>
 <div class="tools"><div class="fwrap"><button class="btn tb" id="fbtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="fpanel"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filter<span class="fcnt" id="fcnt" hidden>0</span></button>
 <div class="fpanel" id="fpanel" role="dialog" aria-label="Filters" hidden><div class="fph"><h3>Filters</h3><button class="link" id="reset" type="button">Reset all</button><button class="fpx" id="fpx" type="button" aria-label="Close filters">✕</button></div><div id="filters"></div><div class="fpf"><button class="btn gold" id="fdone" type="button">Show <span id="fres">0</span> leads</button></div></div></div>
 <label class="sortw"><span>Sort</span><select id="sort" aria-label="Sort projects"><option value="upd" selected>Updated: newest first</option><option value="old">Updated: oldest first</option><option value="hi">Cost: high to low</option><option value="lo">Cost: low to high</option><option value="az">Title: A to Z</option></select></label>
-<button class="btn tb" id="xbtn" type="button" hidden>Export to Excel</button><button class="btn tb" id="sbtn" type="button" hidden onclick="listDlg()">★ Shortlist</button><select id="per" aria-label="Projects per page"><option value="10" selected>10 per page</option><option value="25">25 per page</option><option value="50">50 per page</option></select></div></div>
+<button class="btn tb" id="xbtn" type="button" hidden>Export to Excel</button><button class="btn tb" id="sbtn" type="button" hidden onclick="listDlg()">★ Shortlist</button></div></div>
 </div></div>
 <div class="w layout" id="list">
 
@@ -555,7 +563,7 @@ body[data-view=leads] #side .sfoot{animation:none}
 <div class="opn" id="opn" hidden></div>
 <div class="chips" id="chips"></div>
 <div class="grid" id="grid"></div>
-<div class="pgbar" id="pgbar" hidden></div>
+<div class="pgrow"><div class="pgbar" id="pgbar" hidden></div><select id="per" aria-label="Projects per page"><option value="10" selected>10 per page</option><option value="25">25 per page</option><option value="50">50 per page</option></select></div>
 </main></div>
 <footer id="about" class="site"><div class="w">
 <div class="cols">
@@ -726,6 +734,11 @@ function params(){const sv=$("sort").value,d={"15":15,"30":30,"90":90,"180":180}
 const rpc=(b,signal)=>CS.rest("rpc/portal_query",{method:"POST",body:{p:b},signal});
 const BASE={q:"",sort:"upd",days:null,source:[],industry:[],state:[],city:[],status:[],cost:[],category:[]};
 function busy(on,txt){$("grid").classList.toggle("busy",on&&!!$("grid").querySelector(".tile"));$("busy").textContent=on?(txt||"Updating…"):"";$("list").setAttribute("aria-busy",on)}
+const PCAT={Industrial:["Industrial"],Residential:["Residential","Residential & Commercial"],Commercial:["Commercial","Residential & Commercial"]};
+function pcOn(){const sel=[...SEL.category].sort().join("|");document.querySelectorAll("[data-pc]").forEach(b=>{const k=b.dataset.pc,on=k==="all"?!sel:sel===[...PCAT[k]].sort().join("|");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
+function pcNums(f){const c=f.category||{};for(const k in PCAT)$("pc-"+k).textContent=PCAT[k].reduce((a,v)=>a+(+c[v]||0),0).toLocaleString("en-IN")}
+const pcTotal=n=>$("pc-all").textContent=(+n||0).toLocaleString("en-IN");
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(!b)return;SEL.category.clear();(PCAT[b.dataset.pc]||[]).forEach(v=>SEL.category.add(v));document.querySelectorAll('#filters input[data-k="category"]').forEach(i=>i.checked=SEL.category.has(i.value.replace(/&amp;/g,"&")));PG=1;render()});
 function fillCounts(f){document.querySelectorAll("[data-n]").forEach(e=>{const [k,v]=e.dataset.n.split("|");e.textContent=(f[k]||{})[v.replace(/&amp;/g,"&")]||0})}
 async function srvInit(){SRV.on=true;CFG.forEach(c=>SEL[c[0]].clear());SRV.pages=new Map();SRV.byId=new Map();SRV.facets=new Map();
  $("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><h3>Loading your project leads…</h3><p>Fetching the latest projects in your plan.</p></div>';
@@ -761,13 +774,14 @@ async function renderSrv(){
  const total=pg.total||0,pages=Math.max(1,Math.ceil(total/PER));
  if(PG>pages){PG=pages;return renderSrv()}
  busy(false);
- $("cnt").textContent=total;$("xbtn").disabled=!total;NAV.total=total;NAV.rows=pg.rows;
+ pcOn();$("cnt").textContent=total;$("xbtn").disabled=!total;NAV.total=total;NAV.rows=pg.rows;
  $("grid").innerHTML=total?pg.rows.map((r,i)=>tile(r,i)).join(""):`<div class="empty" style="grid-column:1/-1"><h3>No matching projects</h3><p>Try a different keyword or remove a few filters.</p><button class="btn gold" onclick="resetAll()">Reset Filters</button></div>`;
  const ch=[];CFG.forEach(([k])=>SEL[k].forEach(v=>ch.push(`<button class="chip" data-k="${k}" data-v="${esc(v)}">${esc(v)} ✕</button>`)));
  $("chips").innerHTML=ch.join("");shown=new Set(pg.rows.map(r=>r.code));pgbar(total,pages);
  /* warm the next page so "Next" is instant, then fetch the filter counts; the list never waits for either */
  if(PG<pages)fetchPage(par,PG+1,PER).catch(()=>{});
- facetsFor(par).then(f=>{if(my===SRV.req)fillCounts(f)}).catch(()=>{})}
+ facetsFor(par).then(f=>{if(my!==SRV.req)return;fillCounts(f);pcNums(f);if(!par.category.length)return pcTotal(f.total);
+  return facetsFor({...par,category:[]}).then(a=>{if(my===SRV.req)pcTotal(a.total)})}).catch(()=>{})}
 $("auth").addEventListener("click",()=>{if(sess||CS.session()){sess=null;CS.out();try{sessionStorage.removeItem(SK)}catch(e){}}location.href="../login.html"});
 $("lc").addEventListener("click",()=>$("ldlg").close());
 $("lfg").addEventListener("click",async e=>{e.preventDefault();const id=$("le").value.trim();if(!/^\S+@\S+\.\S+$/.test(id)){$("lee").textContent="Enter your email address first.";return}
@@ -831,6 +845,7 @@ function render(){
   for(const p of P){if(!baseOk(p,st))continue;const m=CFG.map(([k])=>!SEL[k].size||[].concat(val(p,k)).some(v=>SEL[k].has(v)));
    CFG.forEach(([k],i)=>{if(m.every((x,j)=>j===i||x))for(const v of new Set([].concat(val(p,k))))cnt[k][v]=(cnt[k][v]||0)+1})}
   fillCounts(cnt);
+  {const cs=[...SEL.category];SEL.category.clear();pcNums(cnt);pcTotal(P.filter(p=>match(p,null,st)).length);cs.forEach(v=>SEL.category.add(v));pcOn()}
   const ch=[];CFG.forEach(([k])=>SEL[k].forEach(v=>ch.push(`<button class="chip" data-k="${k}" data-v="${esc(v)}">${esc(v)} ✕</button>`)));
   $("chips").innerHTML=ch.join("");shown=new Set(rows.map(p=>p.code));
   pgbar(L.length,pages);
