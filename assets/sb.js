@@ -51,6 +51,9 @@
    const w=async()=>{for(;;){const k=next++;if(k>=n)return;parts[k]=await blk(k)}};await Promise.all(Array.from({length:conc||6},w));
    last=parts[parts.length-1]||[];let k=n;while(last.length===1000){last=await blk(k);parts[k]=last;k++}
    return parts.flat()},
+  /* one page of a table, with the total number of matching rows */
+  async page(path,from,size){const h=await H();h['Range-Unit']='items';h.Range=from+'-'+(from+size-1);h.Prefer='count=exact';const r=await fetch(URL_+'/rest/v1/'+path,{headers:h});
+   const m=/\/(\d+)$/.exec(r.headers.get('Content-Range')||''),total=m?+m[1]:0;if(r.status===416)return{rows:[],total};if(!r.ok)throw await fail(r);return{rows:await r.json(),total}},
   url:URL_,
   async fn(body){const r=await fetch(URL_+'/functions/v1/admin-customers',{method:'POST',headers:await H(),body:JSON.stringify(body)});if(!r.ok)throw await fail(r);return r.json()}
  }};
