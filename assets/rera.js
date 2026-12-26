@@ -147,15 +147,16 @@ function detail(p,opts={}){const r=p.rera||{},pr=r.promoter||{},F=opts.format||A
 // ---- list card ----
 const CARD={rupee:'M6 4h12M6 9h12M14 20 7 13h2a4 4 0 0 0 0-9',area:'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6',build:'M5 3h14v18H5zM9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1',pin:P.pin,city:'M4 21V8l6-3v16M10 21V3l10 4v14M3 21h18M14 10h2M14 14h2',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',chev:'m9 6 6 6-6 6',star:P.star,lock:'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3'};
 const ci=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CARD[n]}"/></svg>`;
-/* o: {attrs, cls, star: true|false|null, locked, opened, extra (html after the tags), format} */
+/* o: {attrs, cls, star: true|false|null, locked, opened, extra (html after the category), format}
+   One short row per project: only details that nearly every RERA project has. */
 function card(p,o={}){const r=p.rera||{},F=o.format||AWFormat.get('rera'),show={};F.fields.forEach(f=>show[f.k]=f.show);
- const company=show.company?(r.promoter||{}).name:'',tag=show.cat?(p.ptag||r.category||p.category):'',area=show.area?(p.area||r.area):0,units=show.units?(p.units||r.units):0;
- const blocks=show.blocks&&/^\d+$/.test(r.blocks||'')?+r.blocks:0,approved=show.approved?(p.appr||r.approved):'',city=p.city||r.district;
- const col=(icon,label,v,cls='')=>v?`<div class="rc-c ${cls}"><small>${ci(icon)}${label}</small><b title="${esc(v)}">${esc(v)}</b></div>`:`<div class="rc-c ${cls} rc-blank"></div>`;
- const cost=+p.cost||0,w=Math.max(6,Math.min(100,Math.log10(1+cost)/Math.log10(5001)*100));
- return`<div class="rc ${o.cls||''}" ${o.attrs||''}><div class="rc-t"><h3 title="${esc(p.title)}">${esc(p.title)}</h3>${company?`<div class="rc-co">${ci('build')}<span>${esc(company)}</span></div>`:''}<div class="rc-tags">${tag?`<span class="rc-tag">${esc(tag)}</span>`:''}${o.locked?`<span class="rc-tag lock lkc">${ci('lock')}Tap to open</span>`:o.opened?'<span class="rc-tag open opd">Opened ✓</span>':''}${o.extra||''}</div></div>
-<div class="rc-g">${cost?`<div class="rc-v"><small>${ci('rupee')}Cost${cost>5000?'<em>CHECK</em>':''}</small><b>₹${cost.toLocaleString('en-IN')} Cr</b><span><i style="width:${w.toFixed(0)}%"></i></span></div>`:'<div class="rc-v rc-blank"></div>'}${col('area','Area',area?Math.round(area).toLocaleString('en-IN')+' sq m':'')}${units?col('build','Units',units.toLocaleString('en-IN')):col('build','Blocks',blocks?blocks.toLocaleString('en-IN'):'')}${col('pin','State',p.state)}${col('city','City',city)}${col('cal','Approved',day(approved))}
-<div class="rc-a">${o.star==null?'':`<button type="button" class="rc-star${o.star?' on':''}" data-rcstar="${esc(p.id)}" aria-pressed="${!!o.star}" aria-label="Shortlist this project">${ci('star')}</button>`}<span class="rc-go">${ci('chev')}</span></div></div></div>`}
+ const tag=show.cat?(p.ptag||r.category||p.category):'',area=show.area?(p.area||r.area):0,blocks=show.blocks?String(r.blocks||p.units||r.units||''):'',city=p.city||r.district;
+ const phone=o.locked?'':(seenContacts(r,show).flatMap(c=>c.phones)[0]||''),d=phone.replace(/\D/g,''),mob=d.length===10&&/^[6-9]/.test(d);
+ const col=(label,v,cls='')=>`<div class="rc-c ${cls}"><small>${label}</small><b title="${esc(v)}">${v?esc(v):'–'}</b></div>`;
+ return`<div class="rc ${o.cls||''}" ${o.attrs||''}><div class="rc-t"><h3 title="${esc(p.title)}">${esc(p.title)}</h3><div class="rc-tags">${tag?`<span class="rc-tag" title="${esc(tag)}">${esc(tag)}</span>`:''}${o.locked?`<span class="rc-tag lock lkc">${ci('lock')}Tap to open</span>`:o.opened?'<span class="rc-tag open opd">Opened ✓</span>':''}${o.extra||''}</div></div>
+${col('Project ID',show.code?p.code:'')}${col('Sector',show.sector?r.sector:'')}${col('Area',area?Math.round(area).toLocaleString('en-IN')+' sq m':'')}${col('Block / Flat / Units',blocks,'rc-bl')}${col('State',show.state?p.state:'')}${col('City',city)}
+<div class="rc-c rc-ph">${phone?`<div><small>Mobile</small><b>${esc(mob?d.slice(0,5)+' '+d.slice(5):phone)}</b></div><a class="rc-call" href="tel:${mob?'+91'+d:esc(phone.replace(/[^\d+]/g,''))}" onclick="event.stopPropagation()" aria-label="Call ${esc(phone)}" title="Call">${ic('ph')}</a>`:'<div><small>Mobile</small><b>–</b></div>'}</div>
+<div class="rc-a">${o.star==null?'':`<button type="button" class="rc-star${o.star?' on':''}" data-rcstar="${esc(p.id)}" aria-pressed="${!!o.star}" aria-label="Shortlist this project">${ci('star')}</button>`}<span class="rc-go">${ci('chev')}</span></div></div>`}
 /* one click handler for the view; on = {prev, next, star, close, open} */
 function bind(root,on){root.onclick=e=>{const b=e.target.closest('[data-rr]');if(!b)return;const k=b.dataset.rr;
  if(k==='copy'){navigator.clipboard?.writeText(b.dataset.v).then(()=>{b.classList.add('done');setTimeout(()=>b.classList.remove('done'),1200)});return}
@@ -199,31 +200,26 @@ const css=`
 dialog.rr-wide{width:min(1240px,96vw);max-width:96vw;padding:0;background:#faf7f2;border:0;border-radius:22px}dialog.rr-wide>.in{padding:0}.tile .cell.val b{font-size:15px}
 @media(max-width:1100px){.rr-cols.n3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rr-cols.n3>.rr-side:last-child{grid-column:1/-1}}
 @media(max-width:760px){.rr{padding:12px}.rr h2{font-size:22px}.rr-cols,.rr-cols.n3,.rr-cols.n2{grid-template-columns:minmax(0,1fr)}.rr-cols.n3>.rr-side:last-child{grid-column:auto}.rr-stat{padding:9px}.rr-stat b{font-size:15px}}
-.rc{container-type:inline-size;position:relative;background:#fff;color:#322b4d;border:1px solid #ece6dc;border-radius:16px;padding:16px 16px 16px 28px;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(50,43,77,.03);transition:box-shadow .15s,transform .15s,border-color .15s;min-width:0}
-.rc::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:5px;background:#ac7529;border-radius:0 4px 4px 0}
-.rc:hover,.rc:focus-visible{box-shadow:0 6px 18px rgba(50,43,77,.1);border-color:#e3d8c6;transform:translateY(-1px)}
+.rc{position:relative;background:#fff;color:#322b4d;border:1px solid #ece6dc;border-radius:12px;text-align:left;cursor:pointer;min-width:0;display:grid;transition:box-shadow .15s,border-color .15s}
+.rc::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;background:#ac7529;border-radius:0 4px 4px 0}
+.rc:hover,.rc:focus-visible{box-shadow:0 4px 14px rgba(50,43,77,.1);border-color:#e3c99c}
 .rc:focus-visible{outline:3px solid #7a6bd6;outline-offset:2px}
 .rc svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.rc h3{margin:0 0 4px;font-family:inherit;font-size:17px;font-weight:700;line-height:1.35;color:#322b4d;overflow-wrap:anywhere}
-.rc-co{display:flex;align-items:center;gap:6px;color:#5d5873;font-size:13px;margin-bottom:8px;min-width:0}.rc-co span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rc-co svg{color:#8f8aa3}
-.rc-tags{display:flex;flex-wrap:wrap;gap:6px}
-.rc-tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700;background:#fbf0dc;color:#9a6c2b}
-.rc-tag.lock{background:#f0eef4;color:#5d5873}.rc-tag.open{background:#e3f4ec;color:#2f8f6b}
-.rc-g{display:grid;grid-template-columns:170px repeat(5,minmax(0,1fr)) 80px;align-items:stretch;margin-top:12px}
-.rc-c{padding:2px 14px;border-left:1px solid #ece6dc;min-width:0;display:flex;flex-direction:column;justify-content:center}
-.rc-c.rc-blank,.rc-v.rc-blank{visibility:hidden}
-.rc small{display:flex;align-items:center;gap:6px;font-size:11.5px;letter-spacing:.08em;font-weight:700;color:#9a93ad;text-transform:uppercase;margin-bottom:6px;white-space:nowrap}
-.rc small svg{color:#ac7529;width:12px;height:12px}
-.rc-c b{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rc-v{background:#fdf2e0;border:1px solid #efd3a6;border-radius:10px;padding:9px 14px;margin-right:12px;min-width:0}
-.rc-v small em{font-style:normal;color:#c2453d;margin-left:2px}
-.rc-v b{display:block;font-size:18px;font-weight:800;color:#ac7529;white-space:nowrap}
-.rc-v span{display:block;height:4px;background:#f1e2c8;border-radius:4px;margin-top:6px;overflow:hidden}.rc-v span i{display:block;height:100%;background:#ac7529;border-radius:4px}
-.rc-a{display:flex;align-items:center;justify-content:flex-end;gap:6px}
-.rc-star,.rc-go{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:0;padding:0;background:#f4effa;color:#322b4d}
+.rc-t{min-width:0}
+.rc h3{margin:0 0 3px;font-family:inherit;font-size:14px;font-weight:700;line-height:1.25;color:#322b4d;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.rc-tags{display:flex;gap:5px;min-width:0}.rc-tag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rc-tag{display:inline-block;align-items:center;gap:4px;border-radius:999px;padding:0 9px;font-size:11.5px;line-height:19px;font-weight:700;background:#fbf0dc;color:#8a5f23}
+.rc-tag.lock{background:#f0eef4;color:#5d5873}.rc-tag.open{background:#e3f4ec;color:#2f8f6b}.rc-tag svg{width:11px;height:11px}
+.rc-c{min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:1px solid #e6dfd2;padding:0 7px}
+.rc small{display:block;white-space:nowrap;font-size:10px;letter-spacing:.04em;font-weight:700;color:#9a93ad;text-transform:uppercase;line-height:1.5}
+.rc-c b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc .rc-ph{flex-direction:row;justify-content:flex-start;align-items:center;gap:6px}.rc-ph>div{min-width:0}.rc .rc-call{width:30px;height:30px;border-radius:9px;background:#2f2752;color:#fff;display:grid;place-items:center;flex:none;margin-left:auto}.rc .rc-call:hover{background:#ac7529}
+.rc-a{display:flex;align-items:center;justify-content:flex-end;gap:2px}
+.rc-star,.rc-go{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:0;padding:0;background:#f4effa;color:#322b4d}
 .rc-star{background:transparent;color:#b9b0ca;cursor:pointer}.rc-star:hover{background:#fdf2e0;color:#ac7529}.rc-star.on{color:#ac7529}.rc-star.on path{fill:currentColor}
-@container (max-width:820px){.rc-g{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}.rc-v{margin:0 8px 0 0}.rc-a{grid-column:1/-1;justify-content:flex-end}}
-@container (max-width:480px){.rc-g{grid-template-columns:repeat(2,minmax(0,1fr))}.rc-c{border-left:0;padding:2px 6px}.rc-c.rc-blank,.rc-v.rc-blank{display:none}.rc-a{justify-content:flex-start}}`;
+.rc{grid-template-columns:minmax(122px,1fr) 106px 96px 98px 132px 136px 102px 142px 60px;column-gap:0;align-items:center;padding:8px 10px 8px 18px}
+@media(max-width:1360px){.rc{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:6px}.rc-t+.rc-c,.rc-c:nth-of-type(6){border-left:0;padding-left:0}.rc-t{grid-column:1/-1;padding-right:70px}.rc h3{white-space:normal}.rc-a{position:absolute;top:8px;right:8px}}
+@media(max-width:600px){.rc{grid-template-columns:repeat(3,minmax(0,1fr))}.rc-c:nth-of-type(6){border-left:1px solid #e6dfd2;padding-left:8px}.rc-c:nth-of-type(5),.rc-c:nth-of-type(8){border-left:0;padding-left:0}.rc-ph{grid-column:span 2}.rc .rc-call{margin-left:8px}.rc small{letter-spacing:.03em}}`;
 if(typeof document!=='undefined'){const s=document.createElement('style');s.textContent=css;document.head.append(s)}
 window.AWRera={HEAD,parse,keep,detail,card,bind,catOf,statusOf,seenContacts,seenEngineers,contactText};
 })();
