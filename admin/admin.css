@@ -301,3 +301,15 @@ dialog::backdrop{background:var(--aw-scrim)}
 #nav a.on .i,.ni.on svg{color:#fff}
 #nav a .nb,.ni .nb{background:#AC7529;color:#fff}#nav a.on .nb,.ni.on .nb{background:#fff;color:#2F2752}
 .site,.ni.back{color:rgba(255,255,255,.82);border-top:1px solid rgba(255,255,255,.12)}.site:hover,.ni.back:hover{background:rgba(255,255,255,.09);color:#fff}
+
+/* Settings > Lead format */
+#lf{display:grid;gap:14px;justify-items:start}#lf .row{flex-wrap:wrap}
+.lfbox{justify-self:stretch;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px;justify-items:start;min-width:0}.lfbox h4{margin:0}
+.lfbh,.lfr{justify-self:stretch;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;min-width:0}
+.lfbh{background:var(--soft);border-radius:10px;padding:10px}
+.lfr{border-top:1px solid var(--line);padding-top:10px}.lfr.off input,.lfr.off select{opacity:.55}
+.lfc{display:grid;gap:3px;flex:1 1 150px;min-width:0}.lfc>span{font-size:11.5px;font-weight:700}.lfc input,.lfc select{width:100%;min-width:0}.lfc.sm{flex:0 1 130px}.lfc.grow{flex:2 1 200px}
+.lfnote{font-size:12.5px;align-self:center;opacity:.7}.lfshow{margin:0 0 6px}.lfb{display:flex;gap:6px;margin-left:auto}
+.lfsave{justify-self:stretch;position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 0;display:flex;gap:12px;justify-content:flex-end;align-items:center}
+.lfh{margin:4px 0 10px;font-size:16px}
+@media (max-width:700px){.lfc,.lfc.sm,.lfc.grow{flex:1 1 100%}}
