@@ -2,7 +2,7 @@
    projects in the signed-in customer's own plan. Uses the portal page's helpers (sess, CS, esc, dt, makeXlsx …). */
 window.AWDash=(function(){
  const {TYPES,COL,num,money,short,none,card,stacked,bars,donut,columns}=AWChart;
- const STAGES=["Upcoming","Planning","Under Construction","Completed"],STC=["#5546A0","#C08627","#8C7BD6","#8A4B16"];
+ const STAGES=["Upcoming","Planning","Under Construction","Completed"],STC=["#2F2752","#AC7529","#7C72AE","#DDB679"];
  const BANDS=["Under 10","10–50","50–100","100–500","500–1,000","1,000+","Not given"];
  const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
  const cache=new Map();let pick="",group="all",data=null,seq=0,owner=null;
@@ -50,14 +50,14 @@ window.AWDash=(function(){
   card(`Leads by ${area}`,`Top ${top.length} of ${num(d.areas.length)}${d.areas.length===100?"+":""}, split by project type`+(d.area_missing?` · ${num(d.area_missing)} leads have no ${area} recorded`:""),stacked(top,(r,x)=>x==="Not classified"?"":act({kind:area,value:r.name,type:x||main(r.types)})),"loc",2)+
   card("By project type","Share of your leads",donut(types.map(x=>[x,d.types[x].n,COL[x],x==="Not classified"?"":act({kind:"type",value:x,type:x})])),"cat")+
   card("By project stage","Where the projects stand today",donut(stage),"status")+
-  card(`Project value by ${area}`,"Total ₹ Cr, biggest first",bars([...d.areas].sort((a,b)=>b.value-a.value).filter(a=>a.value).slice(0,8).map(a=>[a.name,a.value,act({kind:area,value:a.name,type:main(a.types)})]),money,"#5546A0"),"loc value")+
+  card(`Project value by ${area}`,"Total ₹ Cr, biggest first",bars([...d.areas].sort((a,b)=>b.value-a.value).filter(a=>a.value).slice(0,8).map(a=>[a.name,a.value,act({kind:area,value:a.name,type:main(a.types)})]),money,"#2F2752"),"loc value")+
   card("Project stage by type","Which kind of project is at which stage",stacked(STAGES.filter(s=>d.status[s]).map(s=>({name:s,types:d.status[s],total:Object.values(d.status[s]).reduce((a,b)=>a+b,0)})),(r,x)=>x==="Not classified"?"":act({kind:"status",value:r.name,type:x||main(r.types)})),"status cat")+
-  card("Project value ranges","Number of projects in each size (₹ Cr)",columns(BANDS.map(b=>[b,+d.bands[b]||0]),"#5546A0"),"value",2)+
-  card("Value by project type","Total ₹ Cr",bars(types.filter(x=>d.types[x].value).map(x=>[x,d.types[x].value]),money,"#C08627"),"value cat")+
-  card("Leads added each month","New leads in your plan, last 12 months",columns(months,"#C08627"),"time",2)+
-  card("Expected completion","Projects by the year they are due",columns(done,"#8C7BD6"),"time")+
-  (d.industries.length?card("Top industries","Industries with the most leads",bars(d.industries.map(([n,v])=>[n.split("›").pop().trim(),v,act({kind:"industry",value:n,type:"Industrial"})]),num,"#5546A0"),"cat",d.promoters.length?"h":3):"")+
-  (d.promoters.length?card("Most active developers","Developers with the most projects",bars(d.promoters,num,"#8A4B16"),"cat",d.industries.length?"h":3):"")+
+  card("Project value ranges","Number of projects in each size (₹ Cr)",columns(BANDS.map(b=>[b,+d.bands[b]||0]),"#2F2752"),"value",2)+
+  card("Value by project type","Total ₹ Cr",bars(types.filter(x=>d.types[x].value).map(x=>[x,d.types[x].value]),money,"#AC7529"),"value cat")+
+  card("Leads added each month","New leads in your plan, last 12 months",columns(months,"#AC7529"),"time",2)+
+  card("Expected completion","Projects by the year they are due",columns(done,"#7C72AE"),"time")+
+  (d.industries.length?card("Top industries","Industries with the most leads",bars(d.industries.map(([n,v])=>[n.split("›").pop().trim(),v,act({kind:"industry",value:n,type:"Industrial"})]),num,"#2F2752"),"cat",d.promoters.length?"h":3):"")+
+  (d.promoters.length?card("Most active developers","Developers with the most projects",bars(d.promoters,num,"#6E4712"),"cat",d.industries.length?"h":3):"")+
   card("Latest project leads","Newest first",leads(d.latest,r=>r.added?dt(r.added):""),"time loc","h")+
   card("Biggest projects","Highest project value",leads(d.biggest,r=>money(r.value)),"value","h")+
   card(`Summary report by ${area}`,"Leads and value for each "+area+(d.value_skipped?` · ${d.value_skipped} project value(s) look wrong and are left out of value totals`:""),
