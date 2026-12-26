@@ -584,12 +584,12 @@ const P=[];
 const SRV={on:false,ready:false,opts:null,pages:new Map(),byId:new Map(),facets:new Map(),req:0,ctl:null,fctl:null};
 const dt=s=>new Date(s).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
 const COST=[["Under ₹100 Cr",c=>c>0&&c<100],["₹100 – 500 Cr",c=>c>=100&&c<500],["₹500 – 1,000 Cr",c=>c>=500&&c<1000],["Above ₹1,000 Cr",c=>c>=1000],["Not given",c=>!c]];
-const CFG=[["source","Project Type",0],["category","Project Category",0],["industry","Industry",0],["state","State",0],["city","City",0],["cost","Project Cost",0],["status","Project Status",0]];
+const CFG=[["category","Project Category",0],["industry","Industry",0],["state","State",0],["city","City",0],["cost","Project Cost",0],["status","Project Status",0]];
 const SEL={};CFG.forEach(c=>SEL[c[0]]=new Set());
 const $=id=>document.getElementById(id);
 const fmt=c=>c?"₹"+(+c).toLocaleString("en-IN")+" Cr":"–";
 const esc=s=>s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
-const val=(p,k)=>k==="source"?(p.src==="rera"?"RERA":"Projects"):k==="cost"?(COST.find(x=>x[1](+p.cost||0))||COST[0])[0]:k==="category"?(p.cats||[]):k==="industry"?(p.industry||""):p[k];
+const val=(p,k)=>k==="cost"?(COST.find(x=>x[1](+p.cost||0))||COST[0])[0]:k==="category"?(p.cats||[]):k==="industry"?(p.industry||""):p[k];
 const STAT=["Upcoming","Planning","Under Construction","Completed"];
 function opts(k){if(k==="cost")return COST.map(x=>x[0]);
  const raw=SRV.on?Object.keys((SRV.opts||{})[k]||{}):P.flatMap(p=>[].concat(val(p,k)));
@@ -597,7 +597,7 @@ function opts(k){if(k==="cost")return COST.map(x=>x[0]);
  return k==="status"?[...STAT,...r.filter(v=>!STAT.includes(v))]:r}
 const SRCH={industry:"Search industry…",state:"Search state…",city:"Search city…"};
 function buildFilters(){
-  $("filters").innerHTML=CFG.map(([k,l,o])=>`<details data-fk="${k}"${k==="source"&&opts(k).length<2?" hidden":""}><summary>${l}</summary>${SRCH[k]?`<input type="search" class="osearch" data-os="${k}" placeholder="${SRCH[k]}" autocomplete="off" aria-label="${SRCH[k].replace("…","")}">`:""}<div class="opts">${opts(k).map(v=>`<label class="opt"><input type="checkbox" data-k="${k}" value="${esc(v)}"><span>${esc(v)}</span><span class="n" data-n="${k}|${esc(v)}"></span></label>`).join("")}<div class="onone" hidden>No match</div></div></details>`).join("");
+  $("filters").innerHTML=CFG.map(([k,l,o])=>`<details data-fk="${k}"><summary>${l}</summary>${SRCH[k]?`<input type="search" class="osearch" data-os="${k}" placeholder="${SRCH[k]}" autocomplete="off" aria-label="${SRCH[k].replace("…","")}">`:""}<div class="opts">${opts(k).map(v=>`<label class="opt"><input type="checkbox" data-k="${k}" value="${esc(v)}"><span>${esc(v)}</span><span class="n" data-n="${k}|${esc(v)}"></span></label>`).join("")}<div class="onone" hidden>No match</div></div></details>`).join("");
 }
 $("filters").addEventListener("input",e=>{const t=e.target;if(!t.classList.contains("osearch"))return;const q=t.value.trim().toLowerCase(),box=t.nextElementSibling;let n=0;
   box.querySelectorAll(".opt").forEach(l=>{const ok=!q||l.textContent.toLowerCase().includes(q);l.style.display=ok?"":"none";if(ok)n++});
@@ -611,7 +611,7 @@ let MAXC=1;
 const isNew=p=>(Date.now()-Date.parse(p.upd))/864e5<=15,sc=p=>p.status.replace(/ /g,"-");
 const CI={"code": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 9h14M5 15h14M9 4 7 20M17 4l-2 16\"/></svg>", "val": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 5h10M7 9h10M7 13h4a4 4 0 0 0 0-4M7 13l6 7\"/></svg>", "state": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z\"/></svg>", "city": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 21V8l6-3v16M10 21h10V11l-6-2M14 14h2M14 17h2\"/></svg>", "date": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 5h14v15H5zM5 10h14M9 3v4M15 3v4\"/></svg>"};
 const cell=(l,v,x="",e="",k="")=>{const s=String(v==null?"":v).trim(),nil=!s||s==="-"||s==="–";return `<div class="cell ${x}${nil?" nil":""}"><small class="lbl">${CI[k]||""}${l}</small><b title="${esc(s)}">${nil?"—":esc(s)}</b>${e}</div>`};
-function tile(p,i){return `<div class="tile a-${sc(p)}${shown.has(p.code)?"":" fresh"}${p.locked?" lk":""}" data-id="${esc(p.id)}" style="--i:${Math.min(i,10)}" role="button" tabindex="0" aria-label="Open details: ${esc(p.title)}" onclick="openLead('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLead('${p.id}')}"><div class="tt"><div class="tmain"><h3 title="${esc(p.title)}">${esc(p.title)}</h3><div class="tmeta"><span class="badge s-${sc(p)}">${p.status}</span>${isNew(p)?'<span class="new">Project update</span>':""}${p.src==="rera"?'<span class="new">RERA</span>':""}${p.locked?'<span class="lkc">'+ic("lock")+' Tap to open</span>':p.opened?'<span class="opd">Opened ✓</span>':""}</div></div></div><div class="cells">${cell("Project Code",p.code,"",'',"code")}${cell("Value",fmt(p.cost),"val",`<div class="vb"><i style="--w:${Math.max(6,Math.round(p.cost/MAXC*100))}%"></i></div>`,"val")}${cell("State",p.state,"","","state")}${cell("City",p.city,"","","city")}${cell("Updated Date",dt(p.upd),"","","date")}</div><span class="tgo" aria-hidden="true">${ic("chev")}</span></div>`}
+function tile(p,i){return `<div class="tile a-${sc(p)}${shown.has(p.code)?"":" fresh"}${p.locked?" lk":""}" data-id="${esc(p.id)}" style="--i:${Math.min(i,10)}" role="button" tabindex="0" aria-label="Open details: ${esc(p.title)}" onclick="openLead('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLead('${p.id}')}"><div class="tt"><div class="tmain"><h3 title="${esc(p.title)}">${esc(p.title)}</h3><div class="tmeta">${p.locked?'<span class="lkc">'+ic("lock")+' Tap to open</span>':p.opened?'<span class="opd">Opened ✓</span>':""}</div></div></div><div class="cells">${cell("Project Code",p.code,"",'',"code")}${cell("Value",fmt(p.cost),"val",`<div class="vb"><i style="--w:${Math.max(6,Math.round(p.cost/MAXC*100))}%"></i></div>`,"val")}${cell("State",p.state,"","","state")}${cell("City",p.city,"","","city")}${cell("Updated Date",dt(p.upd),"","","date")}</div><span class="tgo" aria-hidden="true">${ic("chev")}</span></div>`}
 const LK=id=>SRV.byId.get(id)||P.find(x=>x.id===id);
 /* ---- RERA detail view, previous / next and shortlist ---- */
 const starKey=()=>"aw_star_"+((sess&&sess.id)||"");
@@ -717,7 +717,7 @@ function planUI(){const el=$("plan"),pl=sess&&(sess.plan||(sess.end?{type:sess.t
   (tr?`<span class="opc" id="opc2"></span><a class="rn" href="../plans.html">Subscribe</a>`:warn?`<a class="rn" href="../plans.html">Renew</a>`:"");openUI()}
 const normRow=l=>({...l,cost:+l.cost||0,cats:l.cats||(l.category?[l.category]:[])});
 function params(){const sv=$("sort").value,d={"15":15,"30":30,"90":90,"180":180}[sv];
- return{q:$("q").value.trim(),sort:["hi","lo","old","az"].includes(sv)?sv:"upd",days:d||null,source:[...SEL.source].sort(),industry:[...SEL.industry].sort(),state:[...SEL.state].sort(),city:[...SEL.city].sort(),status:[...SEL.status].sort(),cost:[...SEL.cost].sort(),category:[...SEL.category].sort()}}
+ return{q:$("q").value.trim(),sort:["hi","lo","old","az"].includes(sv)?sv:"upd",days:d||null,industry:[...SEL.industry].sort(),state:[...SEL.state].sort(),city:[...SEL.city].sort(),status:[...SEL.status].sort(),cost:[...SEL.cost].sort(),category:[...SEL.category].sort()}}
 const rpc=(b,signal)=>CS.rest("rpc/portal_query",{method:"POST",body:{p:b},signal});
 const BASE={q:"",sort:"upd",days:null,source:[],industry:[],state:[],city:[],status:[],cost:[],category:[]};
 function busy(on,txt){$("grid").classList.toggle("busy",on&&!!$("grid").querySelector(".tile"));$("busy").textContent=on?(txt||"Updating…"):"";$("list").setAttribute("aria-busy",on)}
