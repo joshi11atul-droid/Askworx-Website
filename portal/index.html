@@ -583,8 +583,8 @@ body[data-view=leads] #side .sfoot{animation:none}
 
 <script src="../data/customers.js"></script>
 <script src="../assets/sb.js?v=20261216"></script>
-<script src="../assets/leadformat.js?v=20261228"></script>
-<script src="../assets/rera.js?v=20261228"></script>
+<script src="../assets/leadformat.js?v=20261229"></script>
+<script src="../assets/rera.js?v=20261229"></script>
 <script>
 const IC={lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',chev:'<path d="m9 6 6 6-6 6"/>',hash:'<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>',inr:'<path d="M6 4h12M6 9h12M6 4c6 0 6 10 0 10l8 6"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',box:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',map:'<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/>',bld:'<path d="M4 21V5l8-2v18M12 9h8v12M7 9h2M7 13h2M7 17h2"/>',usr:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',ph:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
@@ -620,12 +620,16 @@ let MAXC=1;
 const isNew=p=>(Date.now()-Date.parse(p.upd))/864e5<=15,sc=p=>p.status.replace(/ /g,"-");
 const CI={"code": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 9h14M5 15h14M9 4 7 20M17 4l-2 16\"/></svg>", "val": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 5h10M7 9h10M7 13h4a4 4 0 0 0 0-4M7 13l6 7\"/></svg>", "state": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z\"/></svg>", "city": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 21V8l6-3v16M10 21h10V11l-6-2M14 14h2M14 17h2\"/></svg>", "date": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 5h14v15H5zM5 10h14M9 3v4M15 3v4\"/></svg>"};
 const cell=(l,v,x="",e="",k="")=>{const s=String(v==null?"":v).trim(),nil=!s||s==="-"||s==="–";return `<div class="cell ${x}${nil?" nil":""}"><small class="lbl">${CI[k]||""}${l}</small><b title="${esc(s)}">${nil?"—":esc(s)}</b>${e}</div>`};
-function tile(p,i){return `<div class="tile a-${sc(p)}${shown.has(p.code)?"":" fresh"}${p.locked?" lk":""}" data-id="${esc(p.id)}" style="--i:${Math.min(i,10)}" role="button" tabindex="0" aria-label="Open details: ${esc(p.title)}" onclick="openLead('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLead('${p.id}')}"><div class="tt"><div class="tmain"><h3 title="${esc(p.title)}">${esc(p.title)}</h3><div class="tmeta">${p.locked?'<span class="lkc">'+ic("lock")+' Tap to open</span>':p.opened?'<span class="opd">Opened ✓</span>':""}</div></div></div><div class="cells">${cell("Project Code",p.code,"",'',"code")}${cell("Value",fmt(p.cost),"val",`<div class="vb"><i style="--w:${Math.max(6,Math.round(p.cost/MAXC*100))}%"></i></div>`,"val")}${cell("State",p.state,"","","state")}${cell("City",p.city,"","","city")}${cell("Updated Date",dt(p.upd),"","","date")}</div><span class="tgo" aria-hidden="true">${ic("chev")}</span></div>`}
+function tile(p,i){if(p.src==="rera")return AWRera.card(p,{cls:(shown.has(p.code)?"":"fresh")+(p.locked?" lk":""),locked:!!p.locked,opened:!!p.opened,star:stars().some(x=>x.id===p.id),attrs:`data-id="${esc(p.id)}" role="button" tabindex="0" aria-label="Open details: ${esc(p.title)}"`});return `<div class="tile a-${sc(p)}${shown.has(p.code)?"":" fresh"}${p.locked?" lk":""}" data-id="${esc(p.id)}" style="--i:${Math.min(i,10)}" role="button" tabindex="0" aria-label="Open details: ${esc(p.title)}" onclick="openLead('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLead('${p.id}')}"><div class="tt"><div class="tmain"><h3 title="${esc(p.title)}">${esc(p.title)}</h3><div class="tmeta">${p.locked?'<span class="lkc">'+ic("lock")+' Tap to open</span>':p.opened?'<span class="opd">Opened ✓</span>':""}</div></div></div><div class="cells">${cell("Project Code",p.code,"",'',"code")}${cell("Value",fmt(p.cost),"val",`<div class="vb"><i style="--w:${Math.max(6,Math.round(p.cost/MAXC*100))}%"></i></div>`,"val")}${cell("State",p.state,"","","state")}${cell("City",p.city,"","","city")}${cell("Updated Date",dt(p.upd),"","","date")}</div><span class="tgo" aria-hidden="true">${ic("chev")}</span></div>`}
 const LK=id=>SRV.byId.get(id)||P.find(x=>x.id===id);
 /* ---- RERA detail view, previous / next and shortlist ---- */
 const starKey=()=>"aw_star_"+((sess&&sess.id)||"");
 const stars=()=>{try{return JSON.parse(localStorage.getItem(starKey())||"[]")}catch(e){return[]}};
 function toggleStar(p){const a=stars(),i=a.findIndex(x=>x.id===p.id);i<0?a.unshift({id:p.id,code:p.code,title:p.title,city:p.city,state:p.state}):a.splice(i,1);try{localStorage.setItem(starKey(),JSON.stringify(a))}catch(e){}starUI()}
+/* RERA cards: the star shortlists, anywhere else opens */
+$("grid").addEventListener("click",e=>{const c=e.target.closest(".rc");if(!c)return;const id=c.dataset.id,b=e.target.closest("[data-rcstar]");
+ if(!b)return openLead(id);const p=LK(id)||NAV.rows.find(x=>x.id===id);if(!p)return;toggleStar(p);const on=stars().some(x=>x.id===id);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+$("grid").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("rc")){e.preventDefault();openLead(e.target.dataset.id)}});
 function starUI(){const b=$("sbtn");if(!b)return;const n=stars().length;b.hidden=!sess||!n;b.textContent="★ Shortlist ("+n+")"}
 /* position of a project in the list as it is filtered and sorted on screen */
 const NAV={i:-1,total:0,rows:[]};
@@ -665,7 +669,7 @@ async function openLead(c,keep){
     if(!r||!r.ok){if(r&&r.reason==="limit"){sess.open={used:r.used,limit:r.limit};openUI();limitDlg()}else{$("dbody").innerHTML='<div class="lmt"><h3>Could not open this lead</h3><p>Please try again.</p><div class="la"><button type="button" class="btn gold" onclick="$(\'dlg\').close()">OK</button></div></div>';if(!$("dlg").open)$("dlg").showModal()}return}
     Object.assign(p,normRow(r.data||{}),{locked:false,opened:true});delete p.locked;
     if(r.trial)sess.open={used:r.used,limit:r.limit};openUI();
-    const t=document.querySelector('.tile[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(p.id)):p.id)+'"]');if(t){t.classList.remove("lk");const k=t.querySelector(".lkc");if(k)k.outerHTML='<span class="opd">Opened ✓</span>'}
+    const t=document.querySelector('#grid [data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(p.id)):p.id)+'"]');if(t){t.classList.remove("lk");const k=t.querySelector(".lkc");if(k)k.outerHTML='<span class="opd">Opened ✓</span>'}
    }catch(x){if(x&&x.status===401){srvFail(x)}else{$("dbody").innerHTML='<div class="lmt"><h3>Could not open this lead</h3><p>Please check your connection and try again.</p><div class="la"><button type="button" class="btn gold" onclick="$(\'dlg\').close()">OK</button></div></div>';if(!$("dlg").open)$("dlg").showModal()}return}
    finally{OPENING=false}
   }
@@ -733,7 +737,7 @@ function params(){const sv=$("sort").value,d={"15":15,"30":30,"90":90,"180":180}
  return{q:$("q").value.trim(),sort:["hi","lo","old","az"].includes(sv)?sv:"upd",days:d||null,industry:[...SEL.industry].sort(),state:[...SEL.state].sort(),city:[...SEL.city].sort(),status:[...SEL.status].sort(),cost:[...SEL.cost].sort(),category:[...SEL.category].sort()}}
 const rpc=(b,signal)=>CS.rest("rpc/portal_query",{method:"POST",body:{p:b},signal});
 const BASE={q:"",sort:"upd",days:null,source:[],industry:[],state:[],city:[],status:[],cost:[],category:[]};
-function busy(on,txt){$("grid").classList.toggle("busy",on&&!!$("grid").querySelector(".tile"));$("busy").textContent=on?(txt||"Updating…"):"";$("list").setAttribute("aria-busy",on)}
+function busy(on,txt){$("grid").classList.toggle("busy",on&&!!$("grid").querySelector(".tile,.rc"));$("busy").textContent=on?(txt||"Updating…"):"";$("list").setAttribute("aria-busy",on)}
 const PCAT={Industrial:["Industrial"],Residential:["Residential","Residential & Commercial"],Commercial:["Commercial","Residential & Commercial"]};
 function pcOn(){const sel=[...SEL.category].sort().join("|");document.querySelectorAll("[data-pc]").forEach(b=>{const k=b.dataset.pc,on=k==="all"?!sel:sel===[...PCAT[k]].sort().join("|");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
 function pcNums(f){const c=f.category||{};for(const k in PCAT)$("pc-"+k).textContent=PCAT[k].reduce((a,v)=>a+(+c[v]||0),0).toLocaleString("en-IN")}
@@ -765,7 +769,7 @@ async function renderSrv(){
  if(!p){
   if(SRV.ctl)SRV.ctl.abort();                 /* drop the request for the previous keystroke */
   const c=SRV.ctl=new AbortController();
-  if(!$("grid").querySelector(".tile"))$("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><h3>Loading…</h3></div>';
+  if(!$("grid").querySelector(".tile,.rc"))$("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><h3>Loading…</h3></div>';
   busy(true,par.q?"Searching…":"Updating…");
   p=fetchPage(par,PG,PER,c.signal)}
  else if(!p.done)busy(true,par.q?"Searching…":"Updating…");   /* same page already on its way: wait for it, never cancel it */
