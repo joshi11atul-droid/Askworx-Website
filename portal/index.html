@@ -546,7 +546,7 @@ body[data-view=leads] #side .sfoot{animation:none}
 <div class="tools"><div class="fwrap"><button class="btn tb" id="fbtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="fpanel"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filter<span class="fcnt" id="fcnt" hidden>0</span></button>
 <div class="fpanel" id="fpanel" role="dialog" aria-label="Filters" hidden><div class="fph"><h3>Filters</h3><button class="link" id="reset" type="button">Reset all</button><button class="fpx" id="fpx" type="button" aria-label="Close filters">✕</button></div><div id="filters"></div><div class="fpf"><button class="btn gold" id="fdone" type="button">Show <span id="fres">0</span> leads</button></div></div></div>
 <label class="sortw"><span>Sort</span><select id="sort" aria-label="Sort projects"><option value="upd" selected>Updated: newest first</option><option value="old">Updated: oldest first</option><option value="hi">Cost: high to low</option><option value="lo">Cost: low to high</option><option value="az">Title: A to Z</option></select></label>
-<button class="btn tb" id="xbtn" type="button" hidden>Export to Excel</button><select id="per" aria-label="Projects per page"><option value="10" selected>10 per page</option><option value="25">25 per page</option><option value="50">50 per page</option></select></div></div>
+<button class="btn tb" id="xbtn" type="button" hidden>Export to Excel</button><button class="btn tb" id="sbtn" type="button" hidden onclick="listDlg()">★ Shortlist</button><select id="per" aria-label="Projects per page"><option value="10" selected>10 per page</option><option value="25">25 per page</option><option value="50">50 per page</option></select></div></div>
 </div></div>
 <div class="w layout" id="list">
 
@@ -575,6 +575,7 @@ body[data-view=leads] #side .sfoot{animation:none}
 
 <script src="../data/customers.js"></script>
 <script src="../assets/sb.js?v=20261216"></script>
+<script src="../assets/rera.js?v=20261226"></script>
 <script>
 const IC={lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',chev:'<path d="m9 6 6 6-6 6"/>',hash:'<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>',inr:'<path d="M6 4h12M6 9h12M6 4c6 0 6 10 0 10l8 6"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',box:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',map:'<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/>',bld:'<path d="M4 21V5l8-2v18M12 9h8v12M7 9h2M7 13h2M7 17h2"/>',usr:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',ph:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
@@ -582,13 +583,13 @@ const P=[];
 /* Server mode (Supabase login): the database filters, sorts and pages; the browser only ever holds the chunks it has opened. */
 const SRV={on:false,ready:false,opts:null,pages:new Map(),byId:new Map(),facets:new Map(),req:0,ctl:null,fctl:null};
 const dt=s=>new Date(s).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
-const COST=[["Under ₹100 Cr",c=>c<100],["₹100 – 500 Cr",c=>c>=100&&c<500],["₹500 – 1,000 Cr",c=>c>=500&&c<1000],["Above ₹1,000 Cr",c=>c>=1000]];
-const CFG=[["category","Project Category",0],["industry","Industry",0],["state","State",0],["city","City",0],["cost","Project Cost",0],["status","Project Status",0]];
+const COST=[["Under ₹100 Cr",c=>c>0&&c<100],["₹100 – 500 Cr",c=>c>=100&&c<500],["₹500 – 1,000 Cr",c=>c>=500&&c<1000],["Above ₹1,000 Cr",c=>c>=1000],["Not given",c=>!c]];
+const CFG=[["source","Project Type",0],["category","Project Category",0],["industry","Industry",0],["state","State",0],["city","City",0],["cost","Project Cost",0],["status","Project Status",0]];
 const SEL={};CFG.forEach(c=>SEL[c[0]]=new Set());
 const $=id=>document.getElementById(id);
 const fmt=c=>c?"₹"+(+c).toLocaleString("en-IN")+" Cr":"–";
 const esc=s=>s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
-const val=(p,k)=>k==="cost"?(COST.find(x=>x[1](+p.cost||0))||COST[0])[0]:k==="category"?(p.cats||[]):k==="industry"?(p.industry||""):p[k];
+const val=(p,k)=>k==="source"?(p.src==="rera"?"RERA":"Projects"):k==="cost"?(COST.find(x=>x[1](+p.cost||0))||COST[0])[0]:k==="category"?(p.cats||[]):k==="industry"?(p.industry||""):p[k];
 const STAT=["Upcoming","Planning","Under Construction","Completed"];
 function opts(k){if(k==="cost")return COST.map(x=>x[0]);
  const raw=SRV.on?Object.keys((SRV.opts||{})[k]||{}):P.flatMap(p=>[].concat(val(p,k)));
@@ -596,7 +597,7 @@ function opts(k){if(k==="cost")return COST.map(x=>x[0]);
  return k==="status"?[...STAT,...r.filter(v=>!STAT.includes(v))]:r}
 const SRCH={industry:"Search industry…",state:"Search state…",city:"Search city…"};
 function buildFilters(){
-  $("filters").innerHTML=CFG.map(([k,l,o])=>`<details data-fk="${k}"><summary>${l}</summary>${SRCH[k]?`<input type="search" class="osearch" data-os="${k}" placeholder="${SRCH[k]}" autocomplete="off" aria-label="${SRCH[k].replace("…","")}">`:""}<div class="opts">${opts(k).map(v=>`<label class="opt"><input type="checkbox" data-k="${k}" value="${esc(v)}"><span>${esc(v)}</span><span class="n" data-n="${k}|${esc(v)}"></span></label>`).join("")}<div class="onone" hidden>No match</div></div></details>`).join("");
+  $("filters").innerHTML=CFG.map(([k,l,o])=>`<details data-fk="${k}"${k==="source"&&opts(k).length<2?" hidden":""}><summary>${l}</summary>${SRCH[k]?`<input type="search" class="osearch" data-os="${k}" placeholder="${SRCH[k]}" autocomplete="off" aria-label="${SRCH[k].replace("…","")}">`:""}<div class="opts">${opts(k).map(v=>`<label class="opt"><input type="checkbox" data-k="${k}" value="${esc(v)}"><span>${esc(v)}</span><span class="n" data-n="${k}|${esc(v)}"></span></label>`).join("")}<div class="onone" hidden>No match</div></div></details>`).join("");
 }
 $("filters").addEventListener("input",e=>{const t=e.target;if(!t.classList.contains("osearch"))return;const q=t.value.trim().toLowerCase(),box=t.nextElementSibling;let n=0;
   box.querySelectorAll(".opt").forEach(l=>{const ok=!q||l.textContent.toLowerCase().includes(q);l.style.display=ok?"":"none";if(ok)n++});
@@ -610,8 +611,31 @@ let MAXC=1;
 const isNew=p=>(Date.now()-Date.parse(p.upd))/864e5<=15,sc=p=>p.status.replace(/ /g,"-");
 const CI={"code": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 9h14M5 15h14M9 4 7 20M17 4l-2 16\"/></svg>", "val": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 5h10M7 9h10M7 13h4a4 4 0 0 0 0-4M7 13l6 7\"/></svg>", "state": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z\"/></svg>", "city": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 21V8l6-3v16M10 21h10V11l-6-2M14 14h2M14 17h2\"/></svg>", "date": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 5h14v15H5zM5 10h14M9 3v4M15 3v4\"/></svg>"};
 const cell=(l,v,x="",e="",k="")=>{const s=String(v==null?"":v).trim(),nil=!s||s==="-"||s==="–";return `<div class="cell ${x}${nil?" nil":""}"><small class="lbl">${CI[k]||""}${l}</small><b title="${esc(s)}">${nil?"—":esc(s)}</b>${e}</div>`};
-function tile(p,i){return `<div class="tile a-${sc(p)}${shown.has(p.code)?"":" fresh"}${p.locked?" lk":""}" data-id="${esc(p.id)}" style="--i:${Math.min(i,10)}" role="button" tabindex="0" aria-label="Open details: ${esc(p.title)}" onclick="openLead('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLead('${p.id}')}"><div class="tt"><div class="tmain"><h3 title="${esc(p.title)}">${esc(p.title)}</h3><div class="tmeta"><span class="badge s-${sc(p)}">${p.status}</span>${isNew(p)?'<span class="new">Project update</span>':""}${p.locked?'<span class="lkc">'+ic("lock")+' Tap to open</span>':p.opened?'<span class="opd">Opened ✓</span>':""}</div></div></div><div class="cells">${cell("Project Code",p.code,"",'',"code")}${cell("Value",fmt(p.cost),"val",`<div class="vb"><i style="--w:${Math.max(6,Math.round(p.cost/MAXC*100))}%"></i></div>`,"val")}${cell("State",p.state,"","","state")}${cell("City",p.city,"","","city")}${cell("Updated Date",dt(p.upd),"","","date")}</div><span class="tgo" aria-hidden="true">${ic("chev")}</span></div>`}
+function tile(p,i){return `<div class="tile a-${sc(p)}${shown.has(p.code)?"":" fresh"}${p.locked?" lk":""}" data-id="${esc(p.id)}" style="--i:${Math.min(i,10)}" role="button" tabindex="0" aria-label="Open details: ${esc(p.title)}" onclick="openLead('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLead('${p.id}')}"><div class="tt"><div class="tmain"><h3 title="${esc(p.title)}">${esc(p.title)}</h3><div class="tmeta"><span class="badge s-${sc(p)}">${p.status}</span>${isNew(p)?'<span class="new">Project update</span>':""}${p.src==="rera"?'<span class="new">RERA</span>':""}${p.locked?'<span class="lkc">'+ic("lock")+' Tap to open</span>':p.opened?'<span class="opd">Opened ✓</span>':""}</div></div></div><div class="cells">${cell("Project Code",p.code,"",'',"code")}${cell("Value",fmt(p.cost),"val",`<div class="vb"><i style="--w:${Math.max(6,Math.round(p.cost/MAXC*100))}%"></i></div>`,"val")}${cell("State",p.state,"","","state")}${cell("City",p.city,"","","city")}${cell("Updated Date",dt(p.upd),"","","date")}</div><span class="tgo" aria-hidden="true">${ic("chev")}</span></div>`}
 const LK=id=>SRV.byId.get(id)||P.find(x=>x.id===id);
+/* ---- RERA detail view, previous / next and shortlist ---- */
+const starKey=()=>"aw_star_"+((sess&&sess.id)||"");
+const stars=()=>{try{return JSON.parse(localStorage.getItem(starKey())||"[]")}catch(e){return[]}};
+function toggleStar(p){const a=stars(),i=a.findIndex(x=>x.id===p.id);i<0?a.unshift({id:p.id,code:p.code,title:p.title,city:p.city,state:p.state}):a.splice(i,1);try{localStorage.setItem(starKey(),JSON.stringify(a))}catch(e){}starUI()}
+function starUI(){const b=$("sbtn");if(!b)return;const n=stars().length;b.hidden=!sess||!n;b.textContent="★ Shortlist ("+n+")"}
+/* position of a project in the list as it is filtered and sorted on screen */
+const NAV={i:-1,total:0,rows:[]};
+async function rowAt(i){if(sess&&sess.server){const pg=await fetchPage(params(),Math.floor(i/PER)+1,PER);return pg.rows[i%PER]}return CUR[i]}
+function showRera(p,keep){
+ if(!keep){const k=NAV.rows.findIndex(x=>x.id===p.id);NAV.i=k<0?-1:(PG-1)*PER+k}
+ drawRera(p)}
+function drawRera(p){
+ $("dbody").innerHTML=AWRera.detail(p,{pos:NAV.i<0?"":(NAV.i+1)+" of "+NAV.total,prev:NAV.i>0,next:NAV.i>=0&&NAV.i<NAV.total-1,star:stars().some(x=>x.id===p.id),locked:!!p.locked});
+ $("dlg").classList.add("rr-wide");if(!$("dlg").open)$("dlg").showModal();
+ const step=async d=>{const i=NAV.i+d;if(i<0||i>=NAV.total)return;try{const n=await rowAt(i);if(!n)return;NAV.i=i;drawRera(n)}catch(x){awToast("Could not load that project. Please try again.","err")}};
+ AWRera.bind($("dbody"),{prev:()=>step(-1),next:()=>step(1),close:()=>$("dlg").close(),star:()=>{toggleStar(p);drawRera(p)},open:()=>openLead(p.id,true)})}
+function listDlg(){const a=stars();$("dlg").classList.remove("rr-wide");
+ $("dbody").innerHTML=`<div class="lmt"><button class="x" onclick="$('dlg').close()" aria-label="Close">✕</button><h3>Your shortlist</h3><p>Saved on this device.</p>${a.map(x=>`<p><button type="button" class="btn" data-star="${esc(x.id)}">${esc(x.title)}<br><small>${esc([x.code,x.city,x.state].filter(Boolean).join(" · "))}</small></button></p>`).join("")}</div>`;
+ $("dbody").onclick=async e=>{const b=e.target.closest("[data-star]");if(!b)return;const x=a.find(y=>y.id===b.dataset.star);if(!x)return;
+  if(!LK(x.id)&&sess&&sess.server){try{const r=await rpc({...BASE,q:x.code,mode:"rows",offset:0,limit:50});r.rows.map(normRow).forEach(y=>SRV.byId.set(y.id,y))}catch(z){}}
+  if(!LK(x.id)){awToast("This project is no longer in your plan.","err");return}
+  NAV.rows=[];$("dbody").onclick=null;openLead(x.id)};
+ if(!$("dlg").open)$("dlg").showModal()}
 function openUI(){const o=sess&&sess.trial&&sess.server&&sess.open,b=$("opn"),c2=$("opc2"),sb=$("subb");
  if(sb)sb.hidden=!(sess&&sess.trial);
  if(!o){if(b){b.hidden=true;b.innerHTML=""}if(c2)c2.textContent="";return}
@@ -622,8 +646,8 @@ function limitDlg(){const o=(sess&&sess.open)||{used:25,limit:25};
  $("dbody").innerHTML=`<div class="lmt"><button class="x" onclick="$('dlg').close()" aria-label="Close">✕</button><span class="li">${ic("lock")}</span><h3>You have opened ${o.used} of ${o.limit} free leads</h3><p>Your free trial lets you open ${o.limit} leads with full contact details. Subscribe to open every lead in your plan, including all new projects.</p><div class="la"><a class="btn gold" href="../plans.html">Subscribe now</a><button type="button" class="btn" onclick="$('dlg').close()">Maybe later</button></div></div>`;
  if(!$("dlg").open)$("dlg").showModal()}
 let OPENING=false;
-async function openLead(c){
-  let p=LK(c);if(!p)return;
+async function openLead(c,keep){
+  let p=LK(c)||NAV.rows.find(x=>x.id===c);if(!p)return;
   if(p.locked&&sess&&sess.server){
    if(OPENING)return;OPENING=true;
    try{const r=await CS.rest("rpc/portal_open_lead",{method:"POST",body:{p_id:String(p.id)}});
@@ -634,6 +658,8 @@ async function openLead(c){
    }catch(x){if(x&&x.status===401){srvFail(x)}else{$("dbody").innerHTML='<div class="lmt"><h3>Could not open this lead</h3><p>Please check your connection and try again.</p><div class="la"><button type="button" class="btn gold" onclick="$(\'dlg\').close()">OK</button></div></div>';if(!$("dlg").open)$("dlg").showModal()}return}
    finally{OPENING=false}
   }
+  if(p.src==="rera")return showRera(p,keep);
+  $("dlg").classList.remove("rr-wide");
   let d=0;
   const pc=(l,v,ico,k="")=>`<div class="${k}" style="--d:${d++}"><span class="ic">${ic(ico)}</span><div><small class="lbl">${l}</small><b>${esc(String(v||"–"))}</b></div></div>`;
   $("dbody").innerHTML=`<div class="ban a-${sc(p)}"><div><small>Project Code</small><strong>${esc(p.code)}</strong></div><div><small>Status</small><span class="stat"><i class="dot"></i>${p.status}</span></div><div><small>Updated Date</small><strong>${dt(p.upd)}</strong></div><button class="x" onclick="$('dlg').close()" aria-label="Close">✕</button></div><div class="pb"><div class="pop">${pc("Title",p.title,"hash","s3 ttl")}${pc("Industry",p.industry,"bld","s3")}${pc("Project Value",p.cost?fmt(p.cost):"","inr","val")}${pc("Product",p.product,"box")}${pc("Capacity",p.cap,"box")}${pc("Country",p.country,"map")}${pc("State",p.state,"map")}${pc("City",p.city,"pin")}${pc("Place of Work",p.place,"pin","s3")}<div class="cd" style="--d:${d++}"><span class="ic">${ic("ph")}</span><div><small class="lbl">Contact Details</small><b class="ct">${esc(p.contact||"–")}</b></div></div>${pc("Contractor",p.contractor,"bld")}${pc("Constructor",p.constr,"bld")}${pc("Architect",p.architect,"usr")}${pc("Expected date of Closure",p.close?dt(p.close):"","cal")}${pc("Category",(p.cats||[]).join(", "),"hash","s2")}${pc("Project Details",p.details,"doc","s3 ct")}</div></div>`;
@@ -658,7 +684,7 @@ async function tryBundle(id,pw){const h=await sha(id.toLowerCase()),e=(window.AW
  try{const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]),key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64d(e.s),iterations:150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
   const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.v)},key,b64d(e.c))));return{status:"Active",...d}}catch(x){return null}}
 function setLeads(a){setTimeout(()=>kpiUI(null),0);P.splice(0,P.length,...a.map(l=>({...l,cost:+l.cost||0,cats:l.cats||(l.category?[l.category]:[])})));MAXC=Math.max(1,...P.map(p=>p.cost));CFG.forEach(c=>SEL[c[0]].clear());buildFilters()}
-function authUI(){document.body.classList.toggle("in",!!sess);{const d=document.body.dataset;if(!sess)d.view="leads";else if(!window._vsw&&location.hash!=="#leads")d.view="dash";document.querySelectorAll("#vnav .vbn,.mtabs .mt").forEach(b=>b.classList.toggle("on",b.dataset.view===d.view))}{const a=$("acct");if(a){a.hidden=!sess;$("an").textContent=sess?sess.name:"";const av=$("av");if(av)av.textContent=sess?String(sess.name||"?").trim().charAt(0).toUpperCase():""}}$("auth").textContent=sess?"Logout":"Login";$("who").textContent=sess?sess.name:"";$("xbtn").hidden=!sess||!!sess.trial;planUI();if(!sess)kpiUI(null);const dw=$("dwho");if(dw)dw.innerHTML=sess?"Welcome back, <b>"+esc(sess.name||"")+"</b>. Here is your plan at a glance.":"Verified project information and direct promoter contacts, so you can reach decision-makers before your competition does."}
+function authUI(){setTimeout(starUI,0);document.body.classList.toggle("in",!!sess);{const d=document.body.dataset;if(!sess)d.view="leads";else if(!window._vsw&&location.hash!=="#leads")d.view="dash";document.querySelectorAll("#vnav .vbn,.mtabs .mt").forEach(b=>b.classList.toggle("on",b.dataset.view===d.view))}{const a=$("acct");if(a){a.hidden=!sess;$("an").textContent=sess?sess.name:"";const av=$("av");if(av)av.textContent=sess?String(sess.name||"?").trim().charAt(0).toUpperCase():""}}$("auth").textContent=sess?"Logout":"Login";$("who").textContent=sess?sess.name:"";$("xbtn").hidden=!sess||!!sess.trial;planUI();if(!sess)kpiUI(null);const dw=$("dwho");if(dw)dw.innerHTML=sess?"Welcome back, <b>"+esc(sess.name||"")+"</b>. Here is your plan at a glance.":"Verified project information and direct promoter contacts, so you can reach decision-makers before your competition does."}
 /* compact plan strip in the hero: plan, coverage, duration, end date and time left */
 const ymd=d=>{const [y,m,x]=String(d).slice(0,10).split("-").map(Number);return new Date(y,m-1,x)};
 function leftText(end){const t=new Date();t.setHours(0,0,0,0);const e=ymd(end),days=Math.round((e-t)/864e5);
@@ -691,9 +717,9 @@ function planUI(){const el=$("plan"),pl=sess&&(sess.plan||(sess.end?{type:sess.t
   (tr?`<span class="opc" id="opc2"></span><a class="rn" href="../plans.html">Subscribe</a>`:warn?`<a class="rn" href="../plans.html">Renew</a>`:"");openUI()}
 const normRow=l=>({...l,cost:+l.cost||0,cats:l.cats||(l.category?[l.category]:[])});
 function params(){const sv=$("sort").value,d={"15":15,"30":30,"90":90,"180":180}[sv];
- return{q:$("q").value.trim(),sort:["hi","lo","old","az"].includes(sv)?sv:"upd",days:d||null,industry:[...SEL.industry].sort(),state:[...SEL.state].sort(),city:[...SEL.city].sort(),status:[...SEL.status].sort(),cost:[...SEL.cost].sort(),category:[...SEL.category].sort()}}
+ return{q:$("q").value.trim(),sort:["hi","lo","old","az"].includes(sv)?sv:"upd",days:d||null,source:[...SEL.source].sort(),industry:[...SEL.industry].sort(),state:[...SEL.state].sort(),city:[...SEL.city].sort(),status:[...SEL.status].sort(),cost:[...SEL.cost].sort(),category:[...SEL.category].sort()}}
 const rpc=(b,signal)=>CS.rest("rpc/portal_query",{method:"POST",body:{p:b},signal});
-const BASE={q:"",sort:"upd",days:null,industry:[],state:[],city:[],status:[],cost:[],category:[]};
+const BASE={q:"",sort:"upd",days:null,source:[],industry:[],state:[],city:[],status:[],cost:[],category:[]};
 function busy(on,txt){$("grid").classList.toggle("busy",on&&!!$("grid").querySelector(".tile"));$("busy").textContent=on?(txt||"Updating…"):"";$("list").setAttribute("aria-busy",on)}
 function fillCounts(f){document.querySelectorAll("[data-n]").forEach(e=>{const [k,v]=e.dataset.n.split("|");e.textContent=(f[k]||{})[v.replace(/&amp;/g,"&")]||0})}
 async function srvInit(){SRV.on=true;CFG.forEach(c=>SEL[c[0]].clear());SRV.pages=new Map();SRV.byId=new Map();SRV.facets=new Map();
@@ -730,7 +756,7 @@ async function renderSrv(){
  const total=pg.total||0,pages=Math.max(1,Math.ceil(total/PER));
  if(PG>pages){PG=pages;return renderSrv()}
  busy(false);
- $("cnt").textContent=total;$("xbtn").disabled=!total;
+ $("cnt").textContent=total;$("xbtn").disabled=!total;NAV.total=total;NAV.rows=pg.rows;
  $("grid").innerHTML=total?pg.rows.map((r,i)=>tile(r,i)).join(""):`<div class="empty" style="grid-column:1/-1"><h3>No matching projects</h3><p>Try a different keyword or remove a few filters.</p><button class="btn gold" onclick="resetAll()">Reset Filters</button></div>`;
  const ch=[];CFG.forEach(([k])=>SEL[k].forEach(v=>ch.push(`<button class="chip" data-k="${k}" data-v="${esc(v)}">${esc(v)} ✕</button>`)));
  $("chips").innerHTML=ch.join("");shown=new Set(pg.rows.map(r=>r.code));pgbar(total,pages);
@@ -788,9 +814,9 @@ function render(){
   const st=lstate();let L=P.filter(p=>match(p,null,st));
   const s=$("sort").value;
   L.sort((a,b)=>s==="hi"?b.cost-a.cost:s==="lo"?a.cost-b.cost:s==="old"?a.upd.localeCompare(b.upd):s==="az"?String(a.title).localeCompare(String(b.title)):b.upd.localeCompare(a.upd));
-  CUR=L;$("cnt").textContent=L.length;$("xbtn").disabled=!L.length;
+  CUR=L;NAV.total=L.length;$("cnt").textContent=L.length;$("xbtn").disabled=!L.length;
   const pages=Math.max(1,Math.ceil(L.length/PER));if(PG>pages)PG=pages;if(PG<1)PG=1;
-  const rows=L.slice((PG-1)*PER,PG*PER);
+  const rows=L.slice((PG-1)*PER,PG*PER);NAV.rows=rows;
   $("grid").innerHTML=L.length?rows.map((p,i)=>tile(p,i)).join(""):`<div class="empty" style="grid-column:1/-1"><h3>No matching projects</h3><p>Try a different keyword or remove a few filters.</p><button class="btn gold" onclick="resetAll()">Reset Filters</button></div>`;
   const cnt={};CFG.forEach(([k])=>cnt[k]={});
   for(const p of P){if(!baseOk(p,st))continue;const m=CFG.map(([k])=>!SEL[k].size||[].concat(val(p,k)).some(v=>SEL[k].has(v)));
