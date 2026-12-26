@@ -479,14 +479,29 @@ dialog#dlg:has(.lmt){width:min(460px,92vw)}
 
 /* ---- toolbar: Filter + Sort + Export; account at the bottom of the menu ---- */
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
-.pcounts{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
-.pcounts button{display:grid;gap:1px;text-align:left;min-width:112px;padding:6px 14px;border:1.5px solid var(--aw-line-2,#E4DDEE);border-radius:12px;background:#fff;cursor:pointer;font-family:var(--aw-body)}
-.pcounts button span{font-size:11.5px;font-weight:700;color:#6b5f86}.pcounts button b{font:600 20px/1.15 var(--aw-display);color:#AC7529;font-variant-numeric:tabular-nums}
-.pcounts button:hover{border-color:#AC7529}.pcounts button.on{background:#FFF8EC;border-color:#AC7529}
+.pcounts{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ptot{margin:0;display:grid;gap:1px;padding-right:14px;border-right:1.5px solid var(--aw-line-2,#E4DDEE);font:700 11.5px var(--aw-body);color:#6b5f86}.ptot b{font:600 24px/1.15 var(--aw-display);color:#2F2752;font-variant-numeric:tabular-nums}
+.ptiles{display:flex;gap:8px}
+[data-t=Industrial]{--tc:#2F2752;--tbg:#EEEAF8}[data-t=Residential]{--tc:#9A6620;--tbg:#FBF0DC}[data-t=Commercial]{--tc:#1F6A66;--tbg:#E2F1EF}[data-t=Government]{--tc:#8A3B4A;--tbg:#F8E7EA}
+[data-pc=Industrial]{--tc:#2F2752}[data-pc=Residential]{--tc:#9A6620}[data-pc=Commercial]{--tc:#1F6A66}
+.pcounts button{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i l" "i n";column-gap:10px;align-items:center;text-align:left;min-width:132px;padding:6px 14px 6px 12px;border:1.5px solid var(--aw-line-2,#E4DDEE);border-radius:12px;background:#fff;cursor:pointer;font-family:var(--aw-body);transition:background .25s,border-color .25s,transform .25s}
+.pcounts button svg{grid-area:i;width:22px;height:22px;fill:none;stroke:var(--tc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pcounts button span{grid-area:l;font-size:11.5px;font-weight:700;color:#6b5f86}.pcounts button b{grid-area:n;font:600 20px/1.15 var(--aw-display);color:var(--tc);font-variant-numeric:tabular-nums}
+.pcounts button:hover{border-color:var(--tc)}
+.pcounts button.on{background:var(--tc);border-color:var(--tc);transform:translateY(-2px);box-shadow:0 8px 18px -8px var(--tc)}.pcounts button.on span,.pcounts button.on b{color:#fff}.pcounts button.on svg{stroke:#fff}
+.pcounts button.on::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--tc)}
 .pcounts small{align-self:center;font-size:13px;color:var(--muted)}.pcounts small:empty{display:none}
+.cband{display:flex;align-items:center;gap:14px;margin:6px 0 10px;padding:10px 16px;border-radius:14px;background:var(--tbg);border-left:6px solid var(--tc);color:var(--tc);animation:cbIn .45s ease both}.cband[hidden]{display:none}
+.cband .ci{width:40px;height:40px;flex:none;border-radius:50%;background:var(--tc);display:grid;place-items:center;animation:cbPop .6s .1s cubic-bezier(.3,1.8,.5,1) both}.cband .ci svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cband strong{display:block;font:600 17px var(--aw-display)}.cband em{font-style:normal;font-size:12.5px;color:#5d5874}
+.cband .cd{margin-left:auto;display:grid;justify-items:center;height:30px;overflow:hidden}.cband .cd i{width:10px;height:10px;border:solid var(--tc);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);animation:cbDown 1.2s infinite}.cband .cd i+i{animation-delay:.2s;margin-top:-2px}
+@keyframes cbIn{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}@keyframes cbPop{from{transform:scale(.3)}to{transform:none}}@keyframes cbDown{0%,100%{opacity:.25}50%{opacity:1}}
+.grid[data-t] .tile::before{background:var(--tc)}
+#filters details[data-fk="category"]{display:none}
+@media (prefers-reduced-motion:reduce){.cband,.cband .ci,.cband .cd i{animation:none}}
 .pgrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end;margin:18px 0 4px}.pgrow .pgbar{flex:1;margin:0}.pgbar[hidden]+select{display:none}
 .pgrow select{border:1.5px solid var(--aw-line-2,#E4DDEE);background:#fff;border-radius:12px;min-height:42px;padding:8px 10px;font-size:14px}
-@media (max-width:560px){.pcounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%}.pcounts button{min-width:0;padding:5px 3px;text-align:center}.pcounts button span{font-size:10px}.pcounts button b{font-size:15px}.pcounts small{grid-column:1/-1}}
+@media (max-width:560px){.pcounts{width:100%;gap:8px}.ptot{display:flex;align-items:baseline;gap:8px;width:100%;border:0;padding:0}.ptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}.pcounts button{min-width:0;padding:6px 3px;grid-template-columns:1fr;grid-template-areas:"l" "n";justify-items:center}.pcounts button svg{display:none}.pcounts button span{font-size:10.5px}.pcounts button b{font-size:16px}.cband{padding:8px 12px;gap:10px}.cband strong{font-size:15px}}
 .tb{display:inline-flex;align-items:center;gap:7px;min-height:42px}.tb .i{width:16px;height:16px}
 .fcnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#AC7529;color:#fff;font:700 11.5px var(--aw-body)}.fcnt[hidden]{display:none}
 .sortw{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 4px 0 14px;border:1.5px solid var(--aw-line-2,#E4DDEE);border-radius:12px;background:#fff;color:#6b5f86;font:600 13px var(--aw-body)}.sortw select{border:0!important;box-shadow:none!important;background:transparent;min-height:38px!important;font-weight:700;color:#2F2752;padding-right:6px;cursor:pointer}
@@ -550,7 +565,7 @@ body[data-view=leads] #side .sfoot{animation:none}
 <div class="rgrid" id="rgrid"></div></div>
 </div></section></div>
 
-<div class="stick" id="stick"><section class="dash" id="vsearch"><div class="w"><div class="search"><label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search by project title, code, product, company, state or city" autocomplete="off"></label><button class="btn gold" id="qgo" type="button">Search</button></div></div></section><div class="w sbar"><div class="bar"><div class="pcounts" id="pcounts" role="group" aria-label="Number of projects by type"><button type="button" data-pc="all" class=on><span>Total Projects</span><b id="pc-all">0</b></button><button type="button" data-pc="Industrial"><span>Industrial</span><b id="pc-Industrial">0</b></button><button type="button" data-pc="Residential"><span>Residential</span><b id="pc-Residential">0</b></button><button type="button" data-pc="Commercial"><span>Commercial</span><b id="pc-Commercial">0</b></button><span id="cnt" hidden>0</span><small id="busy" role="status" aria-live="polite"></small></div>
+<div class="stick" id="stick"><section class="dash" id="vsearch"><div class="w"><div class="search"><label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search by project title, code, product, company, state or city" autocomplete="off"></label><button class="btn gold" id="qgo" type="button">Search</button></div></div></section><div class="w sbar"><div class="bar"><div class="pcounts" id="pcounts"><p class="ptot">Total Projects<b id="pc-all">0</b></p><div class="ptiles" role="radiogroup" aria-label="Project type"><button type="button" role="radio" data-pc="Industrial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4V10l6 4V5h4v16z"/></svg><span>Industrial</span><b id="pc-Industrial">0</b></button><button type="button" role="radio" data-pc="Residential"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg><span>Residential</span><b id="pc-Residential">0</b></button><button type="button" role="radio" data-pc="Commercial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h10v17M15 9h4v12"/><path d="M8 8h1M11 8h1M8 12h1M11 12h1"/></svg><span>Commercial</span><b id="pc-Commercial">0</b></button></div><span id="cnt" hidden>0</span><small id="busy" role="status" aria-live="polite"></small></div>
 <div class="tools"><div class="fwrap"><button class="btn tb" id="fbtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="fpanel"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filter<span class="fcnt" id="fcnt" hidden>0</span></button>
 <div class="fpanel" id="fpanel" role="dialog" aria-label="Filters" hidden><div class="fph"><h3>Filters</h3><button class="link" id="reset" type="button">Reset all</button><button class="fpx" id="fpx" type="button" aria-label="Close filters">✕</button></div><div id="filters"></div><div class="fpf"><button class="btn gold" id="fdone" type="button">Show <span id="fres">0</span> leads</button></div></div></div>
 <label class="sortw"><span>Sort</span><select id="sort" aria-label="Sort projects"><option value="upd" selected>Updated: newest first</option><option value="old">Updated: oldest first</option><option value="hi">Cost: high to low</option><option value="lo">Cost: low to high</option><option value="az">Title: A to Z</option></select></label>
@@ -561,6 +576,7 @@ body[data-view=leads] #side .sfoot{animation:none}
 
 <main>
 <div class="opn" id="opn" hidden></div>
+<div class="cband" id="cband" role="status" aria-live="polite" hidden></div>
 <div class="chips" id="chips"></div>
 <div class="grid" id="grid"></div>
 <div class="pgrow"><div class="pgbar" id="pgbar" hidden></div><select id="per" aria-label="Projects per page"><option value="10" selected>10 per page</option><option value="25">25 per page</option><option value="50">50 per page</option></select></div>
@@ -633,7 +649,7 @@ $("grid").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.ta
 function starUI(){const b=$("sbtn");if(!b)return;const n=stars().length;b.hidden=!sess||!n;b.textContent="★ Shortlist ("+n+")"}
 /* position of a project in the list as it is filtered and sorted on screen */
 const NAV={i:-1,total:0,rows:[]};
-async function rowAt(i){if(sess&&sess.server){const pg=await fetchPage(params(),Math.floor(i/PER)+1,PER);return pg.rows[i%PER]}return CUR[i]}
+async function rowAt(i){if(sess&&sess.server){const pg=await fetchPage(lparams(),Math.floor(i/PER)+1,PER);return pg.rows[i%PER]}return CUR[i]}
 function showRera(p,keep){
  if(!keep){const k=NAV.rows.findIndex(x=>x.id===p.id);NAV.i=k<0?-1:(PG-1)*PER+k}
  drawRera(p)}
@@ -721,7 +737,7 @@ function kpiUI(f){const el=$("kpis");if(!el)return;if(!sess){el.hidden=true;el.i
  T.push(["val","Total project value","₹"+cs.toLocaleString("en-IN")+" Cr","of all projects in your plan",null]);
  if(lt)T.push(["time","Plan time left",lt[1]<0?"Expired":lt[0].replace(/ left$/,""),"valid till "+dt(pl.end),null]);
  el.hidden=false;el.innerHTML=T.map(([k,l,v,sub,c],i)=>`<${c?"button type=\"button\" data-kcat=\""+c+"\"":"div"} class="kpi k-${k.replace(/\W+/g,"")}${c&&SEL.category.has(c)?" on":""}" style="--i:${i}"><span class="kpi-i"><svg viewBox="0 0 24 24" aria-hidden="true">${KIC[k]}</svg></span><b class="kpi-n">${esc(v)}</b><span class="kpi-l">${l}</span><small>${esc(sub)}</small>${k==="time"&&tot?`<span class="kpi-bar" aria-hidden="true"><i style="--w:${w.toFixed(1)}%"></i></span>`:""}${c?`<em class="kpi-go">${SEL.category.has(c)?"Showing only these ✓":"Show these →"}</em>`:""}</${c?"button":"div"}>`).join("")}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-kcat]");if(!b)return;const cb=document.querySelector(`#filters input[data-k="category"][value="${b.dataset.kcat}"]`);if(cb){cb.click();const on=cb.checked;b.classList.toggle("on",on);const g=b.querySelector(".kpi-go");if(g)g.textContent=on?"Showing only these ✓":"Show these →";setView("leads")}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-kcat]");if(!b)return;showType(b.dataset.kcat);setView("leads")});
 function planUI(){const el=$("plan"),pl=sess&&(sess.plan||(sess.end?{type:sess.trial?"Trial":"Paid",end:sess.end}:null));
  if(!pl||!pl.end){el.hidden=true;el.innerHTML="";return}
  const tr=pl.type!=="Paid",cov=pl.cov?(/india/i.test(pl.cov)?"Pan India":pl.cov)+" plan":(tr?"Free trial":"Subscription");
@@ -739,16 +755,26 @@ const rpc=(b,signal)=>CS.rest("rpc/portal_query",{method:"POST",body:{p:b},signa
 const BASE={q:"",sort:"upd",days:null,source:[],industry:[],state:[],city:[],status:[],cost:[],category:[]};
 function busy(on,txt){$("grid").classList.toggle("busy",on&&!!$("grid").querySelector(".tile,.rc"));$("busy").textContent=on?(txt||"Updating…"):"";$("list").setAttribute("aria-busy",on)}
 const PCAT={Industrial:["Industrial"],Residential:["Residential","Residential & Commercial"],Commercial:["Commercial","Residential & Commercial"]};
-function pcOn(){const sel=[...SEL.category].sort().join("|");document.querySelectorAll("[data-pc]").forEach(b=>{const k=b.dataset.pc,on=k==="all"?!sel:sel===[...PCAT[k]].sort().join("|");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
+let PT="Industrial";
+const PICON={Industrial:'<path d="M3 21V10l6 4V10l6 4V5h4v16z"/>',Residential:'<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>',Commercial:'<path d="M5 21V4h10v17M15 9h4v12"/><path d="M8 8h1M11 8h1M8 12h1M11 12h1"/>'};
+const curType=()=>{if(!PT&&!SEL.category.size)PT="Industrial";return PT||[...SEL.category][0]};
+function lparams(){const par=params();curType();if(PT)par.category=[...PCAT[PT]].sort();return par}
+const inType=p=>{curType();return !PT||PCAT[PT].some(v=>[].concat(val(p,"category")).includes(v))};
+function showType(v){SEL.category.clear();PT=PCAT[v]?v:v==="Residential & Commercial"?"Residential":null;if(!PT)SEL.category.add(v);document.querySelectorAll('#filters input[data-k="category"]').forEach(i=>i.checked=SEL.category.has(i.value.replace(/&amp;/g,"&")));PG=1;render()}
+let pcLast="";
+function pcOn(total){const t=curType();document.querySelectorAll("[data-pc]").forEach(b=>{const on=b.dataset.pc===PT;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
+ $("grid").dataset.t=t;const el=$("cband");el.hidden=false;el.dataset.t=t;const n=(+total||0).toLocaleString("en-IN"),sub=n+(+total===1?" lead":" leads")+" listed below";
+ if(t!==pcLast){pcLast=t;el.innerHTML=`<span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true">${PICON[t]||PICON.Commercial}</svg></span><span><strong>${esc(t)} projects</strong><em></em></span><span class="cd" aria-hidden="true"><i></i><i></i></span>`}
+ el.querySelector("em").textContent=sub}
 function pcNums(f){const c=f.category||{};for(const k in PCAT)$("pc-"+k).textContent=PCAT[k].reduce((a,v)=>a+(+c[v]||0),0).toLocaleString("en-IN")}
 const pcTotal=n=>$("pc-all").textContent=(+n||0).toLocaleString("en-IN");
-document.addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(!b)return;SEL.category.clear();(PCAT[b.dataset.pc]||[]).forEach(v=>SEL.category.add(v));document.querySelectorAll('#filters input[data-k="category"]').forEach(i=>i.checked=SEL.category.has(i.value.replace(/&amp;/g,"&")));PG=1;render()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(b)showType(b.dataset.pc)});
 function fillCounts(f){document.querySelectorAll("[data-n]").forEach(e=>{const [k,v]=e.dataset.n.split("|");e.textContent=(f[k]||{})[v.replace(/&amp;/g,"&")]||0})}
 async function srvInit(){SRV.on=true;CFG.forEach(c=>SEL[c[0]].clear());SRV.pages=new Map();SRV.byId=new Map();SRV.facets=new Map();
  $("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><h3>Loading your project leads…</h3><p>Fetching the latest projects in your plan.</p></div>';
  /* the filter list arrives on its own; the first page of projects never waits for it */
  const sig=JSON.stringify(BASE),fp=rpc({...BASE,mode:"facets"});SRV.facets.set(sig,fp);
- fp.then(f=>{SRV.opts=f;kpiUI(f);buildFilters();facetsFor(params()).then(fillCounts).catch(()=>{})}).catch(()=>SRV.facets.delete(sig));
+ fp.then(f=>{SRV.opts=f;kpiUI(f);buildFilters();facetsFor(lparams()).then(fillCounts).catch(()=>{})}).catch(()=>SRV.facets.delete(sig));
  SRV.ready=true}
 /* one request = exactly the page on screen (10/25/50 rows), cached per search + page */
 function fetchPage(par,pg,per,signal){const key=JSON.stringify(par)+"|"+pg+"|"+per;let p=SRV.pages.get(key);if(p)return p;
@@ -764,7 +790,7 @@ function applySess(){authUI();shown=new Set();
 function srvFail(x){if(x&&x.status===401){CS.out();sess=null;try{sessionStorage.removeItem(SK)}catch(e){}location.replace("../login.html");return}
  $("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="alert"><h3>We could not load your projects</h3><p>Please check your internet connection and try again.</p><button class="btn gold" onclick="location.reload()">Try again</button></div>'}
 async function renderSrv(){
- const my=++SRV.req,par=params(),key=JSON.stringify(par)+"|"+PG+"|"+PER;
+ const my=++SRV.req,par=lparams(),key=JSON.stringify(par)+"|"+PG+"|"+PER;
  let p=SRV.pages.get(key);
  if(!p){
   if(SRV.ctl)SRV.ctl.abort();                 /* drop the request for the previous keystroke */
@@ -778,14 +804,13 @@ async function renderSrv(){
  const total=pg.total||0,pages=Math.max(1,Math.ceil(total/PER));
  if(PG>pages){PG=pages;return renderSrv()}
  busy(false);
- pcOn();$("cnt").textContent=total;$("xbtn").disabled=!total;NAV.total=total;NAV.rows=pg.rows;
+ pcOn(total);$("cnt").textContent=total;$("xbtn").disabled=!total;NAV.total=total;NAV.rows=pg.rows;
  $("grid").innerHTML=total?pg.rows.map((r,i)=>tile(r,i)).join(""):`<div class="empty" style="grid-column:1/-1"><h3>No matching projects</h3><p>Try a different keyword or remove a few filters.</p><button class="btn gold" onclick="resetAll()">Reset Filters</button></div>`;
- const ch=[];CFG.forEach(([k])=>SEL[k].forEach(v=>ch.push(`<button class="chip" data-k="${k}" data-v="${esc(v)}">${esc(v)} ✕</button>`)));
+ const ch=[];CFG.forEach(([k])=>k!=="category"&&SEL[k].forEach(v=>ch.push(`<button class="chip" data-k="${k}" data-v="${esc(v)}">${esc(v)} ✕</button>`)));
  $("chips").innerHTML=ch.join("");shown=new Set(pg.rows.map(r=>r.code));pgbar(total,pages);
  /* warm the next page so "Next" is instant, then fetch the filter counts; the list never waits for either */
  if(PG<pages)fetchPage(par,PG+1,PER).catch(()=>{});
- facetsFor(par).then(f=>{if(my!==SRV.req)return;fillCounts(f);pcNums(f);if(!par.category.length)return pcTotal(f.total);
-  return facetsFor({...par,category:[]}).then(a=>{if(my===SRV.req)pcTotal(a.total)})}).catch(()=>{})}
+ facetsFor(par).then(f=>{if(my!==SRV.req)return;fillCounts(f);pcNums(f);return facetsFor({...par,category:[]}).then(a=>{if(my===SRV.req)pcTotal(a.total)})}).catch(()=>{})}
 $("auth").addEventListener("click",()=>{if(sess||CS.session()){sess=null;CS.out();try{sessionStorage.removeItem(SK)}catch(e){}}location.href="../login.html"});
 $("lc").addEventListener("click",()=>$("ldlg").close());
 $("lfg").addEventListener("click",async e=>{e.preventDefault();const id=$("le").value.trim();if(!/^\S+@\S+\.\S+$/.test(id)){$("lee").textContent="Enter your email address first.";return}
@@ -823,7 +848,7 @@ function makeXlsx(head,rows,widths){const cell=(v,r,c,st)=>typeof v==="number"?`
  ["xl/_rels/workbook.xml.rels",H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
  ["xl/styles.xml",H+`<styleSheet ${NS}><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2E2751"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
  ["xl/worksheets/sheet1.xml",sheet]])}
-async function allRows(){const par=params(),out=[];for(let o=0;;o+=500){const r=await rpc({...par,mode:"rows",offset:o,limit:500});out.push(...r.rows.map(normRow));if(out.length>=r.total||!r.rows.length)break}return out}
+async function allRows(){const par=lparams(),out=[];for(let o=0;;o+=500){const r=await rpc({...par,mode:"rows",offset:o,limit:500});out.push(...r.rows.map(normRow));if(out.length>=r.total||!r.rows.length)break}return out}
 $("xbtn").addEventListener("click",async()=>{if(!sess||sess.trial||(!sess.server&&!CUR.length))return;const b=$("xbtn"),lab=b.textContent;let src=CUR;
  if(sess.server){b.disabled=true;b.textContent="Preparing…";try{src=await allRows()}catch(e){b.disabled=false;b.textContent=lab;awToast("Could not prepare the export. Please try again.","err");return}b.disabled=false;b.textContent=lab}
  if(!src.length)return;const head=["Project Code","Project Title","Status","Industry","Project Value (₹ Cr)","Product","Capacity","Country","State","City","Place of Work","Contact Details","Contractor","Constructor","Architect","Expected Closure Date","Updated Date","Category","Project Details"],
@@ -838,7 +863,7 @@ function render(){
   if(document.body.dataset.view==="dash")repUI();
   if(sess&&sess.server)return renderSrv();
   if(!sess){CUR=[];$("cnt").textContent=0;$("chips").innerHTML="";$("grid").innerHTML=`<div class="empty" style="grid-column:1/-1"><h3>Please login to view your project leads</h3><p>Your Askworx login shows the upcoming projects included in your subscription.</p><a class="btn gold" href="../login.html">Login</a></div>`;document.querySelectorAll("[data-n]").forEach(e=>e.textContent="");$("xbtn").hidden=true;return}
-  const st=lstate();let L=P.filter(p=>match(p,null,st));
+  const st=lstate();let L=P.filter(p=>match(p,null,st)&&inType(p));
   const s=$("sort").value;
   L.sort((a,b)=>s==="hi"?b.cost-a.cost:s==="lo"?a.cost-b.cost:s==="old"?a.upd.localeCompare(b.upd):s==="az"?String(a.title).localeCompare(String(b.title)):b.upd.localeCompare(a.upd));
   CUR=L;NAV.total=L.length;$("cnt").textContent=L.length;$("xbtn").disabled=!L.length;
@@ -846,11 +871,11 @@ function render(){
   const rows=L.slice((PG-1)*PER,PG*PER);NAV.rows=rows;
   $("grid").innerHTML=L.length?rows.map((p,i)=>tile(p,i)).join(""):`<div class="empty" style="grid-column:1/-1"><h3>No matching projects</h3><p>Try a different keyword or remove a few filters.</p><button class="btn gold" onclick="resetAll()">Reset Filters</button></div>`;
   const cnt={};CFG.forEach(([k])=>cnt[k]={});
-  for(const p of P){if(!baseOk(p,st))continue;const m=CFG.map(([k])=>!SEL[k].size||[].concat(val(p,k)).some(v=>SEL[k].has(v)));
+  for(const p of P){if(!baseOk(p,st)||!inType(p))continue;const m=CFG.map(([k])=>!SEL[k].size||[].concat(val(p,k)).some(v=>SEL[k].has(v)));
    CFG.forEach(([k],i)=>{if(m.every((x,j)=>j===i||x))for(const v of new Set([].concat(val(p,k))))cnt[k][v]=(cnt[k][v]||0)+1})}
   fillCounts(cnt);
-  {const cs=[...SEL.category];SEL.category.clear();pcNums(cnt);pcTotal(P.filter(p=>match(p,null,st)).length);cs.forEach(v=>SEL.category.add(v));pcOn()}
-  const ch=[];CFG.forEach(([k])=>SEL[k].forEach(v=>ch.push(`<button class="chip" data-k="${k}" data-v="${esc(v)}">${esc(v)} ✕</button>`)));
+  {const cs=[...SEL.category];SEL.category.clear();const f=lfac(P.filter(p=>match(p,null,st)));cs.forEach(v=>SEL.category.add(v));pcNums(f);pcTotal(f.total);pcOn(L.length)}
+  const ch=[];CFG.forEach(([k])=>k!=="category"&&SEL[k].forEach(v=>ch.push(`<button class="chip" data-k="${k}" data-v="${esc(v)}">${esc(v)} ✕</button>`)));
   $("chips").innerHTML=ch.join("");shown=new Set(rows.map(p=>p.code));
   pgbar(L.length,pages);
 }
@@ -924,7 +949,7 @@ function repFilt(){const on=document.querySelector("#rchips .on"),gk=on?on.datas
 function setView(v){window._vsw=1;if(v!=="dash"&&v!=="leads")v="dash";document.body.dataset.view=v;document.querySelectorAll("#vnav .vbn,.mtabs .mt").forEach(b=>b.classList.toggle("on",b.dataset.view===v));document.body.classList.remove("drawer");
  try{history.replaceState(null,"",v==="leads"?"#leads":location.pathname+location.search)}catch(e){}
  if(v==="dash")repUI();window.scrollTo({top:0,behavior:"smooth"})}
-function applyFilter(k,v){SEL[k].clear();SEL[k].add(v);document.querySelectorAll("#filters input").forEach(i=>{if(i.dataset.k===k)i.checked=i.value.replace(/&amp;/g,"&")===v});PG=1;render();setView("leads")}
+function applyFilter(k,v){if(k==="category"){showType(v);setView("leads");return}SEL[k].clear();SEL[k].add(v);document.querySelectorAll("#filters input").forEach(i=>{if(i.dataset.k===k)i.checked=i.value.replace(/&amp;/g,"&")===v});PG=1;render();setView("leads")}
 document.addEventListener("click",e=>{const gg=e.target.closest("[data-go]");if(gg){const t=$(gg.dataset.go);t&&t.scrollIntoView({behavior:"smooth",block:"start"});return}const v=e.target.closest("button[data-view]");if(v){e.preventDefault();setView(v.dataset.view);return}
  const c=e.target.closest("[data-ck]");if(c&&!c.disabled){applyFilter(c.dataset.ck,c.dataset.cv.replace(/&amp;/g,"&"));return}
  const g=e.target.closest("#rchips [data-g]");if(g){document.querySelectorAll("#rchips button").forEach(b=>b.classList.toggle("on",b===g));repFilt()}});
