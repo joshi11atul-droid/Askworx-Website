@@ -8,6 +8,7 @@
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="../assets/favicon-48.png" sizes="48x48"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/theme.css?v=20261219j">
+<link rel="stylesheet" href="../assets/dashboard.css?v=20261231">
 <style>
 :root{--brand:#2F2752;--brand-2:#463C77;--gold:#AC7529;--gold-soft:#F3E7D5;--bg:#FBF8F3;--surface:#fff;--grey:#eef0f3;--line:#E7DFD2;--text:#1E1A33;--muted:#6A6680;--shadow:0 1px 2px rgba(46,39,81,.06),0 4px 14px rgba(46,39,81,.05);--hd:#fff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -559,6 +560,7 @@ body[data-view=leads] #side .sfoot{animation:none}
 </div>
 
 
+<div id="dx" hidden></div>
 <div class="repsec" id="rsec">
 <div class="rhd"><div><h2 class="rh2">All reports &amp; charts</h2><p id="rsub">Every chart is based on the project leads in your plan. Tap a bar or slice to open those leads.</p></div><div class="rbt"><button class="btn" type="button" id="rprint">Print / Save as PDF</button></div></div>
 <div class="rchips" id="rchips"><button type="button" class="on" data-g="all">All</button><button type="button" data-g="loc">Location</button><button type="button" data-g="cat">Category</button><button type="button" data-g="status">Status</button><button type="button" data-g="value">Value</button><button type="button" data-g="time">Time</button></div>
@@ -601,6 +603,8 @@ body[data-view=leads] #side .sfoot{animation:none}
 <script src="../assets/sb.js?v=20261216"></script>
 <script src="../assets/leadformat.js?v=20261229"></script>
 <script src="../assets/rera.js?v=20261230"></script>
+<script src="../assets/charts.js?v=20261231"></script>
+<script src="../assets/dashboard.js?v=20261231"></script>
 <script>
 const IC={lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',chev:'<path d="m9 6 6 6-6 6"/>',hash:'<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>',inr:'<path d="M6 4h12M6 9h12M6 4c6 0 6 10 0 10l8 6"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',box:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',map:'<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/>',bld:'<path d="M4 21V5l8-2v18M12 9h8v12M7 9h2M7 13h2M7 17h2"/>',usr:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',ph:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
@@ -711,8 +715,8 @@ const CS=AWSB("aw_sb");
 async function trySb(id,pw){let s;try{s=await CS.signIn(id,pw)}catch(x){return x.status===400||x.status===422?null:null}
  return loadSb()}
 async function loadSb(){if(CS.isStaff()){CS.out();return null}
- const me=(await CS.rest("customers?select=company,status,start_date,end_date,type,duration,coverage,states&id=eq."+CS.user().id))[0];if(!me){CS.out();return null}
- return{status:me.status,end:me.end_date,name:me.company,trial:me.type!=="Paid",server:true,plan:{type:me.type,dur:me.duration,cov:me.coverage,states:me.states||[],start:me.start_date,end:me.end_date}}}
+ const me=(await CS.rest("customers?select=company,status,start_date,end_date,type,duration,coverage,states,categories&id=eq."+CS.user().id))[0];if(!me){CS.out();return null}
+ return{status:me.status,end:me.end_date,name:me.company,trial:me.type!=="Paid",server:true,plan:{type:me.type,dur:me.duration,cov:me.coverage,states:me.states||[],cats:me.categories||[],start:me.start_date,end:me.end_date}}}
 async function tryBundle(id,pw){const h=await sha(id.toLowerCase()),e=(window.AW_CUSTOMERS||[]).find(x=>x.i===h);if(!e)return null;
  try{const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]),key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64d(e.s),iterations:150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
   const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.v)},key,b64d(e.c))));return{status:"Active",...d}}catch(x){return null}}
@@ -727,6 +731,7 @@ function leftText(end){const t=new Date();t.setHours(0,0,0,0);const e=ymd(end),d
 /* dashboard tiles: projects in the plan, by category, total value and time left */
 const KIC={all:'<path d="M3 7h18v13H3zM8 7V4h8v3"/><path d="M3 12h18"/>',Industrial:'<path d="M3 21V10l6 4V10l6 4V5h4v16z"/>',Residential:'<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>',Commercial:'<path d="M5 21V4h10v17M15 9h4v12"/><path d="M8 8h1M11 8h1M8 12h1M11 12h1"/>','Residential & Commercial':'<path d="M2 21V11l5-4 5 4v10M12 21V4h10v17"/><path d="M15 8h1M18 8h1M15 12h1M18 12h1M15 16h1M18 16h1M5 21v-4h4v4"/>',Government:'<path d="M3 21h18M5 18V10M9.5 18V10M14.5 18V10M19 18V10M3 10l9-6 9 6z"/>',val:'<path d="M7 5h10M7 9h10M13 21 7 13h3a4 4 0 0 0 0-8"/>',time:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>'};
 function kpiUI(f){const el=$("kpis");if(!el)return;if(!sess){el.hidden=true;el.innerHTML="";miniUI(null);return}
+ if(sess.server)return; /* signed-in customers: the tiles are filled by dashboard.js */
  if(!f){if(SRV.on)return;f=lfac(P)}
  miniUI(f);
  const cat=f.category||{},n=v=>Number(v||0).toLocaleString("en-IN"),cs=Math.round(+f.cost_sum||0);
@@ -924,7 +929,7 @@ function miniUI(f){const el=$("mini"),rt=$("rtile");if(!el)return;if(!sess||!f){
  el.hidden=false;rt.hidden=false;
  el.innerHTML=card("Leads by state","Top states in your plan",barsH(topN(f.state,5),"#AC7529","state"),"","",'<button type="button" data-go="rsec">View all</button>')+card("By category","Industrial, residential, commercial, government",donutH(topN(f.category,6),"category"),"","",'<button type="button" data-go="rsec">View all</button>')+card("By project status","Where the projects stand",donutH(st,"status"),"","",'<button type="button" data-go="rsec">View all</button>')}
 let repSeq=0;
-async function repUI(){if(document.body.dataset.view!=="dash")return;const g=$("rgrid"),my=++repSeq;
+async function repUI(){if(document.body.dataset.view!=="dash")return;if(sess&&sess.server)return AWDash.show();const g=$("rgrid"),my=++repSeq;
  if(!sess){g.innerHTML='<div class="cdc w2"><div class="em">Please login to see your reports.</div></div>';return}
  let f,tp;
  try{if(SRV.on){const par=params();[f,tp]=await Promise.all([facetsFor(par),fetchPage({...par,sort:"hi"},1,5).then(r=>r.rows)])}
