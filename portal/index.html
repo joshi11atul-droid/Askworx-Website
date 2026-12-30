@@ -491,12 +491,31 @@ dialog#dlg:has(.lmt){width:min(460px,92vw)}
 .pcounts button.on{background:var(--tc);border-color:var(--tc);transform:translateY(-2px);box-shadow:0 8px 18px -8px var(--tc)}.pcounts button.on span,.pcounts button.on b{color:#fff}.pcounts button.on svg{stroke:#fff}
 .pcounts button.on::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--tc)}
 .pcounts small{align-self:center;font-size:13px;color:var(--muted)}.pcounts small:empty{display:none}
-.cband{display:flex;align-items:center;gap:14px;margin:6px 0 10px;padding:10px 16px;border-radius:14px;background:var(--tbg);border-left:6px solid var(--tc);color:var(--tc);animation:cbIn .45s ease both}.cband[hidden]{display:none}
-.cband .ci{width:40px;height:40px;flex:none;border-radius:50%;background:var(--tc);display:grid;place-items:center;animation:cbPop .6s .1s cubic-bezier(.3,1.8,.5,1) both}.cband .ci svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cband{display:flex;align-items:center;gap:14px;margin:6px 0 10px;padding:10px 16px;border-radius:14px;background:var(--tbg);border-left:6px solid var(--tc);color:var(--tc)}.cband[hidden]{display:none}
+.cband .ci{width:40px;height:40px;flex:none;border-radius:50%;background:var(--tc);display:grid;place-items:center}.cband .ci svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cband strong{display:block;font:600 17px var(--aw-display)}.cband em{font-style:normal;font-size:12.5px;color:#5d5874}
-.cband .cd{margin-left:auto;display:grid;justify-items:center;height:30px;overflow:hidden}.cband .cd i{width:10px;height:10px;border:solid var(--tc);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);animation:cbDown 1.2s infinite}.cband .cd i+i{animation-delay:.2s;margin-top:-2px}
-@keyframes cbIn{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}@keyframes cbPop{from{transform:scale(.3)}to{transform:none}}@keyframes cbDown{0%,100%{opacity:.25}50%{opacity:1}}
 .grid[data-t] .tile::before{background:var(--tc)}
+/* Residential / Commercial (RERA) cards: same size and text as the Industrial cards */
+#grid .rc{border-radius:12px}
+#grid .rc h3{font-size:15.5px;line-height:1.3;white-space:normal}
+#grid .rc small{font:700 10px/1 var(--aw-body);letter-spacing:.09em;color:#9A8FB0;margin-bottom:4px}
+#grid .rc .rc-c b{font-size:14.5px;line-height:1.3;color:#2A2347}
+@media (min-width:1100px){
+ #grid .tile,#grid .rc{min-height:90px}
+ #grid .rc{grid-template-columns:minmax(250px,28%) repeat(4,minmax(0,1fr)) 76px;grid-auto-rows:auto;row-gap:6px;align-content:center;padding:8px 14px 8px 24px}
+ #grid .rc .rc-t{grid-column:1;grid-row:1/span 2;padding-right:12px}
+ #grid .rc .rc-a{grid-column:6;grid-row:1/span 2;position:static}
+ #grid .rc .rc-c{border-left:1px solid #EEE8F3;padding:0 14px}
+ #grid .rc .rc-ph{grid-column:span 2}#grid .rc .rc-call{margin-left:10px}
+}
+@media (max-width:1099px){
+ #grid .rc{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px 14px 14px 18px}
+ #grid .rc .rc-t{grid-column:1/-1;padding-right:70px}
+ #grid .rc .rc-a{position:absolute;top:8px;right:8px}
+ #grid .rc .rc-c{border:0;border-radius:8px;background:#F6F3FB;padding:5px 12px;min-height:44px}
+ #grid .rc .rc-ph{grid-column:span 2}
+}
+@media (max-width:600px){#grid .rc{grid-template-columns:repeat(2,minmax(0,1fr))}#grid .tile,#grid .rc{min-height:280px;align-content:start}}
 .rc-tag.open{background:#EEEAF8!important;color:#2F2752!important}
 #filters details[data-fk="category"]{display:none}
 @media (prefers-reduced-motion:reduce){.cband,.cband .ci,.cband .cd i{animation:none}}
@@ -769,7 +788,7 @@ function showType(v){SEL.category.clear();PT=PCAT[v]?v:v==="Residential & Commer
 let pcLast="";
 function pcOn(total){const t=curType();document.querySelectorAll("[data-pc]").forEach(b=>{const on=b.dataset.pc===PT;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
  $("grid").dataset.t=t;const el=$("cband");el.hidden=false;el.dataset.t=t;const n=(+total||0).toLocaleString("en-IN"),sub=n+(+total===1?" lead":" leads")+" listed below";
- if(t!==pcLast){pcLast=t;el.innerHTML=`<span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true">${PICON[t]||PICON.Commercial}</svg></span><span><strong>${esc(t)} projects</strong><em></em></span><span class="cd" aria-hidden="true"><i></i><i></i></span>`}
+ if(t!==pcLast){pcLast=t;el.innerHTML=`<span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true">${PICON[t]||PICON.Commercial}</svg></span><span><strong>${esc(t)} projects</strong><em></em></span>`}
  el.querySelector("em").textContent=sub}
 function pcNums(f){const c=f.category||{};for(const k in PCAT)$("pc-"+k).textContent=PCAT[k].reduce((a,v)=>a+(+c[v]||0),0).toLocaleString("en-IN")}
 const pcTotal=n=>$("pc-all").textContent=(+n||0).toLocaleString("en-IN");
