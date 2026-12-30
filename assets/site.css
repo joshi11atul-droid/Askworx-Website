@@ -243,6 +243,7 @@ section{padding:clamp(64px,9vw,112px) 0}
 .dur{display:inline-flex;padding:5px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);margin:0 auto 34px;position:relative}
 .dur button{position:relative;z-index:1;border:0;background:transparent;padding:10px 20px;border-radius:999px;font:700 .95rem/1 var(--body);color:var(--muted);cursor:pointer;transition:color .25s}
 .dur button[aria-pressed="true"]{color:#fff}
+@media (max-width:560px){.dur button{padding:10px 9px;font-size:.8rem;white-space:nowrap}}
 .dur .pill{position:absolute;top:5px;bottom:5px;left:5px;border-radius:999px;background:var(--indigo);transition:transform .35s var(--ease),width .35s var(--ease);z-index:0}
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}
 @media (max-width:900px){.plans{grid-template-columns:1fr;max-width:480px;margin-inline:auto}}

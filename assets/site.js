@@ -83,7 +83,9 @@ countUp($('#stats'));
 if($('[data-c],#stats,#quotes,#map'))loadContent();
 
 /* ---------- plans ---------- */
-const DUR=[['price_6m','6 Month'],['price_1y','1 Year'],['price_2y','2 Year']];
+const DUR=[['price_6m','6 Month'],['price_1y','1 Year'],['price_2y','2 Year'],['price_3y','3 Year'],['price_5y','5 Year']];
+/* 3 and 5 year are shown only once a price has been typed in Admin > Plans */
+const durs=()=>DUR.filter(([k])=>!/_[35]y$/.test(k)||PLANS.some(p=>p[k]>0));
 let PLANS=null,dur='price_1y';
 function planCard(p,i){return`<article class="card lift plan reveal in ${p.popular?'pop':''}" style="--d:${i*.08}s" aria-labelledby="pl-${esc(p.id)}">${p.popular?'<span class="badge">Popular</span>':''}
  <h3 id="pl-${esc(p.id)}">${esc(p.name)}</h3><p class="muted" style="margin:0">Subscription coverage: ${esc(p.name)}</p>
@@ -91,16 +93,17 @@ function planCard(p,i){return`<article class="card lift plan reveal in ${p.popul
  <a class="btn ${p.popular?'gold':'ghost'}" href="contact.html?plan=${encodeURIComponent(p.name)}" data-plan="${esc(p.name)}" data-subscribe="${esc(({'state':'State','multi-state':'Multi-State','india':'Pan India'})[p.id]||'State')}">Subscribe <span class="arr" aria-hidden="true">→</span></a></article>`}
 function renderPlans(){const box=$('#plans');if(!box||!PLANS)return;
  if(!PLANS.length){box.innerHTML='<div class="state-box" style="grid-column:1/-1">Our plans are being updated. Please <a href="contact.html">contact us</a> for current pricing.</div>';$('#cmp')&&($('#cmp').innerHTML='');return}
+ $$('.dur button').forEach(b=>b.hidden=!durs().some(d=>d[0]===b.dataset.k));
  box.innerHTML=PLANS.map(planCard).join('');
  const t=$('#cmp');if(t)t.innerHTML=`<table class="cmp"><caption class="sr">Compare plans</caption><thead><tr><th scope="col">Plan</th>${PLANS.map(p=>`<th scope="col">${esc(p.name)}</th>`).join('')}</tr></thead><tbody>
-  ${DUR.map(([k,l])=>`<tr><th scope="row">${l}</th>${PLANS.map(p=>`<td>${p[k]!=null?inr(p[k]):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  ${durs().map(([k,l])=>`<tr><th scope="row">${l}</th>${PLANS.map(p=>`<td>${p[k]!=null?inr(p[k]):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  const pick=$('#planpick');if(pick){const cur=pick.value;pick.innerHTML='<option value="">Select a plan (optional)</option>'+PLANS.map(p=>`<option>${esc(p.name)}</option>`).join('');pick.value=cur}}
 function setDur(k){dur=k;$$('.dur button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));movePill();
  $$('[data-price]').forEach(b=>{const p=PLANS.find(x=>x.id===b.dataset.price);b.classList.add('swap');setTimeout(()=>{b.textContent=p&&p[k]!=null?inr(p[k]):'—';b.classList.remove('swap')},RM?0:160)});$$('[data-durlabel]').forEach(s=>s.textContent=DUR.find(d=>d[0]===k)[1])}
 function movePill(){const on=$('.dur button[aria-pressed="true"]'),pill=$('.dur .pill');if(on&&pill){pill.style.width=on.offsetWidth+'px';pill.style.transform=`translateX(${on.offsetLeft-5}px)`}}
 $$('.dur button').forEach(b=>b.addEventListener('click',()=>setDur(b.dataset.k)));addEventListener('resize',movePill);
 async function loadPlans(){const box=$('#plans');PLANS=JSON.parse($('#plans-default')?.textContent||'[]');
- try{const rows=await AWPUB.get('plans?select=id,name,price_6m,price_1y,price_2y,popular,sort&active=eq.true&order=sort.asc');PLANS=rows}catch(e){const n=$('#plans-note');if(n){n.hidden=false}}
+ try{const rows=await AWPUB.get('plans?select=id,name,price_6m,price_1y,price_2y,price_3y,price_5y,popular,sort&active=eq.true&order=sort.asc');PLANS=rows}catch(e){const n=$('#plans-note');if(n){n.hidden=false}}
  renderPlans();movePill();box&&box.setAttribute('aria-busy','false')}
 if($('#plans')||$('#planpick'))loadPlans();
 
