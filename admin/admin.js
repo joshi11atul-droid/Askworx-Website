@@ -17,7 +17,7 @@ const fdt=s=>s?fd(s)+(s.length>10?', '+s.slice(11,16):''):'–';
 const CFG0={org:{name:'Askworx',email:'contact@askworx.com',phone:'+91 82692 94031',website:'https://www.askworx.com',address:'101, Ashray-10, New Ranip, Ahmedabad - 382480, Gujarat'},
 admin:{name:'Administrator',email:'admin@askworx.com',phone:'+91 82692 94031'},
 roles:{Admin:{users:1,projects:1,reports:1,settings:1,crm:1},Public:{users:0,projects:1,reports:1,settings:0,crm:0}},
-durations:[{label:'6 Months',months:6,price:30000},{label:'1 Year',months:12,price:60000},{label:'2 Years',months:24,price:100000}],
+durations:[{label:'6 Months',months:6,price:30000},{label:'1 Year',months:12,price:60000},{label:'2 Years',months:24,price:100000},{label:'3 Years',months:36,price:0},{label:'5 Years',months:60,price:0}],
 demo:{days:14,note:'Trial accounts can view projects but cannot download them to Excel.',maxStates:3},
 notify:{expiryDays:30,newAccount:1,digest:0},region:{locale:'en-IN',tz:'Asia/Kolkata'},security:{timeout:30,confirmDelete:1}};
 const durOf=l=>S.cfg.durations.find(d=>d.label===l),DURS=()=>S.cfg.durations.map(d=>d.label);
@@ -65,7 +65,7 @@ function download(name,text,type='text/csv'){const a=document.createElement('a')
 let tt;function toast(m,k='ok'){const t=$('#toast');t.className='toast '+k+' show';t.textContent=m;clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
 function sortBy(a,k,dir,get){const d=dir==='asc'?1:-1;return a.sort((x,y)=>String(get(x,k)??'').localeCompare(String(get(y,k)??''),undefined,{numeric:true})*d)}
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,PHONE=/^(\+91|91|0)?[6-9]\d{9}$/;
-const normCfg=()=>{if(!S)return;S.cfg=S.cfg||JSON.parse(JSON.stringify(CFG0));S.cfg.roles=JSON.parse(JSON.stringify(CFG0.roles));if(!S.cfg.roles[S.role])S.role='Admin';if(/Demo accounts/.test(S.cfg.demo?.note||''))S.cfg.demo.note=CFG0.demo.note;(S.users||[]).forEach(u=>{if(u.type==='Demo')u.type='Trial'})};normCfg();
+const normCfg=()=>{if(!S)return;S.cfg=S.cfg||JSON.parse(JSON.stringify(CFG0));S.cfg.roles=JSON.parse(JSON.stringify(CFG0.roles));const du=S.cfg.durations||[];S.cfg.durations=[...du,...CFG0.durations.filter(d=>d.months>24&&!du.some(x=>x.label===d.label))];if(!S.cfg.roles[S.role])S.role='Admin';if(/Demo accounts/.test(S.cfg.demo?.note||''))S.cfg.demo.note=CFG0.demo.note;(S.users||[]).forEach(u=>{if(u.type==='Demo')u.type='Trial'})};normCfg();
 const can=m=>!m||!!S.cfg.roles[S.role]?.[m];
 const dlg=$('#dlg'),cdlg=$('#cdlg');
 const openModal=h=>{dlg.classList.remove('rr-wide');dlg.innerHTML=h;if(!dlg.open)dlg.showModal()},closeModal=()=>dlg.open&&dlg.close();
@@ -504,19 +504,19 @@ PAGES.plans=()=>pageHead('Plans','Subscription plans shown on the public Plans p
 AFTER.plans=()=>wLoad('plans').then(plansTable);
 const rs=n=>n==null?'–':'₹'+Number(n).toLocaleString('en-IN');
 function plansTable(){const el=$('#wt-plans');if(!el)return;const s=wState('plans');if(s){el.innerHTML=s;return}
- el.innerHTML=!W.plans.length?`<div class="card empty"><h3>No plans yet</h3><p>The Plans page will ask visitors to contact you until you add a plan.</p><button class="btn pri" data-w="pedit">Add plan</button></div>`:`<div class="card pad0"><div class="tw"><table><thead><tr><th>Order</th><th>Plan</th><th>6 Month</th><th>1 Year</th><th>2 Year</th><th>Shown on website</th><th>Actions</th></tr></thead><tbody>${W.plans.map(p=>`<tr><td>${p.sort}</td><td><b>${esc(p.name)}</b> ${p.popular?badge('Popular'):''}</td><td>${rs(p.price_6m)}</td><td>${rs(p.price_1y)}</td><td>${rs(p.price_2y)}</td><td>${p.active?badge('Live'):badge('Hidden')}</td><td><div class="row gap"><button class="btn sm" data-w="pedit" data-id="${esc(p.id)}">Edit</button><button class="btn sm danger" data-w="pdel" data-id="${esc(p.id)}">Delete</button></div></td></tr>`).join('')}</tbody></table></div></div>`}
-function planForm(id){const p=(id&&W.plans.find(x=>x.id===id))||{id:'',name:'',price_6m:'',price_1y:'',price_2y:'',popular:false,active:true,sort:(W.plans||[]).length+1};
+ el.innerHTML=!W.plans.length?`<div class="card empty"><h3>No plans yet</h3><p>The Plans page will ask visitors to contact you until you add a plan.</p><button class="btn pri" data-w="pedit">Add plan</button></div>`:`<div class="card pad0"><div class="tw"><table><thead><tr><th>Order</th><th>Plan</th><th>6 Month</th><th>1 Year</th><th>2 Year</th><th>3 Year</th><th>5 Year</th><th>Shown on website</th><th>Actions</th></tr></thead><tbody>${W.plans.map(p=>`<tr><td>${p.sort}</td><td><b>${esc(p.name)}</b> ${p.popular?badge('Popular'):''}</td><td>${rs(p.price_6m)}</td><td>${rs(p.price_1y)}</td><td>${rs(p.price_2y)}</td><td>${rs(p.price_3y)}</td><td>${rs(p.price_5y)}</td><td>${p.active?badge('Live'):badge('Hidden')}</td><td><div class="row gap"><button class="btn sm" data-w="pedit" data-id="${esc(p.id)}">Edit</button><button class="btn sm danger" data-w="pdel" data-id="${esc(p.id)}">Delete</button></div></td></tr>`).join('')}</tbody></table></div></div>`}
+function planForm(id){const p=(id&&W.plans.find(x=>x.id===id))||{id:'',name:'',price_6m:'',price_1y:'',price_2y:'',price_3y:'',price_5y:'',popular:false,active:true,sort:(W.plans||[]).length+1};
  const num=(n,l,v)=>`<div class="fld"><label for="pf-${n}">${l}</label><input id="pf-${n}" name="${n}" type="number" min="0" step="1" inputmode="numeric" value="${v??''}"><p class="err" id="pf-${n}-e"></p></div>`;
  openModal(`<form id="planf" data-id="${esc(p.id)}" novalidate><div class="mh"><h2>${id?'Edit plan':'Add plan'}</h2><button type="button" class="x" data-a="close" aria-label="Close">✕</button></div><div class="mb"><div class="fg">
  <div class="fld"><label for="pf-name">Plan name <span class="req">*</span></label><input id="pf-name" name="name" value="${esc(p.name)}" required><p class="err" id="pf-name-e"></p></div>
- ${num('price_6m','6 Month price (₹)',p.price_6m)}${num('price_1y','1 Year price (₹)',p.price_1y)}${num('price_2y','2 Year price (₹)',p.price_2y)}${num('sort','Display order',p.sort)}</div>
+ ${num('price_6m','6 Month price (₹)',p.price_6m)}${num('price_1y','1 Year price (₹)',p.price_1y)}${num('price_2y','2 Year price (₹)',p.price_2y)}${num('price_3y','3 Year price (₹)',p.price_3y)}${num('price_5y','5 Year price (₹)',p.price_5y)}${num('sort','Display order',p.sort)}</div>
  <label class="radio"><input type="checkbox" name="popular" ${p.popular?'checked':''}> Mark as “Popular”</label><label class="radio"><input type="checkbox" name="active" ${p.active?'checked':''}> Show on the website</label></div>
  <div class="mf"><span></span><div class="row gap"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn pri" id="pfs">Save plan</button></div></div></form>`)}
 async function savePlan(f){const v=Object.fromEntries(new FormData(f)),er={};const n=k=>v[k]===''?null:Math.round(+v[k]);
- if(!v.name.trim())er.name='Enter the plan name.';['price_6m','price_1y','price_2y'].forEach(k=>{if(v[k]!==''&&!(+v[k]>=0))er[k]='Enter a price of 0 or more.'});
+ if(!v.name.trim())er.name='Enter the plan name.';['price_6m','price_1y','price_2y','price_3y','price_5y'].forEach(k=>{if(v[k]!==''&&!(+v[k]>=0))er[k]='Enter a price of 0 or more.'});
  $$('.err',f).forEach(e=>e.textContent='');Object.entries(er).forEach(([k,m])=>{const e=$('#pf-'+k+'-e');if(e)e.textContent=m});if(Object.keys(er).length)return;
  const id=f.dataset.id||v.name.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'plan-'+Date.now();
- const row={id,name:v.name.trim(),price_6m:n('price_6m'),price_1y:n('price_1y'),price_2y:n('price_2y'),popular:!!v.popular,active:!!v.active,sort:n('sort')||0,updated_at:new Date().toISOString()};
+ const row={id,name:v.name.trim(),price_6m:n('price_6m'),price_1y:n('price_1y'),price_2y:n('price_2y'),price_3y:n('price_3y'),price_5y:n('price_5y'),popular:!!v.popular,active:!!v.active,sort:n('sort')||0,updated_at:new Date().toISOString()};
  if(!f.dataset.id&&W.plans.some(p=>p.id===id)){$('#pf-name-e').textContent='A plan with this name already exists.';return}
  const b=$('#pfs');b.disabled=true;b.textContent='Saving…';
  try{await AS.rest('plans',{method:'POST',body:row,prefer:'resolution=merge-duplicates,return=minimal'});closeModal();toast('Plan saved. The website now shows the update.');await wLoad('plans',true);plansTable()}

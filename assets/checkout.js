@@ -9,7 +9,7 @@ const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
 const COVS=[['State','State','One state'],['Multi-State','Multi-State','Two or more states'],['Pan India','Pan India','All states & UTs']];
 const PLAN_ID={'State':'state','Multi-State':'multi-state','Pan India':'india'};
 const CATS=['Industrial','Residential','Commercial','Government'];
-const DURS=[['6 Months','price_6m',6],['1 Year','price_1y',12],['2 Years','price_2y',24]];
+const DURS=[['6 Months','price_6m',6],['1 Year','price_1y',12],['2 Years','price_2y',24],['3 Years','price_3y',36],['5 Years','price_5y',60]];
 const TRIAL_DAYS=3,MAX_STATES=5;
 const SV=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const CAT_IC={Industrial:SV('<path d="M3 21V10l6 4V10l6 4V5h4v16z"/><path d="M7 17h2M12 17h2"/>'),Residential:SV('<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>'),Commercial:SV('<path d="M5 21V4h10v17M15 9h4v12"/><path d="M8 8h1M11 8h1M8 12h1M11 12h1M8 16h1M11 16h1"/>'),Government:SV('<path d="M3 21h18M5 18V10M9.5 18V10M14.5 18V10M19 18V10M3 10l9-6 9 6z"/>')};
@@ -26,10 +26,12 @@ const states=()=>window.AW_STATES||[];
 let PLANS=null,dlg=null,S=null,rzp=null,lastFocus=null,OTPREQ=null;
 
 async function loadPlans(){if(PLANS)return PLANS;
- try{if(!window.AWPUB)throw 0;PLANS=await AWPUB.get('plans?select=id,name,price_6m,price_1y,price_2y,active&active=eq.true')}catch(e){try{PLANS=JSON.parse($('#plans-default')?.textContent||'[]')}catch(x){PLANS=[]}}
+ try{if(!window.AWPUB)throw 0;PLANS=await AWPUB.get('plans?select=id,name,price_6m,price_1y,price_2y,price_3y,price_5y,active&active=eq.true')}catch(e){try{PLANS=JSON.parse($('#plans-default')?.textContent||'[]')}catch(x){PLANS=[]}}
  return PLANS}
 const priceOf=(cov,dur)=>{const p=(PLANS||[]).find(x=>x.id===PLAN_ID[cov]),col=(DURS.find(d=>d[0]===dur)||[])[1];return p&&col&&p[col]!=null?+p[col]:null};
 
+/* 3 and 5 years are offered only when a price is set for the chosen plan (any plan, before one is chosen) */
+const durList=cov=>DURS.filter(([l,,m])=>m<=24||(cov?[cov]:Object.keys(PLAN_ID)).some(c=>priceOf(c,l)>0));
 function fresh(o){const p=o.prefill||{};return{mode:o.mode,coverage:o.coverage||'',states:[],cats:[],duration:o.duration||'1 Year',start:todayS(),company:p.company||'',first:p.first_name||'',last:p.last_name||'',phone:p.phone||'',email:p.email||'',email2:'',remark:p.remark||'',q:'',form:o.form||null,otpTok:'',otpPhone:'',otpSent:false,otpMsg:'',otpBusy:false,errs:{},busy:false,view:'form',step:1,result:null,msg:''}}
 
 /* ---------- dialog shell ---------- */
@@ -89,7 +91,7 @@ function step1Html(){const paid=S.mode==='paid',dm=(DURS.find(d=>d[0]===S.durati
  return`<form novalidate>${head(1,paid?'Choose your plan':'Start your free trial')}
  <section aria-labelledby="cx-s0"><h3 id="cx-s0">Project category</h3>${catsHtml()}</section>
  <section aria-labelledby="cx-s2"><h3 id="cx-s2">Plan and coverage</h3><fieldset class="cx-cov"><legend class="sr">Plan</legend>${COVS.map(([v,l,sm])=>`<label class="cx-opt${S.coverage===v?' on':''}"><input type="radio" name="cx-cov" data-a="cov" value="${v}" ${S.coverage===v?'checked':''}><i class="cx-oi">${COV_IC[v]}</i><b>${l}</b><small>${sm}${paid&&priceOf(v,S.duration)!=null?' · '+inr(priceOf(v,S.duration))+' + tax':''}</small></label>`).join('')}</fieldset>${pickHtml()}</section>
- ${paid?`<section aria-labelledby="cx-s3"><h3 id="cx-s3">Subscription</h3><div class="fgrid"><div class="fld"><label for="cx-duration">Duration</label><select id="cx-duration" data-k="duration">${DURS.map(([l])=>`<option value="${l}" ${S.duration===l?'selected':''}>${l}${priceOf(S.coverage,l)!=null?' – '+inr(priceOf(S.coverage,l)):''}</option>`).join('')}</select></div><div class="fld"><label for="cx-type">Account type</label><input id="cx-type" value="Paid" readonly aria-readonly="true"></div><div class="fld${S.errs.start?' bad':''}"><label for="cx-start">Subscription start date <span class="req" aria-hidden="true">*</span></label><input id="cx-start" data-k="start" type="date" min="${todayS()}" max="${addDays(todayS(),90)}" value="${S.start}"><span class="err" aria-live="polite">${esc(S.errs.start||'')}</span></div><div class="fld"><label for="cx-end">Subscription end date</label><input id="cx-end" type="date" value="${addMonths(S.start,dm)}" readonly aria-readonly="true"><span class="hint muted sm">Worked out from the start date and duration.</span></div></div>${S.errs.duration?`<span class="err">${esc(S.errs.duration)}</span>`:''}</section>`:''}
+ ${paid?`<section aria-labelledby="cx-s3"><h3 id="cx-s3">Subscription</h3><div class="fgrid"><div class="fld"><label for="cx-duration">Duration</label><select id="cx-duration" data-k="duration">${durList(S.coverage).map(([l])=>`<option value="${l}" ${S.duration===l?'selected':''}>${l}${priceOf(S.coverage,l)!=null?' – '+inr(priceOf(S.coverage,l)):''}</option>`).join('')}</select></div><div class="fld"><label for="cx-type">Account type</label><input id="cx-type" value="Paid" readonly aria-readonly="true"></div><div class="fld${S.errs.start?' bad':''}"><label for="cx-start">Subscription start date <span class="req" aria-hidden="true">*</span></label><input id="cx-start" data-k="start" type="date" min="${todayS()}" max="${addDays(todayS(),90)}" value="${S.start}"><span class="err" aria-live="polite">${esc(S.errs.start||'')}</span></div><div class="fld"><label for="cx-end">Subscription end date</label><input id="cx-end" type="date" value="${addMonths(S.start,dm)}" readonly aria-readonly="true"><span class="hint muted sm">Worked out from the start date and duration.</span></div></div>${S.errs.duration?`<span class="err">${esc(S.errs.duration)}</span>`:''}</section>`:''}
  ${msgBox()}
  <footer class="cx-f">${S.inline?`<span class="cx-fnote">${TICK}No payment or card needed</span>`:''}<button type="button" class="btn ghost" data-a="close">Cancel</button><button type="submit" class="btn gold" id="cx-go">Next <span class="arr" aria-hidden="true">→</span></button></footer></form>`}
 function step2Html(){const paid=S.mode==='paid',btn=paid?'Pay securely':'Start my free trial';
@@ -128,8 +130,8 @@ function onInput(e){const t=e.target;if(!S)return;
  const k=t.dataset.k;if(!k)return;S[k]=t.value;if(k==='phone')otpReset();if(S.msg){S.msg='';const mm=$('#cx-msg');if(mm){mm.className='cx-msg';mm.textContent=''}}if(S.errs[k]){delete S.errs[k];const f=t.closest('.fld');f&&f.classList.remove('bad');const er=f&&f.querySelector('.err');er&&(er.textContent='')}
  if(k==='duration'||k==='start'){const end=addMonths(S.start||todayS(),(DURS.find(d=>d[0]===S.duration)||[0,0,12])[2]);const el=$('#cx-end');if(el)el.value=end;refreshPrices();upd()}}
 function upd(){const el=$('#cx-sum');if(el)el.outerHTML=railSum(S.step===2)}
-function refreshPrices(){if(S.mode!=='paid')return;$$('.cx-opt',dlg).forEach(l=>{const v=l.querySelector('input').value,sm=l.querySelector('small'),base=(COVS.find(c=>c[0]===v)||[])[2];if(sm)sm.textContent=base+(priceOf(v,S.duration)!=null?' · '+inr(priceOf(v,S.duration))+' + tax':'')});
- const d=$('#cx-duration');if(d)[...d.options].forEach(o=>{const p=priceOf(S.coverage,o.value);o.textContent=o.value+(p!=null?' – '+inr(p):'')})}
+function refreshPrices(){if(S.mode!=='paid')return;if(!durList(S.coverage).some(d=>d[0]===S.duration)){S.duration='1 Year';const end=addMonths(S.start||todayS(),12),el=$('#cx-end');if(el)el.value=end}$$('.cx-opt',dlg).forEach(l=>{const v=l.querySelector('input').value,sm=l.querySelector('small'),base=(COVS.find(c=>c[0]===v)||[])[2];if(sm)sm.textContent=base+(priceOf(v,S.duration)!=null?' · '+inr(priceOf(v,S.duration))+' + tax':'')});
+ const d=$('#cx-duration');if(d){d.innerHTML=durList(S.coverage).map(([l])=>{const p=priceOf(S.coverage,l);return`<option value="${l}">${l}${p!=null?' – '+inr(p):''}</option>`}).join('');d.value=S.duration}}
 
 /* ---------- phone OTP ---------- */
 const ph10=()=>S.phone.replace(/[\s()-]/g,'');
@@ -209,7 +211,7 @@ async function razorpay(o){try{await loadRzp()}catch(e){return fail('The payment
 
 /* ---------- public hooks ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-subscribe]');if(!t||e.defaultPrevented||e.metaKey||e.ctrlKey)return;e.preventDefault();
- const k=document.querySelector('.dur button[aria-pressed="true"]'),dur=k?{price_6m:'6 Months',price_1y:'1 Year',price_2y:'2 Years'}[k.dataset.k]:null;
+ const k=document.querySelector('.dur button[aria-pressed="true"]'),dur=k?{price_6m:'6 Months',price_1y:'1 Year',price_2y:'2 Years',price_3y:'3 Years',price_5y:'5 Years'}[k.dataset.k]:null;
  open({mode:'paid',coverage:t.dataset.subscribe||'',duration:dur||'1 Year'})},true);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-trial-open]');if(!t||e.defaultPrevented||e.metaKey||e.ctrlKey)return;e.preventDefault();
  const q=new URLSearchParams(location.search).get('plan'),cov=q?({'State':'State','Multi State':'Multi-State','Multi-State':'Multi-State','India':'Pan India','Pan India':'Pan India'})[q]:undefined;
