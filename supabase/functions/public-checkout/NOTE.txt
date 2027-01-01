@@ -1,5 +1,6 @@
 Source: index.ts (deployed on Supabase as 'public-checkout', verify_jwt OFF because visitors are anonymous; every request is validated inside).
-Actions: create_order, verify, trial, and the Razorpay webhook (recognised by the x-razorpay-signature header).
+Actions: create_order, verify, trial, otp_status, otp_start, send_otp, verify_otp, and the Razorpay webhook (recognised by the x-razorpay-signature header).
 Secrets (Supabase > Edge Functions > Secrets): RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET.
 Razorpay dashboard > Webhooks: URL https://yihunhyxgrfaqbzelxmo.supabase.co/functions/v1/public-checkout , events payment.captured and order.paid, same secret as RAZORPAY_WEBHOOK_SECRET.
 Without the Razorpay secrets the Subscribe pop-up shows 'Online payment is not switched on yet'; the free trial keeps working.
+Mobile OTP for the free trial: add the secret FIREBASE_API_KEY (Firebase project > Project settings > Web API key) and run migration 024_sms_otp.sql. Keep this key off the website: that is what makes the 10-a-day lock hold. Without the secret the trial works without OTP.
