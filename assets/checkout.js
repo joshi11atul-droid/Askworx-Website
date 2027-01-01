@@ -130,7 +130,7 @@ function refreshPrices(){if(S.mode!=='paid')return;if(!durList(S.coverage).some(
 /* ---------- mobile OTP (free trial only) ---------- */
 const ph10=()=>S.phone.replace(/[\s()-]/g,'');
 const inPh=()=>/^(?:\+91|91|0)?([6-9]\d{9})$/.exec(ph10())?.[1]||'';
-const otpNeeded=()=>!!OTPREQ&&S.mode==='trial';
+const otpNeeded=()=>!!OTPREQ&&OTPREQ.available&&S.mode==='trial';
 const verified=()=>!!S.otpTok&&S.otpPhone===ph10();
 function otpInner(){
  if(verified())return`<span class="cx-ver">✓ Mobile number verified</span>`;
@@ -141,7 +141,7 @@ function otpInner(){
 const otpBox=()=>otpNeeded()?`<div class="fld full cx-otp" id="cx-otp">${otpInner()}</div>`:'';
 const otpRefresh=()=>{const el=document.getElementById('cx-otp');if(el)el.innerHTML=otpInner()};
 function otpReset(){if(!otpNeeded())return;if((S.otpTok||S.otpSent)&&S.otpPhone!==ph10()){S.otpTok='';S.otpSent=false;S.otpMsg='';otpRefresh()}}
-async function otpStatus(){if(OTPREQ!==null)return OTPREQ;try{const r=await AWPUB.fn('public-checkout',{action:'otp_status'});if(!r.ok)return false;OTPREQ=!!r.data.required}catch(e){return false}return OTPREQ}
+async function otpStatus(){if(OTPREQ&&OTPREQ.required)return;try{const r=await AWPUB.fn('public-checkout',{action:'otp_status'});if(r.ok)OTPREQ=r.data}catch(e){}}
 function loadCaptcha(){return new Promise((res,rej)=>{if(window.grecaptcha&&grecaptcha.render)return res();window.awCaptchaReady=()=>res();const s=document.createElement('script');s.src='https://www.google.com/recaptcha/api.js?onload=awCaptchaReady&render=explicit';s.onerror=()=>{s.remove();rej(new Error('captcha'))};document.head.append(s)})}
 /* "I am not a robot" in its own layer. The pop-up is hidden meanwhile: Google's picture puzzle cannot show on top of it. */
 function askCaptcha(key){return new Promise(res=>{hideDlg();
@@ -184,7 +184,7 @@ function validate2(){const e={},ph=S.phone.replace(/[\s()-]/g,'');
  if(!/^\+?\d{10,15}$/.test(ph))e.phone='Enter a valid phone number with 10 to 15 digits.';
  if(!EMAIL.test(S.email.trim()))e.email='Enter a valid email address, for example name@company.com.';
  if(S.email2.trim()&&!EMAIL.test(S.email2.trim()))e.email2='Enter a valid email address.';
- if(otpNeeded()){if(!inPh())e.phone='Enter a 10 digit Indian mobile number.';else if(!verified())e.otp='Please verify your mobile number with the OTP.'}
+ if(otpNeeded()&&OTPREQ.required){if(!inPh())e.phone='Enter a 10 digit Indian mobile number.';else if(!verified())e.otp='Please verify your mobile number with the OTP.'}
  return e}
 const payload=()=>({otp_token:S.otpTok,company:S.company.trim(),first_name:S.first.trim(),last_name:S.last.trim(),phone:S.phone.replace(/[\s()-]/g,''),email:S.email.trim().toLowerCase(),email2:S.email2.trim().toLowerCase(),coverage:S.coverage,states:S.coverage==='Pan India'?[]:S.states,categories:S.cats,duration:S.duration,remark:S.remark.trim()});
 /* the pop-up is a native dialog and always sits on top, so it is hidden while the Razorpay window is open */

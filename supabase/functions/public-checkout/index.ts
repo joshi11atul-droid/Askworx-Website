@@ -144,7 +144,9 @@ Deno.serve(async (req) => {
   let b: Record<string, unknown> = {}; try { b = JSON.parse(raw || '{}'); } catch { return J({ error: 'Invalid request.' }, 400); }
   const action = b.action;
 
-  if (action === 'otp_status') return J({ required: OTP_ON });
+  /* OTP becomes compulsory only after one real code has been verified, so an unfinished Google setup cannot stop free trials */
+  const otpArmed = async () => { if (!OTP_ON) return false; const { count, error } = await admin.from('sms_otp').select('id', { count: 'exact', head: true }).eq('verified', true); return !error && (count ?? 0) > 0; };
+  if (action === 'otp_status') return J({ available: OTP_ON, required: await otpArmed() });
   if (action === 'otp_start' || action === 'send_otp') {
     if (!OTP_ON) return J({ error: 'Phone verification is not switched on.' }, 503);
     const ph = indian(clean(b.phone, 20)); if (!ph) return J({ error: 'Enter a 10 digit Indian mobile number.' }, 400);
@@ -178,9 +180,10 @@ Deno.serve(async (req) => {
     await admin.from('sms_otp').update({ attempts: row.attempts + 1 }).eq('id', id);
     const r = await firebase('accounts:signInWithPhoneNumber', { sessionInfo: row.session_info, code });
     if (!r.ok || !r.j.idToken) return J({ error: 'That code is not correct or has expired.' }, 400);
+    await admin.from('sms_otp').update({ verified: true }).eq('id', id);
     return J({ token: await otpSign(ph, Date.now() + 20 * 60e3) });
   }
-  const needOtp = async (ph: string) => OTP_ON && !(await otpValid(ph, clean(b.otp_token, 200)));
+  const needOtp = async (ph: string) => (await otpArmed()) && !(await otpValid(ph, clean(b.otp_token, 200)));
 
   /* ---- 1. create a Razorpay order for a paid subscription ---- */
   if (action === 'create_order') {

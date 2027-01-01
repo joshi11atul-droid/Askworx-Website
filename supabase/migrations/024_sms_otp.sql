@@ -5,6 +5,7 @@ create table if not exists public.sms_otp (
   ip text not null default '',
   session_info text,
   attempts int not null default 0,
+  verified boolean not null default false,
   at timestamptz not null default now()
 );
 alter table public.sms_otp enable row level security;
@@ -19,7 +20,7 @@ language plpgsql security definer set search_path = '' as $$
 declare v_id uuid; since timestamptz := now() - interval '24 hours';
 begin
   perform pg_advisory_xact_lock(hashtext('askworx.reserve_sms'));
-  delete from public.sms_otp where at < now() - interval '30 days';
+  delete from public.sms_otp where at < now() - interval '30 days' and not verified;
   if (select count(*) from public.sms_otp where at > since) >= 10 then return jsonb_build_object('why', 'day'); end if;
   if (select count(*) from public.sms_otp where at > since and phone = p_phone) >= 3 then return jsonb_build_object('why', 'phone'); end if;
   if (select count(*) from public.sms_otp where at > since and ip = p_ip) >= 4 then return jsonb_build_object('why', 'ip'); end if;
