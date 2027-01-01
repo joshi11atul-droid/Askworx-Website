@@ -619,7 +619,7 @@ body[data-view=leads] #side .sfoot{animation:none}
 <dialog id="dlg"><div class="in" id="dbody"></div></dialog>
 
 <script src="../data/customers.js"></script>
-<script src="../assets/sb.js?v=20261216"></script>
+<script src="../assets/sb.js?v=20270106"></script>
 <script src="../assets/leadformat.js?v=20261229"></script>
 <script src="../assets/rera.js?v=20261230"></script>
 <script src="../assets/charts.js?v=20270101"></script>
@@ -731,7 +731,7 @@ async function tryLocal(id,pw){let A;try{A=JSON.parse(localStorage.getItem("awAd
  const u=A.users.find(x=>x.email&&x.email.trim().toLowerCase()===id.toLowerCase()&&x.password===pw);if(!u)return null;
  return{status:u.status,end:u.end,name:u.company,leads:(A.leads||[]).filter(l=>l.published!==false&&(u.projectIds||[]).includes(l.id))}}
 const CS=AWSB("aw_sb");
-async function trySb(id,pw){let s;try{s=await CS.signIn(id,pw)}catch(x){return x.status===400||x.status===422?null:null}
+async function trySb(id,pw){try{await CS.signInCustomer(id,pw)}catch(x){return x.code==="locked"?{locked:x.message}:null}
  return loadSb()}
 async function loadSb(){if(CS.isStaff()){CS.out();return null}
  const me=(await CS.rest("customers?select=company,status,start_date,end_date,type,duration,coverage,states,categories&id=eq."+CS.user().id))[0];if(!me){CS.out();return null}
@@ -841,13 +841,13 @@ $("lfg").addEventListener("click",async e=>{e.preventDefault();const id=$("le").
  try{await CS.recover(id,new URL("../login.html",location.href).href);$("lee").textContent="";$("lpe").textContent="If this email has an account, a password reset link has been sent."}catch(x){$("lpe").textContent=x.message}});
 (function(){const m=/access_token=([^&]+).*refresh_token=([^&]+).*type=recovery/.exec(location.hash)||/access_token=([^&]+)&expires_in=(\d+)&refresh_token=([^&]+).*type=recovery/.exec(location.hash);if(!m)return;
  const q=new URLSearchParams(location.hash.slice(1));CS.useToken(q.get("access_token"),q.get("refresh_token"),+q.get("expires_in")||3600);history.replaceState(null,"",location.pathname);
- const d=document.createElement("dialog");d.id="rdlg";d.className="";d.innerHTML='<form class="lbox" novalidate><h3>Set a new password</h3><label for="np">New password (min. 8 characters)</label><input id="np" type="password" autocomplete="new-password"><p class="lerr" id="npe"></p><div class="lrow"><button class="btn gold" id="npg">Save password</button></div></form>';
- document.body.append(d);d.showModal();d.querySelector("form").onsubmit=async e=>{e.preventDefault();const v=d.querySelector("#np").value;if(v.length<8){d.querySelector("#npe").textContent="Use at least 8 characters.";return}
-  try{await CS.setPassword(v);CS.out();d.close();d.remove();$("lee").textContent="";$("lpe").textContent="Password updated. Please log in with your new password.";$("ldlg").showModal()}catch(x){d.querySelector("#npe").textContent=x.message}}})();
+ const d=document.createElement("dialog");d.id="rdlg";d.className="";d.innerHTML='<form class="lbox" novalidate><h3>Set a new password</h3><label for="np">New 6-digit password (numbers only)</label><input id="np" type="password" autocomplete="new-password" inputmode="numeric" maxlength="6"><p class="lerr" id="npe"></p><div class="lrow"><button class="btn gold" id="npg">Save password</button></div></form>';
+ document.body.append(d);d.showModal();d.querySelector("form").onsubmit=async e=>{e.preventDefault();const v=d.querySelector("#np").value;if(!/^\d{6}$/.test(v)){d.querySelector("#npe").textContent="Enter exactly 6 digits.";return}
+  try{await CS.setCustomerPassword(v);CS.out();d.close();d.remove();$("lee").textContent="";$("lpe").textContent="Password updated. Please log in with your new password.";$("ldlg").showModal()}catch(x){d.querySelector("#npe").textContent=x.message}}})();
 $("lf").addEventListener("submit",async e=>{e.preventDefault();const id=$("le").value.trim(),pw=$("lp").value,btn=$("lgo");const okE=/^\S+@\S+\.\S+$/.test(id);$("lee").textContent=okE?"":"Enter your email address.";$("lpe").textContent=pw?"":"Enter your password.";if(!okE||!pw)return;
  btn.disabled=true;btn.textContent="Checking…";let r=null;try{r=await trySb(id,pw)||await tryLocal(id,pw)||await tryBundle(id,pw)}catch(x){}
  btn.disabled=false;btn.textContent="Login";
- if(!r){$("lpe").textContent="Incorrect email or password.";return}
+ if(!r||r.locked){$("lpe").textContent=r?r.locked:"Incorrect email or password.";return}
  if(r.status&&r.status!=="Active"){$("lpe").textContent="This account is not active. Please contact Askworx.";return}
  if(r.end&&r.end<new Date().toISOString().slice(0,10)){$("lpe").textContent="Your subscription has expired. Please contact Askworx to renew.";return}
  sess={id,name:r.name,end:r.end,trial:r.trial,server:r.server,leads:r.leads,plan:r.plan};try{sessionStorage.setItem(SK,JSON.stringify(sess))}catch(x){}
