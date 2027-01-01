@@ -18,6 +18,24 @@ const istToday = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0
 const addDays = (d: string, n: number) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const addMonths = (d: string, n: number) => { const x = new Date(d + 'T00:00:00Z'), day = x.getUTCDate(); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() + n); const last = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate(); x.setUTCDate(Math.min(day, last)); return x.toISOString().slice(0, 10); };
 const genPw = (): string =>{const a=new Uint32Array(1);let p;do{crypto.getRandomValues(a);p=String(a[0]%1000000).padStart(6,'0')}while(/^(\d)\1{5}$/.test(p)||p==='123456'||p==='654321');return p};
+/* a 6-digit password is stored as a long value made from it and a server secret (see customer-login) */
+const isPin = (p: string) => /^\d{6}$/.test(p);
+async function pinSecret(admin: any, id: string, pin: string) {
+  const { data } = await admin.from('app_secrets').select('value').eq('name', 'pin_pepper').single();
+  if (!data?.value) throw new Error('pin_pepper is missing');
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(data.value), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(id + ':' + pin));
+  return 'Aw1!' + Array.from(new Uint8Array(mac), (x) => x.toString(16).padStart(2, '0')).join('').slice(0, 40);
+}
+const tempPw = () => 'Aw1!' + crypto.randomUUID();
+/* creates the login; the long value needs the new account's id, so it is set right after */
+async function createPinUser(admin: any, email: string, pin: string) {
+  const r = await admin.auth.admin.createUser({ email, password: tempPw(), email_confirm: true });
+  if (r.error || !r.data?.user) return r;
+  const u = await admin.auth.admin.updateUserById(r.data.user.id, { password: await pinSecret(admin, r.data.user.id, pin) });
+  if (u.error) { await admin.auth.admin.deleteUser(r.data.user.id); return { data: { user: null }, error: u.error }; }
+  return r;
+}
 const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('');
 async function hmac(secret: string, msg: string) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg))); }
 const same = (a: string, b: string) => { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
@@ -190,7 +208,7 @@ Deno.serve(async (req) => {
     if (taken) return J({ error: 'A trial or account already exists for this phone number. Please contact us.' }, 409);
     await admin.from('signup_log').insert({ ip, kind: 'trial' });
     const password = genPw(), start = istToday(), end = addDays(start, TRIAL_DAYS);
-    const { data: u, error: ue } = await admin.auth.admin.createUser({ email: o.email, password, email_confirm: true });
+    const { data: u, error: ue } = await createPinUser(admin, o.email, password);
     if (ue || !u?.user) return J({ error: /registered|exists/i.test(ue?.message ?? '') ? 'This email already has an Askworx account. Please log in.' : 'Could not create the trial account. Please try again.' }, 400);
     const cid = u.user.id;
     const { error: ce } = await admin.from('customers').upsert({ id: cid, email: o.email, company: o.company, contact: person(o), phone: o.phone, email2: o.email2 || null, duration: '', coverage: o.coverage, states: o.states, categories: o.categories, type: 'Trial', status: 'Active', start_date: start, end_date: end, notes: 'Self-service trial from the website.' });
@@ -234,7 +252,7 @@ async function fulfil(admin: ReturnType<typeof createClient>, rzOrder: string, p
       await admin.from('customers').update({ type: 'Paid', status: 'Active', duration: o.duration, coverage: pan ? 'Pan India' : (ex.states?.length || 0) + (o.states?.length || 0) > 1 ? 'Multi-State' : o.coverage, states: pan ? [] : [...new Set([...(ex.states ?? []), ...(o.states ?? [])])], categories: [...new Set([...(ex.categories ?? []), ...(o.categories ?? [])])], end_date: end, start_date: ex.start_date ?? o.start_date }).eq('id', cid);
     } else {
       password = genPw();
-      const { data: u, error: ue } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+      const { data: u, error: ue } = await createPinUser(admin, email, password);
       if (ue || !u?.user) throw new Error(ue?.message ?? 'could not create login');
       cid = u.user.id;
       const { error: ce } = await admin.from('customers').upsert({ id: cid, email, company: o.company, contact: o.contact, phone: o.phone, email2: o.email2, duration: o.duration, coverage: o.coverage, states: o.states, categories: o.categories, type: 'Paid', status: 'Active', start_date: o.start_date, end_date: end, notes: 'Online subscription (Razorpay ' + (paymentId || o.razorpay_payment_id || '') + ').' });

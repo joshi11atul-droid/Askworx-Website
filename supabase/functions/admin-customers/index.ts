@@ -5,6 +5,24 @@ const CATS = ['Industrial', 'Residential', 'Commercial', 'Government'];
 const cats = (v: unknown) => Array.isArray(v) ? v.filter((x) => CATS.includes(x as string)) : [];
 const PAGES = ['dashboard', 'crm', 'create', 'demos', 'orders'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/* a 6-digit password is stored as a long value made from it and a server secret (see customer-login) */
+const isPin = (p: string) => /^\d{6}$/.test(p);
+async function pinSecret(admin: any, id: string, pin: string) {
+  const { data } = await admin.from('app_secrets').select('value').eq('name', 'pin_pepper').single();
+  if (!data?.value) throw new Error('pin_pepper is missing');
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(data.value), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(id + ':' + pin));
+  return 'Aw1!' + Array.from(new Uint8Array(mac), (x) => x.toString(16).padStart(2, '0')).join('').slice(0, 40);
+}
+const tempPw = () => 'Aw1!' + crypto.randomUUID();
+/* creates the login; the long value needs the new account's id, so it is set right after */
+async function createPinUser(admin: any, email: string, pin: string) {
+  const r = await admin.auth.admin.createUser({ email, password: tempPw(), email_confirm: true });
+  if (r.error || !r.data?.user) return r;
+  const u = await admin.auth.admin.updateUserById(r.data.user.id, { password: await pinSecret(admin, r.data.user.id, pin) });
+  if (u.error) { await admin.auth.admin.deleteUser(r.data.user.id); return { data: { user: null }, error: u.error }; }
+  return r;
+}
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const url = Deno.env.get('SUPABASE_URL')!;
@@ -30,7 +48,8 @@ Deno.serve(async (req) => {
   if (action === 'create') {
     const email = String(b.email || '').trim().toLowerCase();
     if (!email || !b.password) return J({ error: 'email and password required' }, 400);
-    const { data, error } = await admin.auth.admin.createUser({ email, password: b.password, email_confirm: true });
+    const pw = String(b.password);
+    const { data, error } = isPin(pw) ? await createPinUser(admin, email, pw) : await admin.auth.admin.createUser({ email, password: pw, email_confirm: true });
     if (error) return J({ error: error.message }, 400);
     const id = data.user.id;
     const c = b.customer || {};
@@ -45,10 +64,12 @@ Deno.serve(async (req) => {
     const c = b.customer || {};
     const upd: Record<string, unknown> = {};
     if (b.email) upd.email = String(b.email).trim().toLowerCase();
-    if (b.password) upd.password = b.password;
+    if (b.password) upd.password = isPin(String(b.password)) ? await pinSecret(admin, b.id, String(b.password)) : b.password;
     if (Object.keys(upd).length) { const { error } = await admin.auth.admin.updateUserById(b.id, upd); if (error) return J({ error: error.message }, 400); }
     const { error } = await admin.from('customers').update({ email: upd.email, company: c.company, contact: c.contact, phone: c.phone, email2: c.email2, duration: c.duration, coverage: c.coverage, states: c.states ?? [], categories: cats(c.categories), type: c.type, status: c.status, start_date: c.start || null, end_date: c.end || null, notes: c.notes }).eq('id', b.id);
     if (error) return J({ error: error.message }, 400);
+    /* saving the customer also lifts a lock from wrong password tries */
+    if (upd.email) await admin.from('login_attempts').delete().eq('key', 'email:' + upd.email);
     return J({ ok: true });
   }
   if (action === 'resetmail') {

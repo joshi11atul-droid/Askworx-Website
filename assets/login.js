@@ -16,6 +16,7 @@ function busy(btn,on,label){btn.disabled=on;if(on){btn.dataset.l=btn.innerHTML;b
 function show(name){Object.entries(forms).forEach(([k,f])=>f.hidden=k!==name);const first=forms[name].querySelector('input');first&&setTimeout(()=>first.focus(),30)}
 function niceError(x){
  if(x&&x.name==='TypeError')return'We could not reach the login service. Check your internet connection and try again.';
+ if(x&&x.code==='locked')return x.message;
  if(x&&x.status===429)return'Too many attempts. Please wait a few minutes and try again.';
  if(x&&(x.status===400||x.code==='invalid_credentials'))return'Incorrect email or password.';
  if(x&&x.code==='email_not_confirmed')return'This email address has not been confirmed yet. Please contact AskWorx.';
@@ -47,7 +48,7 @@ forms.login.addEventListener('submit',async e=>{e.preventDefault();const em=$('l
   if(role==='admin'){const A=AWSB('aw_sb_admin');await A.signIn(email,pw.value);
    if(!A.isStaff()){A.out();throw new Error('This account does not have administrator access. Use Public login instead.')}
    msg(m,'ok','Signed in. Opening the admin panel…');location.href='admin/';return}
-  const C=AWSB('aw_sb');await C.signIn(email,pw.value);
+  const C=AWSB('aw_sb');await C.signInCustomer(email,pw.value);
   if(C.isStaff()){C.out();throw new Error('This is a team account. Use the “Admin login” link at the bottom of this page.')}
   const me=(await C.rest('customers?select=company,status,end_date&id=eq.'+C.user().id))[0];
   if(!me){C.out();throw new Error('No customer account is linked to this email. Please contact AskWorx.')}
@@ -86,7 +87,7 @@ readHash();addEventListener('hashchange',readHash);
 forms.newpw.addEventListener('submit',async e=>{e.preventDefault();const a=$('np'),b=$('np2'),btn=$('npgo'),m=$('npmsg');clear(m);
  const ok1=fieldErr(a,staffReset?(a.value.length<8?'Use at least 8 characters.':''):/^\d{6}$/.test(a.value)?'':'Enter exactly 6 digits.'),ok2=fieldErr(b,b.value!==a.value?'The passwords do not match.':'');if(!ok1||!ok2)return;
  busy(btn,true,'Saving…');
- try{await R.setPassword(a.value);R.out();a.value=b.value='';show('login');msg($('lmsg'),'ok','Your password has been updated. Log in with your new password.')}
+ try{await (staffReset?R.setPassword(a.value):R.setCustomerPassword(a.value));R.out();a.value=b.value='';show('login');msg($('lmsg'),'ok','Your password has been updated. Log in with your new password.')}
  catch(x){msg(m,'bad',AWSITE_esc(x.status===401||/expired|not signed/i.test(x.message)?'This reset session has expired. Request a new link with “Forgot password?”.':niceError(x)))}
  finally{busy(btn,false)}});
 })();

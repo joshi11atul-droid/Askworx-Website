@@ -32,6 +32,9 @@
   isManager:()=>!!(ses&&ses.user&&ses.user.app_metadata&&ses.user.app_metadata.role==='manager'),
   isStaff:()=>!!(ses&&ses.user&&ses.user.app_metadata&&['admin','manager'].includes(ses.user.app_metadata.role)),
   async signIn(email,password){const r=await fetch(URL_+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});if(!r.ok)throw await fail(r);setSes(await r.json());return ses},
+  /* customers sign in through the server, which counts wrong tries */
+  async signInCustomer(email,password){const r=await fetch(URL_+'/functions/v1/customer-login',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});if(!r.ok)throw await fail(r);setSes(await r.json());return ses},
+  async setCustomerPassword(password){const r=await fetch(URL_+'/functions/v1/customer-login',{method:'POST',headers:await H(),body:JSON.stringify({action:'set_password',password})});if(!r.ok)throw await fail(r)},
   out(){ses=null;save()},
   async recover(email,redirectTo){const r=await fetch(URL_+'/auth/v1/recover?redirect_to='+encodeURIComponent(redirectTo||location.href),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email})});if(!r.ok)throw await fail(r)},
   useToken(access_token,refresh_token,expires_in){setSes({access_token,refresh_token,expires_in});},
