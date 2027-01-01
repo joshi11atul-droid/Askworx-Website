@@ -127,29 +127,47 @@ function refreshPrices(){if(S.mode!=='paid')return;if(!durList(S.coverage).some(
  $$('.cx-opt',dlg).forEach(l=>{const em=l.querySelector('em');if(em)em.textContent=planPrice(l.querySelector('input').value)});
  const d=$('#cx-dur');if(d)d.outerHTML=durHtml()}
 
-/* ---------- phone OTP ---------- */
+/* ---------- mobile OTP (free trial only) ---------- */
 const ph10=()=>S.phone.replace(/[\s()-]/g,'');
-const phOk=()=>/^\+?\d{10,15}$/.test(ph10());
+const inPh=()=>/^(?:\+91|91|0)?([6-9]\d{9})$/.exec(ph10())?.[1]||'';
+const otpNeeded=()=>!!OTPREQ&&OTPREQ.available&&S.mode==='trial';
 const verified=()=>!!S.otpTok&&S.otpPhone===ph10();
-function otpInner(){if(!OTPREQ)return'';
- if(verified())return`<span class="cx-ver">✓ Phone number verified</span>`;
+function otpInner(){
+ if(verified())return`<span class="cx-ver">✓ Mobile number verified</span>`;
  const m=S.otpMsg?`<span class="cx-otpmsg${S.otpBad?' bad':''}" aria-live="polite">${esc(S.otpMsg)}</span>`:'';
  const e=S.errs.otp?`<span class="err">${esc(S.errs.otp)}</span>`:'';
- if(!S.otpSent)return`<div class="cx-otprow"><button type="button" class="btn ghost sm" data-a="otpsend" ${S.otpBusy?'disabled':''}>${S.otpBusy?'Sending…':'Send OTP to verify phone'}</button><span class="muted sm">We text a 6-digit code to this number.</span></div>${m}${e}`;
+ if(!S.otpSent)return`<div class="cx-otprow"><button type="button" class="btn ghost sm" data-a="otpsend" ${S.otpBusy?'disabled':''}>${S.otpBusy?'Please wait…':'Send OTP to verify mobile'}</button><span class="muted sm">We text a 6-digit code to your Indian mobile number.</span></div>${m}${e}`;
  return`<div class="cx-otprow"><input id="cx-otpcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit OTP" aria-label="OTP"><button type="button" class="btn gold sm" data-a="otpverify" ${S.otpBusy?'disabled':''}>${S.otpBusy?'Checking…':'Verify'}</button><button type="button" class="cx-edit" data-a="otpsend">Resend OTP</button></div>${m}${e}`}
-const otpBox=()=>OTPREQ?`<div class="fld full cx-otp" id="cx-otp">${otpInner()}</div>`:'';
+const otpBox=()=>otpNeeded()?`<div class="fld full cx-otp" id="cx-otp">${otpInner()}</div>`:'';
 const otpRefresh=()=>{const el=document.getElementById('cx-otp');if(el)el.innerHTML=otpInner()};
-function otpReset(){if(!OTPREQ)return;if(S.otpTok&&S.otpPhone!==ph10()||S.otpSent&&S.otpPhone!==ph10()){S.otpTok='';S.otpSent=false;S.otpMsg='';otpRefresh()}}
-async function otpStatus(){if(OTPREQ!==null)return OTPREQ;try{const r=await AWPUB.fn('public-checkout',{action:'otp_status'});OTPREQ=!!(r.ok&&r.data&&r.data.required)}catch(e){OTPREQ=false}return OTPREQ}
-async function otpSend(){if(!phOk()){S.errs.phone='Enter a valid phone number with 10 to 15 digits.';S.otpMsg='';keepRender();return}
- delete S.errs.phone;S.otpBusy=true;S.otpMsg='';S.errs.otp='';otpRefresh();
- try{const r=await AWPUB.fn('public-checkout',{action:'send_otp',phone:ph10()});S.otpBusy=false;
-  if(r.ok){S.otpSent=true;S.otpPhone=ph10();S.otpBad=false;S.otpMsg='OTP sent to '+ph10()+'.'}else{S.otpBad=true;S.otpMsg=(r.data&&r.data.error)||'Could not send the OTP. Please try again.'}}
- catch(e){S.otpBusy=false;S.otpBad=true;S.otpMsg='Could not reach the server. Please try again.'}otpRefresh();const c=document.getElementById('cx-otpcode');c&&c.focus()}
-async function otpVerify(){const c=document.getElementById('cx-otpcode'),code=(c&&c.value||'').trim();if(!/^\d{4,8}$/.test(code)){S.otpBad=true;S.otpMsg='Enter the code we sent you.';otpRefresh();return}
+function otpReset(){if(!otpNeeded())return;if((S.otpTok||S.otpSent)&&S.otpPhone!==ph10()){S.otpTok='';S.otpSent=false;S.otpMsg='';otpRefresh()}}
+async function otpStatus(){if(OTPREQ&&OTPREQ.required)return;try{const r=await AWPUB.fn('public-checkout',{action:'otp_status'});if(r.ok)OTPREQ=r.data}catch(e){}}
+function loadCaptcha(){return new Promise((res,rej)=>{if(window.grecaptcha&&grecaptcha.render)return res();window.awCaptchaReady=()=>res();const s=document.createElement('script');s.src='https://www.google.com/recaptcha/api.js?onload=awCaptchaReady&render=explicit';s.onerror=()=>{s.remove();rej(new Error('captcha'))};document.head.append(s)})}
+/* "I am not a robot" in its own layer. The pop-up is hidden meanwhile: Google's picture puzzle cannot show on top of it. */
+function askCaptcha(key){return new Promise(res=>{hideDlg();
+ const box=document.createElement('div');box.className='cx-cap';box.innerHTML='<div class="cx-capbox" role="dialog" aria-modal="true" aria-label="Security check"><h3>Quick security check</h3><p>Tick the box and we will text your code.</p><div class="cx-capw"></div><button type="button" class="cx-edit">Cancel</button></div>';
+ document.body.append(box);
+ const done=t=>{box.remove();showDlg();res(t)};
+ box.querySelector('button').onclick=()=>done('');
+ grecaptcha.render(box.querySelector('.cx-capw'),{sitekey:key,size:innerWidth<360?'compact':'normal',callback:t=>done(t)})})}
+async function otpSend(){if(S.otpBusy)return;if(!inPh()){S.errs.phone='Enter a 10 digit Indian mobile number.';S.otpMsg='';keepRender();return}
+ const me=S,body={phone:ph10(),email:S.email.trim().toLowerCase()};
+ delete S.errs.phone;S.otpBusy=true;S.msg='';S.otpMsg='';S.errs.otp='';keepRender();
+ const end=(bad,msg)=>{me.otpBusy=false;me.otpBad=bad;me.otpMsg=msg;if(S===me)otpRefresh()};
+ try{const a=await AWPUB.fn('public-checkout',{action:'otp_start',...body});
+  if(!a.ok)return end(true,a.data.error||'Could not send the OTP. Please try again.');
+  await loadCaptcha();if(S!==me)return;
+  const captcha=await askCaptcha(a.data.site_key);if(S!==me)return;
+  if(!captcha)return end(false,'');
+  const r=await AWPUB.fn('public-checkout',{action:'send_otp',...body,captcha});
+  if(!r.ok)return end(true,r.data.error||'Could not send the OTP. Please try again.');
+  me.otpSent=true;me.otpId=r.data.id;me.otpPhone=body.phone;end(false,'OTP sent to '+body.phone+'.')}
+ catch(e){end(true,'Could not reach the server. Please try again.')}
+ const c=document.getElementById('cx-otpcode');c&&c.focus()}
+async function otpVerify(){const c=document.getElementById('cx-otpcode'),code=(c&&c.value||'').trim();if(!/^\d{6}$/.test(code)){S.otpBad=true;S.otpMsg='Enter the 6-digit code we sent you.';otpRefresh();return}
  S.otpBusy=true;S.otpMsg='';otpRefresh();
- try{const r=await AWPUB.fn('public-checkout',{action:'verify_otp',phone:ph10(),code});S.otpBusy=false;
-  if(r.ok&&r.data.token){S.otpTok=r.data.token;S.otpPhone=ph10();S.otpMsg='';delete S.errs.otp}else{S.otpBad=true;S.otpMsg=(r.data&&r.data.error)||'That code is not correct.'}}
+ try{const r=await AWPUB.fn('public-checkout',{action:'verify_otp',phone:S.otpPhone,id:S.otpId,code});S.otpBusy=false;
+  if(r.ok&&r.data.token){S.otpTok=r.data.token;S.otpMsg='';delete S.errs.otp}else{S.otpBad=true;S.otpMsg=(r.data&&r.data.error)||'That code is not correct.'}}
  catch(e){S.otpBusy=false;S.otpBad=true;S.otpMsg='Could not reach the server. Please try again.'}otpRefresh()}
 
 /* ---------- validate / submit ---------- */
@@ -166,7 +184,7 @@ function validate2(){const e={},ph=S.phone.replace(/[\s()-]/g,'');
  if(!/^\+?\d{10,15}$/.test(ph))e.phone='Enter a valid phone number with 10 to 15 digits.';
  if(!EMAIL.test(S.email.trim()))e.email='Enter a valid email address, for example name@company.com.';
  if(S.email2.trim()&&!EMAIL.test(S.email2.trim()))e.email2='Enter a valid email address.';
- if(OTPREQ&&!verified())e.otp='Please verify your phone number with the OTP.';
+ if(otpNeeded()&&OTPREQ.required){if(!inPh())e.phone='Enter a 10 digit Indian mobile number.';else if(!verified())e.otp='Please verify your mobile number with the OTP.'}
  return e}
 const payload=()=>({otp_token:S.otpTok,company:S.company.trim(),first_name:S.first.trim(),last_name:S.last.trim(),phone:S.phone.replace(/[\s()-]/g,''),email:S.email.trim().toLowerCase(),email2:S.email2.trim().toLowerCase(),coverage:S.coverage,states:S.coverage==='Pan India'?[]:S.states,categories:S.cats,duration:S.duration,remark:S.remark.trim()});
 /* the pop-up is a native dialog and always sits on top, so it is hidden while the Razorpay window is open */
@@ -176,7 +194,7 @@ function fail(m){S.busy=false;S.msg=esc(m);keepRender()}
 function keepRender(){const y=dlg.scrollTop;render();dlg.scrollTop=y;const first=dlg.querySelector('.fld.bad input,.bad input,#cx-msg.show');first&&first.focus&&first.focus({preventScroll:false})}
 function top(){const t=$('#cx-title');if(dlg===inlineHost)return;dlg.scrollTop=0;t&&t.focus({preventScroll:true})}
 async function go(){if(!S||S.busy)return;S.msg='';
- if(S.step===1){S.errs=validate1();if(Object.keys(S.errs).length){S.msg='Please correct the highlighted fields.';keepRender();return}await otpStatus();S.step=2;S.errs={};if(S.inline){S.inline=false;S.form=null;const keep=S;if(inlineHost)inlineHost.innerHTML='<div class="cx-load">Continue in the window that just opened…</div>';ensure();S=keep;dlg=popup;lastFocus=document.activeElement;dlg.innerHTML='';if(!dlg.open)dlg.showModal();document.documentElement.classList.add('cx-open')}render();top();return}
+ if(S.step===1){S.errs=validate1();if(Object.keys(S.errs).length){S.msg='Please correct the highlighted fields.';keepRender();return}if(S.mode==='trial')await otpStatus();S.step=2;S.errs={};if(S.inline){S.inline=false;S.form=null;const keep=S;if(inlineHost)inlineHost.innerHTML='<div class="cx-load">Continue in the window that just opened…</div>';ensure();S=keep;dlg=popup;lastFocus=document.activeElement;dlg.innerHTML='';if(!dlg.open)dlg.showModal();document.documentElement.classList.add('cx-open')}render();top();return}
  S.errs=validate2();
  if(Object.keys(S.errs).length){S.msg='Please correct the highlighted fields.';keepRender();return}
  const e1=validate1();if(Object.keys(e1).length){S.step=1;S.errs=e1;S.msg='Please check your plan and coverage.';render();top();return}

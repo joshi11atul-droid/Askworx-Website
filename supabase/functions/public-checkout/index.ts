@@ -63,17 +63,22 @@ function buyer(b: Record<string, unknown>, paid: boolean): Buyer | { error: stri
   }
   return o;
 }
-/* ---- phone OTP (Twilio Verify). Switched on only when the three TWILIO_* secrets exist. ---- */
-const TW_SID = Deno.env.get('TWILIO_ACCOUNT_SID') ?? '', TW_TOKEN = Deno.env.get('TWILIO_AUTH_TOKEN') ?? '', TW_VERIFY = Deno.env.get('TWILIO_VERIFY_SID') ?? '';
-const OTP_ON = !!(TW_SID && TW_TOKEN && TW_VERIFY);
-const e164 = (p: string) => { const d = p.replace(/[^\d+]/g, ''); return d.startsWith('+') ? d : d.length === 10 ? '+91' + d : d.length === 12 && d.startsWith('91') ? '+' + d : '+' + d; };
+/* ---- mobile OTP for the free trial (Firebase phone sign-in). Switched on only when the FIREBASE_API_KEY secret exists.
+   The key stays on the server, so every SMS has to pass reserve_sms (10 in any 24 hours). ---- */
+const FB_KEY = Deno.env.get('FIREBASE_API_KEY') ?? '';
+const OTP_ON = !!FB_KEY;
+const indian = (p: string) => /^(?:\+91|91|0)?([6-9]\d{9})$/.exec(p.replace(/[\s()-]/g, ''))?.[1] ?? '';
 const OTP_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-async function otpSign(phone: string, exp: number) { return exp + '.' + await hmac(OTP_KEY, 'otp|' + e164(phone) + '|' + exp); }
-async function otpValid(phone: string, tok: string) { const [e] = String(tok).split('.'); const exp = Number(e); if (!exp || exp < Date.now()) return false; return same(await otpSign(phone, exp), String(tok)); }
-async function twilio(path: string, form: Record<string, string>) {
-  const r = await fetch(`https://verify.twilio.com/v2/Services/${TW_VERIFY}/${path}`, { method: 'POST', headers: { Authorization: 'Basic ' + btoa(TW_SID + ':' + TW_TOKEN), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form) });
-  return { ok: r.ok, j: await r.json().catch(() => ({})) };
+async function otpSign(phone: string, exp: number) { return exp + '.' + await hmac(OTP_KEY, 'otp|' + indian(phone) + '|' + exp); }
+async function otpValid(phone: string, tok: string) { const [e] = String(tok).split('.'); const exp = Number(e); if (!indian(phone) || !exp || exp < Date.now()) return false; return same(await otpSign(phone, exp), String(tok)); }
+async function firebase(path: string, body?: Record<string, string>) {
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/${path}?key=${FB_KEY}`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const j: any = await r.json().catch(() => ({}));
+  if (!r.ok) console.error('Firebase ' + path + ' failed:', r.status, String(j?.error?.message ?? '').slice(0, 200));
+  return { ok: r.ok, status: r.status, j };
 }
+const CALL = ' Please call us on +91 82692 94031 and we will start your trial.';
+const SMS_LIMIT: Record<string, string> = { day: 'We cannot send any more codes today.' + CALL, phone: 'A code was already sent to this number 3 times today.' + CALL, ip: 'Too many codes were requested from this network today.' + CALL };
 const person = (o: { first_name: string; last_name: string }) => (o.first_name + ' ' + o.last_name).trim();
 
 /* ---- invoice / "payment received" email (sent from the askworx.com mailbox over SMTP; needs SMTP_HOST, SMTP_USER, SMTP_PASS secrets) ---- */
@@ -139,31 +144,51 @@ Deno.serve(async (req) => {
   let b: Record<string, unknown> = {}; try { b = JSON.parse(raw || '{}'); } catch { return J({ error: 'Invalid request.' }, 400); }
   const action = b.action;
 
-  if (action === 'otp_status') return J({ required: OTP_ON });
-  if (action === 'send_otp') {
+  /* OTP becomes compulsory only after one real code has been verified, so an unfinished Google setup cannot stop free trials */
+  const otpArmed = async () => { if (!OTP_ON) return false; const { count, error } = await admin.from('sms_otp').select('id', { count: 'exact', head: true }).eq('verified', true); return !error && (count ?? 0) > 0; };
+  if (action === 'otp_status') return J({ available: OTP_ON, required: await otpArmed() });
+  if (action === 'otp_start' || action === 'send_otp') {
     if (!OTP_ON) return J({ error: 'Phone verification is not switched on.' }, 503);
-    const ph = clean(b.phone, 20).replace(/[\s()-]/g, ''); if (!/^\+?\d{10,15}$/.test(ph)) return J({ error: 'Enter a valid phone number.' }, 400);
+    const ph = indian(clean(b.phone, 20)); if (!ph) return J({ error: 'Enter a 10 digit Indian mobile number.' }, 400);
+    /* checked first, so that no SMS is spent on someone who cannot take a trial */
+    const email = clean(b.email, 200).toLowerCase();
+    if (email) { const { data: ex } = await admin.from('customers').select('id').eq('email', email).maybeSingle(); if (ex) return J({ error: 'This email already has an Askworx account. Please log in, or contact us if you forgot the password.' }, 409); }
+    const { data: taken } = await admin.rpc('phone_taken', { p: ph });
+    if (taken) return J({ error: 'A trial or account already exists for this phone number. Please contact us.' }, 409);
+    if (action === 'otp_start') {
+      const r = await firebase('recaptchaParams');
+      return r.ok && r.j.recaptchaSiteKey ? J({ site_key: r.j.recaptchaSiteKey }) : J({ error: 'We could not start phone verification.' + CALL }, 502);
+    }
+    const captcha = String(b.captcha ?? '').slice(0, 4000); if (!captcha) return J({ error: 'Please tick "I am not a robot".' }, 400);
     const ip = (req.headers.get('x-forwarded-for') ?? 'unknown').split(',')[0].trim();
-    const { count } = await admin.from('signup_log').select('id', { count: 'exact', head: true }).eq('ip', ip).eq('kind', 'otp').gte('at', new Date(Date.now() - 3600e3).toISOString());
-    if ((count ?? 0) >= 8) return J({ error: 'Too many OTP requests. Please try again in an hour.' }, 429);
-    await admin.from('signup_log').insert({ ip, kind: 'otp' });
-    const r = await twilio('Verifications', { To: e164(ph), Channel: 'sms' });
-    return r.ok ? J({ ok: true }) : J({ error: 'We could not send the OTP. Please check the number and try again.' }, 502);
+    const { data: slot, error: se } = await admin.rpc('reserve_sms', { p_phone: ph, p_ip: ip });
+    if (se || !slot) { console.error('reserve_sms failed:', se?.message); return J({ error: 'We could not send the OTP. Please try again.' }, 500); }
+    if (!slot.id) return J({ error: SMS_LIMIT[slot.why] ?? SMS_LIMIT.day }, 429);
+    const r = await firebase('accounts:sendVerificationCode', { phoneNumber: '+91' + ph, recaptchaToken: captcha });
+    if (!r.ok || !r.j.sessionInfo) {
+      if (r.status >= 400 && r.status < 500) await admin.from('sms_otp').delete().eq('id', slot.id); // Google refused, so no SMS went out
+      return J({ error: 'We could not send the OTP. Please check the number and try again.' }, 502);
+    }
+    await admin.from('sms_otp').update({ session_info: r.j.sessionInfo }).eq('id', slot.id);
+    return J({ id: slot.id });
   }
   if (action === 'verify_otp') {
     if (!OTP_ON) return J({ error: 'Phone verification is not switched on.' }, 503);
-    const ph = clean(b.phone, 20).replace(/[\s()-]/g, ''), code = clean(b.code, 10);
-    const r = await twilio('VerificationCheck', { To: e164(ph), Code: code });
-    if (!r.ok || r.j.status !== 'approved') return J({ error: 'That code is not correct or has expired.' }, 400);
+    const ph = indian(clean(b.phone, 20)), code = clean(b.code, 10), id = clean(b.id, 40);
+    const { data: row } = await admin.from('sms_otp').select('*').eq('id', id).eq('phone', ph).maybeSingle();
+    if (!row?.session_info || Date.now() - Date.parse(row.at) > 10 * 60e3 || row.attempts >= 5) return J({ error: 'This code has expired. Please ask for a new one.' }, 400);
+    await admin.from('sms_otp').update({ attempts: row.attempts + 1 }).eq('id', id);
+    const r = await firebase('accounts:signInWithPhoneNumber', { sessionInfo: row.session_info, code });
+    if (!r.ok || !r.j.idToken) return J({ error: 'That code is not correct or has expired.' }, 400);
+    await admin.from('sms_otp').update({ verified: true }).eq('id', id);
     return J({ token: await otpSign(ph, Date.now() + 20 * 60e3) });
   }
-  const needOtp = async (ph: string) => OTP_ON && !(await otpValid(ph.replace(/[\s()-]/g, ''), clean(b.otp_token, 200)));
+  const needOtp = async (ph: string) => (await otpArmed()) && !(await otpValid(ph, clean(b.otp_token, 200)));
 
   /* ---- 1. create a Razorpay order for a paid subscription ---- */
   if (action === 'create_order') {
     if (!KEY || !SECRET) return J({ error: 'Online payment is not switched on yet. Please contact us to subscribe.' }, 503);
     const o = buyer(b, true); if ('error' in o) return J(o, 400);
-    if (await needOtp(o.phone)) return J({ error: 'Please verify your phone number with the OTP.' }, 403);
     const { data: plan } = await admin.from('plans').select('*').eq('id', PLAN_ID[o.coverage]).eq('active', true).maybeSingle();
     const price = plan?.[DUR[o.duration].col];
     if (!price || price < 1) return J({ error: 'This plan and duration is not available online. Please contact us.' }, 400);
