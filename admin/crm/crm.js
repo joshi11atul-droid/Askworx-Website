@@ -309,7 +309,7 @@ const DPLAN=[['State','State','One state'],['Multi-State','Multi State','Pick a 
 const DSEC=['Industrial','Residential','Commercial','Government'];
 const DURL='https://www.askworx.com/login.html';
 let DM=null;
-const dmPw=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint32Array(8);crypto.getRandomValues(a);return[...a].map(n=>c[n%c.length]).join('')};
+const dmPw=()=>{const a=new Uint32Array(1);let p;do{crypto.getRandomValues(a);p=String(a[0]%1000000).padStart(6,'0')}while(/^(\d)\1{5}$/.test(p)||p==='123456'||p==='654321');return p};
 const dmIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dmText=r=>`Askworx demo login\nCompany: ${r.company}\nLogin page: ${DURL}\nUsername: ${r.email}\nPassword: ${r.password}\nValid till: ${fd(r.end)}`;
 async function dmCopy(txt,msg){try{await navigator.clipboard.writeText(txt);tst(msg||'Copied')}catch(_){const x=document.createElement('textarea');x.value=txt;x.style.cssText='position:fixed;opacity:0';document.body.append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}x.remove();ok?tst(msg||'Copied'):window.prompt('Copy this (Ctrl+C):',txt)}}

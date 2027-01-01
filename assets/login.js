@@ -71,13 +71,20 @@ forms.forgot.addEventListener('submit',async e=>{e.preventDefault();const em=$('
 
 /* ---- arriving from the emailed reset link ---- */
 const R=AWSB('aw_sb_recover');
+/* customers use a 6-digit password; admin and manager accounts keep 8 or more characters */
+let staffReset=false;
+const isStaffToken=t=>{try{const p=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return['admin','manager'].includes(p.app_metadata&&p.app_metadata.role)}catch(e){return false}};
+function resetRules(staff){staffReset=staff;
+ $('nphint').textContent=staff?'Choose a password with at least 8 characters.':'Choose a 6-digit password (numbers only).';
+ ['np','np2'].forEach(id=>{const i=$(id);if(staff){i.removeAttribute('inputmode');i.removeAttribute('maxlength')}else{i.setAttribute('inputmode','numeric');i.setAttribute('maxlength','6')}});
+ $('np').setAttribute('minlength',staff?'8':'6')}
 function readHash(){const h=new URLSearchParams(location.hash.slice(1));
  if(h.get('error')||h.get('error_code')){history.replaceState(null,'',location.pathname+location.search);show('login');
   msg($('lmsg'),'bad',AWSITE_esc(h.get('error_code')==='otp_expired'?'This reset link has expired or was already used. Request a new one with “Forgot password?”.':(h.get('error_description')||'The reset link could not be used.').replace(/\+/g,' ')))}
- if(h.get('access_token')&&h.get('type')==='recovery'){R.useToken(h.get('access_token'),h.get('refresh_token'),+h.get('expires_in')||3600);history.replaceState(null,'',location.pathname+location.search);clear($('lmsg'));show('newpw')}}
+ if(h.get('access_token')&&h.get('type')==='recovery'){R.useToken(h.get('access_token'),h.get('refresh_token'),+h.get('expires_in')||3600);history.replaceState(null,'',location.pathname+location.search);clear($('lmsg'));resetRules(isStaffToken(h.get('access_token')));show('newpw')}}
 readHash();addEventListener('hashchange',readHash);
 forms.newpw.addEventListener('submit',async e=>{e.preventDefault();const a=$('np'),b=$('np2'),btn=$('npgo'),m=$('npmsg');clear(m);
- const ok1=fieldErr(a,a.value.length<8?'Use at least 8 characters.':''),ok2=fieldErr(b,b.value!==a.value?'The passwords do not match.':'');if(!ok1||!ok2)return;
+ const ok1=fieldErr(a,staffReset?(a.value.length<8?'Use at least 8 characters.':''):/^\d{6}$/.test(a.value)?'':'Enter exactly 6 digits.'),ok2=fieldErr(b,b.value!==a.value?'The passwords do not match.':'');if(!ok1||!ok2)return;
  busy(btn,true,'Saving…');
  try{await R.setPassword(a.value);R.out();a.value=b.value='';show('login');msg($('lmsg'),'ok','Your password has been updated. Log in with your new password.')}
  catch(x){msg(m,'bad',AWSITE_esc(x.status===401||/expired|not signed/i.test(x.message)?'This reset session has expired. Request a new link with “Forgot password?”.':niceError(x)))}

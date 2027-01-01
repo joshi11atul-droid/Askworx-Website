@@ -31,15 +31,17 @@ const catOk=(u,l)=>{const c=u.categories||[];if(!c.length||c.length>=CATS.length
 const PRODUCTS=['Projects','RERA'],prodsOf=u=>u.products&&u.products.length?u.products:['Projects'],prodOk=(u,l)=>prodsOf(u).includes(l.src==='rera'?'RERA':'Projects');
 const cover=(u,L)=>L.filter(l=>l.published!==false&&prodOk(u,l)&&(u.coverage==='Pan India'||(u.states||[]).includes(l.state))&&catOk(u,l)).map(l=>l.id);
 const genPw=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=crypto.getRandomValues(new Uint8Array(8));return[...a].map(x=>c[x%c.length]).join('')};
+/* customers get a 6-digit password; genPw above stays for the manager login */
+const genCustPw=()=>{const a=new Uint32Array(1);let p;do{crypto.getRandomValues(a);p=String(a[0]%1000000).padStart(6,'0')}while(/^(\d)\1{5}$/.test(p)||p==='123456'||p==='654321');return p};
 function migrate(){const c=S.cfg;if(!c.durations)c.durations=JSON.parse(JSON.stringify(CFG0.durations));delete c.plans;
  S.leads.forEach(l=>{if(!l.cats)l.cats=l.category?[l.category]:[];if(l.details===undefined)l.details='';if(l.constr===undefined)l.constr=''});
- S.users.forEach(u=>{if(u.duration===undefined){if(u.type==='Paid'){const d=Math.round((Date.parse(u.end)-Date.parse(u.start))/864e5);u.duration=d<=250?'6 Months':d<=550?'1 Year':'2 Years'}else u.duration=''}delete u.plan;delete u.loginId;if(!u.password)u.password=genPw();if(!u.projectIds)u.projectIds=cover(u,S.leads)})}
+ S.users.forEach(u=>{if(u.duration===undefined){if(u.type==='Paid'){const d=Math.round((Date.parse(u.end)-Date.parse(u.start))/864e5);u.duration=d<=250?'6 Months':d<=550?'1 Year':'2 Years'}else u.duration=''}delete u.plan;delete u.loginId;if(!u.password)u.password=genCustPw();if(!u.projectIds)u.projectIds=cover(u,S.leads)})}
 function seed(){
  const co=[['Sunrise Infra Equipments','Rakesh Mehta'],['Western Steel & Cement','Jignesh Patel'],['Orbit Elevators India','Sandeep Kulkarni'],['Medicore Hospital Systems','Dr. Anita Sharma'],['GreenGrid Solar Works','Alpesh Desai'],['Heritage Tiles & Sanitary','Vikram Joshi'],['Metro Rail Components','Kiran Patel'],['Vitalis HVAC Solutions','Nikhil Trivedi'],['SafeView CCTV & AV','Manish Parmar'],['Lakeview Interiors','Tanvi Singh'],['Deccan Cranes & Hoists','Ganesh Pawar'],['Campus Furniture Co.','Lalit Verma'],['AquaPure Water Systems','Hiral Gandhi'],['Coreline Power Backup','Suresh Iyer']];
  const ENDS=[335,18,-12,210,9,-40,14,120,300,25,-5,180,60,-90],GS=['Gujarat','Maharashtra','Rajasthan','Madhya Pradesh','Karnataka','Tamil Nadu','Delhi','Uttar Pradesh'];
  const users=co.map(([company,contact],i)=>{const type=i%7===0||i%7===3?'Trial':'Paid',coverage=['State','Multi-State','Pan India'][i%3],end=add(ENDS[i]),dur=type==='Paid'?['1 Year','6 Months','1 Year','2 Years','1 Year'][i%5]:'',start=add(-(type==='Paid'?{'6 Months':182,'1 Year':365,'2 Years':730}[dur]:type==='Trial'?14:30),end),slug=company.toLowerCase().replace(/[^a-z]+/g,'').slice(0,14);
   return {id:'u'+(i+1),company,contact,phone:'+91 98'+(250+i*7)+' '+(12000+i*137),email:'sales@'+slug+'.in',email2:i%2?'accounts@'+slug+'.in':'',duration:dur,coverage,states:coverage==='State'?[GS[i%8]]:coverage==='Multi-State'?[0,1,2].map(k=>GS[(i+k)%8]):[],type,start,end,status:i===5?'Suspended':i===12?'Inactive':'Active',created:add(-(i*26+5)),notes:type==='Trial'?'Trial account: no Excel download.':''}});
-users.forEach(u=>{u.password=genPw();u.projectIds=cover(u,window.AW_LEADS||[])});
+users.forEach(u=>{u.password=genCustPw();u.projectIds=cover(u,window.AW_LEADS||[])});
  return {role:'Admin',cfg:JSON.parse(JSON.stringify(CFG0)),users,leads:JSON.parse(JSON.stringify(window.AW_LEADS||[]))};
 }
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
@@ -377,7 +379,7 @@ async function deleteProjects(ids){if(!ids.length)return;await needLeads();if(SB
 const _up=API.upsert,_rm=API.remove,_bk=API.bulk;
 API.upsert=async(c,o)=>{if(!SBON||(c!=='users'&&c!=='leads'))return _up(c,o);await needLeads();
  if(c==='leads'){await sbLeads([o]);return _up(c,o)}
- if(!UUID.test(o.id)){if(!o.password)o.password=genPw();const r=await AS.fn({action:'create',email:o.email,password:o.password,customer:o});o.id=r.id}
+ if(!UUID.test(o.id)){if(!o.password)o.password=genCustPw();const r=await AS.fn({action:'create',email:o.email,password:o.password,customer:o});o.id=r.id}
  else await AS.fn({action:'update',id:o.id,email:o.email,password:o.password,customer:o});
  if(o.products)await AS.rest('customers?id=eq.'+o.id,{method:'PATCH',prefer:'return=minimal',body:{products:o.products}});
  await AS.rest('customer_credentials',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:{customer_id:o.id,password:o.password}});
@@ -613,7 +615,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  case'pcover':F.projectIds=[...new Set([...F.projectIds,...cover(F,S.leads)])];$('#projwrap').outerHTML=projPicker();break;
  case'fpclear':F.projectIds=[];$('#projwrap').outerHTML=projPicker();break;
  case'showpw':{const b=$('#pwv'),on=b.textContent==='••••••••';b.textContent=on?b.dataset.pw:'••••••••';a.textContent=on?'Hide password':'Show password';break}
- case'regen':{if(await confirmBox('Generate a new password for this customer? The old password stops working immediately.','Generate')){const n={...cust(id),password:genPw()};await API.upsert('users',n);showCreds(n,false);if($('#utable'))uTable()}break}
+ case'regen':{if(await confirmBox('Generate a new password for this customer? The old password stops working immediately.','Generate')){const n={...cust(id),password:genCustPw()};await API.upsert('users',n);showCreds(n,false);if($('#utable'))uTable()}break}
  case'resetmail':{try{await AS.recover(cust(id).email,new URL('../login.html',location.href).href);toast('Password reset email sent to '+cust(id).email+'.')}catch(x){toast(x.message,'err')}break}
  case'rowpw':{const c=a.closest('tr').querySelector('.pwc'),on=c.textContent==='••••••••';c.textContent=on?c.dataset.pw:'••••••••';a.textContent=on?'Hide':'Show';break}
  case'copycred':{const t=credText(cust(id));try{await navigator.clipboard.writeText(t);toast('Login details copied.')}catch(x){window.prompt('Copy these login details:',t)}break}

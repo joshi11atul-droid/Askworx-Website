@@ -58,9 +58,9 @@
 
 <form id="newpwform" novalidate hidden>
 <h2 style="font-size:1.5rem;margin-bottom:4px">Set a new password</h2>
-<p class="muted">Choose a password with at least 8 characters.</p>
-<div class="fld"><label for="np">New password</label><div class="pw"><input id="np" type="password" autocomplete="new-password" minlength="8" aria-describedby="np-e" required><button type="button" data-show="np" aria-label="Show password">Show</button></div><span class="err" id="np-e" aria-live="polite"></span></div>
-<div class="fld"><label for="np2">Confirm new password</label><input id="np2" type="password" autocomplete="new-password" aria-describedby="np2-e" required><span class="err" id="np2-e" aria-live="polite"></span></div>
+<p class="muted" id="nphint">Choose a 6-digit password (numbers only).</p>
+<div class="fld"><label for="np">New password</label><div class="pw"><input id="np" type="password" autocomplete="new-password" minlength="6" maxlength="6" inputmode="numeric" aria-describedby="np-e" required><button type="button" data-show="np" aria-label="Show password">Show</button></div><span class="err" id="np-e" aria-live="polite"></span></div>
+<div class="fld"><label for="np2">Confirm new password</label><input id="np2" type="password" maxlength="6" inputmode="numeric" autocomplete="new-password" aria-describedby="np2-e" required><span class="err" id="np2-e" aria-live="polite"></span></div>
 <button class="btn gold" type="submit" id="npgo" style="width:100%">Save new password</button>
 <div class="fmsg" id="npmsg" role="status" aria-live="polite" tabindex="-1"></div>
 </form>
@@ -70,7 +70,7 @@
 <p class="center muted" style="margin-top:22px">New to AskWorx? <a href="index.html#demo">Ask for a trial</a> or <a href="plans.html">see our plans</a>.</p>
 </div></section>
 <script src="assets/sb.js?v=20261216" defer></script>
-<script src="assets/login.js?v=20261216" defer></script>
+<script src="assets/login.js?v=20270105" defer></script>
 
 </main>
 <footer class="site"><div class="w">
