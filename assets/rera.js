@@ -180,29 +180,31 @@ function project(p,opts={}){const F=opts.format||AWFormat.get('projects'),f=k=>F
 // ---- list card ----
 const CARD={rupee:'M6 4h12M6 9h12M14 20 7 13h2a4 4 0 0 0 0-9',area:'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6',build:'M5 3h14v18H5zM9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1',pin:P.pin,city:'M4 21V8l6-3v16M10 21V3l10 4v14M3 21h18M14 10h2M14 14h2',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',chev:'m9 6 6 6-6 6',star:P.star,lock:'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3'};
 const ci=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CARD[n]}"/></svg>`;
-/* o: {attrs, cls, star: true|false|null, locked, opened, extra (html after the category), format}
-   One short row per project: only details that nearly every RERA project has. */
+/* o: {attrs, cls, star: true|false|null, locked, opened, extra (html after the code), format}
+   One row per project in the same list design as lead(): only details that nearly every RERA project has. */
+const telBtn=(phone,locked)=>{const d=phone.replace(/\D/g,'').replace(/^(91|0)(?=\d{10}$)/,''),mob=d.length===10&&/^[6-9]/.test(d);
+ return phone?`<a class="rp-call" href="tel:${mob?'+91'+d:esc(phone.replace(/[^\d+]/g,''))}" onclick="event.stopPropagation()" title="Call ${esc(phone)}">${ic('ph')}<span>${esc(mob?d.slice(0,5)+' '+d.slice(5):phone)}</span></a>`:`<span class="rp-call off">${locked?ci('lock')+'Open to see':'No number'}</span>`};
+const monogram=name=>name.replace(/^(m\/s\.?|the)\s+/i,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const nameCell=(p,o,name,code)=>`<div class="rp-co"><i aria-hidden="true">${esc(monogram(name)||'–')}</i><div><span>${o.opened?'<em class="rp-op">Opened ✓</em>':''}${esc(code)}${o.extra||''}</span><b title="${esc(name)}">${esc(name||'–')}</b></div></div>`;
+const catCell=cat=>`<div class="rp-cat">${cat?`<em class="${/resid/i.test(cat)?'res':''}" title="${esc(cat)}">${esc(cat)}</em>`:'–'}</div>`;
+const textCell=(cls,v,label,icon='')=>`<div class="${cls}" data-l="${label}">${icon}<span title="${esc(v)}">${v?esc(v):'–'}</span></div>`;
 function card(p,o={}){const r=p.rera||{},F=o.format||AWFormat.get('rera'),show={};F.fields.forEach(f=>show[f.k]=f.show);
- const tag=show.cat?(p.ptag||r.category||p.category):'',area=show.area?(p.area||r.area):0,blocks=show.blocks?String(r.blocks||p.units||r.units||''):'',city=p.city||r.district;
- const phone=o.locked?'':(seenContacts(r,show).flatMap(c=>c.phones)[0]||''),d=phone.replace(/\D/g,''),mob=d.length===10&&/^[6-9]/.test(d);
- const col=(label,v,cls='')=>`<div class="rc-c ${cls}"><small>${label}</small><b title="${esc(v)}">${v?esc(v):'–'}</b></div>`;
- return`<div class="rc ${o.cls||''}" ${o.attrs||''}><div class="rc-t"><h3 title="${esc(p.title)}">${esc(p.title)}</h3><div class="rc-tags">${tag?`<span class="rc-tag" title="${esc(tag)}">${esc(tag)}</span>`:''}${o.locked?`<span class="rc-tag lock lkc">${ci('lock')}Tap to open</span>`:o.opened?'<span class="rc-tag open opd">Opened ✓</span>':''}${o.extra||''}</div></div>
-${col('Project ID',show.code?p.code:'')}${col('Sector',show.sector?r.sector:'')}${col('Area',area?Math.round(area).toLocaleString('en-IN')+' sq m':'')}${col('Block / Flat / Units',blocks,'rc-bl')}${col('State',show.state?p.state:'')}${col('City',city)}
-<div class="rc-c rc-ph">${phone?`<div><small>Mobile</small><b>${esc(mob?d.slice(0,5)+' '+d.slice(5):phone)}</b></div><a class="rc-call" href="tel:${mob?'+91'+d:esc(phone.replace(/[^\d+]/g,''))}" onclick="event.stopPropagation()" aria-label="Call ${esc(phone)}" title="Call">${ic('ph')}</a>`:'<div><small>Mobile</small><b>–</b></div>'}</div>
-<div class="rc-a">${o.star==null?'':`<button type="button" class="rc-star${o.star?' on':''}" data-rcstar="${esc(p.id)}" aria-pressed="${!!o.star}" aria-label="Shortlist this project">${ci('star')}</button>`}<span class="rc-go">${ci('chev')}</span></div></div>`}
+ const tag=show.cat?(p.ptag||r.category||p.category||''):'',area=show.area?(p.area||r.area):0,blocks=show.blocks?String(r.blocks||p.units||r.units||''):'';
+ const phone=o.locked?'':(seenContacts(r,show).flatMap(c=>c.phones)[0]||'');
+ const star=o.star==null?'':`<button type="button" class="rc-star${o.star?' on':''}" data-rcstar="${esc(p.id)}" aria-pressed="${!!o.star}" aria-label="Shortlist this project">${ci('star')}</button>`;
+ return`<div class="rp rp-r ${o.cls||''}" ${o.attrs||''}>${nameCell(p,o,p.title||'',show.code?p.code||'':'')}
+${catCell(tag)}${textCell('rp-ind',show.sector?r.sector||'':'','Sector')}${textCell('rp-area',area?Math.round(area).toLocaleString('en-IN')+' sq m':'','Area')}${textCell('rp-units',blocks,'Block / Flat / Units')}${textCell('rp-st',show.state?p.state||'':'','State')}${textCell('rp-city',p.city||r.district||'','City',ic('pin'))}<div class="rp-ph">${telBtn(phone,o.locked)}</div><div class="rp-star">${star}</div></div>`}
 /* list row of a Parivesh (not RERA) project; o as for card(). The company name is the heading;
    the project title stands in when no name can be read or the trial lead is not opened yet. */
 function lead(p,o={}){const F=o.format||AWFormat.get('projects'),show={};F.fields.forEach(f=>show[f.k]=f.show);
- const see=!o.locked&&show.contact,name=(see&&AWContacts.company(p.contact))||p.title||'',phone=see?AWContacts.phone(p.contact):'',d=phone.replace(/\D/g,'').replace(/^(91|0)(?=\d{10}$)/,''),mob=d.length===10&&/^[6-9]/.test(d);
- const ini=name.replace(/^(m\/s\.?|the)\s+/i,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
- const cat=(p.cats||[]).join(', ')||p.category||'';
- const btn=phone?`<a class="rp-call" href="tel:${mob?'+91'+d:esc(phone.replace(/[^\d+]/g,''))}" onclick="event.stopPropagation()" title="Call ${esc(phone)}">${ic('ph')}<span>${esc(mob?d.slice(0,5)+' '+d.slice(5):phone)}</span></a>`:`<span class="rp-call off">${o.locked?ci('lock')+'Open to see':'No number'}</span>`;
- return`<div class="rp ${o.cls||''}" ${o.attrs||''}><div class="rp-co"><i aria-hidden="true">${esc(ini||'–')}</i><div><span>${o.opened?'<em class="rp-op">Opened ✓</em>':''}${show.code?esc(p.code||''):''}${o.extra||''}</span><b title="${esc(name)}">${esc(name||'–')}</b></div></div>
-<div class="rp-cat">${cat?`<em class="${/resid/i.test(cat)?'res':''}" title="${esc(cat)}">${esc(cat)}</em>`:'–'}</div><div class="rp-ind"><span title="${esc(p.industry||'')}">${esc(p.industry||'–')}</span></div><div class="rp-st"><span title="${esc(p.state||'')}">${esc(p.state||'–')}</span></div><div class="rp-city">${ic('pin')}<span title="${esc(p.city||'')}">${esc(p.city||'–')}</span></div><div class="rp-val">${p.cost?'₹'+Number(p.cost).toLocaleString('en-IN')+' Cr':'–'}</div><div class="rp-ph">${btn}</div></div>`}
-/* the whole list: Parivesh rows that follow each other share one box with the column names shown once */
-const LHEAD='<div class="rp-h" aria-hidden="true"><span>Company</span><span>Category</span><span>Industry Type</span><span>State</span><span>City</span><span>Value</span><span>Phone</span></div>';
-function leadList(items,render){let out='',run='';const end=()=>{if(run)out+=`<div class="rp-box">${LHEAD}${run}</div>`;run=''};
- for(const p of items){if(p.src==='rera'){end();out+=render(p)}else run+=render(p)}end();return out}
+ const see=!o.locked&&show.contact,name=(see&&AWContacts.company(p.contact))||p.title||'',phone=see?AWContacts.phone(p.contact):'';
+ return`<div class="rp ${o.cls||''}" ${o.attrs||''}>${nameCell(p,o,name,show.code?p.code||'':'')}
+${catCell((p.cats||[]).join(', ')||p.category||'')}<div class="rp-ind"><span title="${esc(p.industry||'')}">${esc(p.industry||'–')}</span></div><div class="rp-st"><span title="${esc(p.state||'')}">${esc(p.state||'–')}</span></div><div class="rp-city">${ic('pin')}<span title="${esc(p.city||'')}">${esc(p.city||'–')}</span></div><div class="rp-val">${p.cost?'₹'+Number(p.cost).toLocaleString('en-IN')+' Cr':'–'}</div><div class="rp-ph">${telBtn(phone,o.locked)}</div></div>`}
+/* the whole list: rows of one kind that follow each other share one box with the column names shown once */
+const head=(cls,names)=>`<div class="rp-h ${cls}" aria-hidden="true">${names.map(n=>`<span>${n}</span>`).join('')}</div>`;
+const HEADS={lead:head('',['Company','Category','Industry Type','State','City','Value','Phone']),rera:head('rp-r',['Project','Type','Sector','Area','Units','State','City','Phone',''])};
+function leadList(items,render){let out='',run='',kind='';const end=()=>{if(run)out+=`<div class="rp-box">${HEADS[kind]}${run}</div>`;run=''};
+ for(const p of items){const k=p.src==='rera'?'rera':'lead';if(k!==kind){end();kind=k}run+=render(p)}end();return out}
 /* one click handler for the view; on = {prev, next, star, close, open} */
 function bind(root,on){root.onclick=e=>{const b=e.target.closest('[data-rr]');if(!b)return;const k=b.dataset.rr;
  if(k==='copy'){navigator.clipboard?.writeText(b.dataset.v).then(()=>{b.classList.add('done');setTimeout(()=>b.classList.remove('done'),1200)});return}
@@ -247,26 +249,10 @@ const css=`
 dialog.rr-wide{width:min(1240px,96vw);max-width:96vw;padding:0;background:#faf7f2;border:0;border-radius:22px}dialog.rr-wide>.in{padding:0}.tile .cell.val b{font-size:15px}
 @media(max-width:1100px){.rr-cols.n3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rr-cols.n3>.rr-side:last-child{grid-column:1/-1}}
 @media(max-width:760px){.rr{padding:12px}.rr h2{font-size:22px}.rr-cols,.rr-cols.n3,.rr-cols.n2{grid-template-columns:minmax(0,1fr)}.rr-cols.n3>.rr-side:last-child{grid-column:auto}.rr-stat{padding:9px}.rr-stat b{font-size:15px}}
-.rc{position:relative;background:#fff;color:#322b4d;border:1px solid #ece6dc;border-radius:12px;text-align:left;cursor:pointer;min-width:0;display:grid;transition:box-shadow .15s,border-color .15s}
-.rc::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;background:#ac7529;border-radius:0 4px 4px 0}
-.rc:hover,.rc:focus-visible{box-shadow:0 4px 14px rgba(50,43,77,.1);border-color:#e3c99c}
-.rc:focus-visible{outline:3px solid #7a6bd6;outline-offset:2px}
-.rc svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.rc-t{min-width:0}
-.rc h3{margin:0 0 3px;font-family:inherit;font-size:14px;font-weight:700;line-height:1.25;color:#322b4d;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.rc-tags{display:flex;gap:5px;min-width:0}.rc-tag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .rc-tag{display:inline-block;align-items:center;gap:4px;border-radius:999px;padding:0 9px;font-size:11.5px;line-height:19px;font-weight:700;background:#fbf0dc;color:#8a5f23}
 .rc-tag.lock{background:#f0eef4;color:#5d5873}.rc-tag.open{background:#e3f4ec;color:#2f8f6b}.rc-tag svg{width:11px;height:11px}
-.rc-c{min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:1px solid #e6dfd2;padding:0 7px}
-.rc small{display:block;white-space:nowrap;font-size:10px;letter-spacing:.04em;font-weight:700;color:#9a93ad;text-transform:uppercase;line-height:1.5}
-.rc-c b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rc .rc-ph{flex-direction:row;justify-content:flex-start;align-items:center;gap:6px}.rc-ph>div{min-width:0}.rc .rc-call{width:30px;height:30px;border-radius:9px;background:#2f2752;color:#fff;display:grid;place-items:center;flex:none;margin-left:auto}.rc .rc-call:hover{background:#ac7529}
-.rc-a{display:flex;align-items:center;justify-content:flex-end;gap:2px}
 .rc-star,.rc-go{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:0;padding:0;background:#f4effa;color:#322b4d}
-.rc-star{background:transparent;color:#b9b0ca;cursor:pointer}.rc-star:hover{background:#fdf2e0;color:#ac7529}.rc-star.on{color:#ac7529}.rc-star.on path{fill:currentColor}
-.rc{grid-template-columns:minmax(122px,1fr) 106px 96px 98px 132px 136px 102px 142px 60px;column-gap:0;align-items:center;padding:8px 10px 8px 18px}
-@media(max-width:1360px){.rc{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:6px}.rc-t+.rc-c,.rc-c:nth-of-type(6){border-left:0;padding-left:0}.rc-t{grid-column:1/-1;padding-right:70px}.rc h3{white-space:normal}.rc-a{position:absolute;top:8px;right:8px}}
-@media(max-width:600px){.rc{grid-template-columns:repeat(3,minmax(0,1fr))}.rc-c:nth-of-type(6){border-left:1px solid #e6dfd2;padding-left:8px}.rc-c:nth-of-type(5),.rc-c:nth-of-type(8){border-left:0;padding-left:0}.rc-ph{grid-column:span 2}.rc .rc-call{margin-left:8px}.rc small{letter-spacing:.03em}}
+.rc-star svg{width:16px;height:16px}.rc-star{background:transparent;color:#b9b0ca;cursor:pointer}.rc-star:hover{background:#fdf2e0;color:#ac7529}.rc-star.on{color:#ac7529}.rc-star.on path{fill:currentColor}
 .rp-box{container-type:inline-size;min-width:0;background:#fff;border:1px solid #ece6dc;border-radius:14px;overflow:hidden;color:#2a2347;text-align:left}
 .rp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .rp,.rp-h{display:grid;grid-template-columns:minmax(0,2.6fr) 102px minmax(0,1.2fr) minmax(0,.9fr) minmax(0,.9fr) 98px 152px;align-items:center;column-gap:12px;padding:0 16px}
@@ -286,7 +272,18 @@ dialog.rr-wide{width:min(1240px,96vw);max-width:96vw;padding:0;background:#faf7f
 a.rp-call:hover{background:#2f2752;color:#fff}.rp-call.off{border-color:#e3dfea;color:#7d769a;font-weight:600}
 @container (max-width:900px){.rp-h{display:none}
 .rp{height:auto;grid-template-columns:minmax(0,1fr) auto;row-gap:8px;padding:12px 14px}
-.rp-co{grid-column:1/-1}.rp-ind,.rp-city{justify-self:end;text-align:right}.rp-val{text-align:left}.rp-ph{min-width:150px}}`;
+.rp-co{grid-column:1/-1}.rp-ind,.rp-city{justify-self:end;text-align:right}.rp-val{text-align:left}.rp-ph{min-width:150px}}
+.rp.rp-r,.rp-h.rp-r{grid-template-columns:minmax(0,2fr) 108px minmax(0,.9fr) 86px minmax(0,.6fr) minmax(0,.95fr) minmax(0,1.1fr) 144px 28px;column-gap:8px}
+.rp-h.rp-r span{text-align:left}
+.rp-area,.rp-units{display:flex;align-items:center;font-size:13.5px;color:#4b4468}.rp-area span{white-space:nowrap}.rp-units span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+@container (max-width:1000px){.rp-h.rp-r{display:none}
+.rp.rp-r{height:auto;grid-template-columns:minmax(0,1fr) auto;row-gap:8px;padding:12px 14px}
+.rp-r .rp-co{grid-column:1/-1;padding-right:36px}
+.rp-r .rp-ind,.rp-r .rp-units,.rp-r .rp-city{justify-self:end;text-align:right}
+.rp-r .rp-ind::before,.rp-r .rp-area::before,.rp-r .rp-units::before,.rp-r .rp-st::before{content:attr(data-l) ":";color:#9a93ad;margin-right:6px}
+.rp-r .rp-area,.rp-r .rp-st{justify-self:start}
+.rp-r .rp-ph{grid-column:1/-1}
+.rp-r{position:relative}.rp-r .rp-star{position:absolute;top:10px;right:8px}}`;
 if(typeof document!=='undefined'){const s=document.createElement('style');s.textContent=css;document.head.append(s)}
 window.AWRera={HEAD,parse,keep,detail,project,card,bind,catOf,statusOf,seenContacts,seenEngineers,contactText,lead,list:leadList};
 })();
