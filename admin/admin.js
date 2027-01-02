@@ -210,18 +210,14 @@ function openReraProject(l,hs){
  openModal(`${AWRera.detail(l)}<div class="mb"><h3>Customers with access (${hs.length})</h3>${hs.length?`<ul class="mini">${hs.slice(0,50).map(u=>`<li><a href="#/users" data-a="uview" data-id="${u.id}">${esc(u.company)}</a>${badge(sub(u))}</li>`).join('')}</ul>`:'<p class="muted">No customer has RERA projects for this state yet.</p>'}<p class="muted sm">To change RERA details, import the Excel row again with the same Project ID.</p></div><div class="mf"><span class="muted sm">${l.published!==false?'Visible to customers':'Hidden from customers'}</span><div class="row gap"><button class="btn danger" data-a="pdel" data-id="${l.id}">Delete</button><button class="btn" data-a="rvis" data-id="${l.id}">${l.published!==false?'Hide from customers':'Show to customers'}</button></div></div>`);
  dlg.classList.add('rr-wide');AWRera.bind($('.rr'),{close:closeModal})}
 async function toggleRera(id){const l=S.leads.find(x=>x.id===id);if(!l)return;await API.upsert('leads',{...l,published:l.published===false});await reassignAll();closeModal();toast('Saved.');render()}
-/* banner and cards of a normal project, laid out by the lead format; "extra" goes below the cards */
-function normalView(l,F,extra=''){let d=0;const on=k=>F.fields.find(f=>f.k===k&&f.show),
- pc=(lb,v,ic,k)=>`<div class="${k}" style="--d:${d++}"><span class="vic">${ico(IC[ic]||IC.box)}</span><div><small class="lbl">${lb}</small><b>${esc(String(v||'–'))}</b></div></div>`,
- ban=(k,html)=>on(k)?`<div><small>${esc(on(k).label)}</small>${html}</div>`:'<div></div>';
- return`<div class="vban a-${sc(l)}">${ban('code',`<strong>${esc(l.code)}</strong>`)}${ban('status',`<span class="vstat"><i class="vdot"></i>${esc(l.status)}</span>`)}${ban('upd',`<strong>${fd(l.upd)}</strong>`)}<button class="x" data-a="close" aria-label="Close">✕</button></div><div class="vb2">${AWFormat.normalBody(F,l,{pc,cost:n=>'₹'+Number(n).toLocaleString('en-IN')+' Cr',date:fd,grid:'vpop',full:'s3',title:'vttl',highlight:'vval',long:'vct'})}${extra}</div>`}
 function openProject(id){const l=S.leads.find(x=>x.id===id)||PROW.get(id);if(!l)return;const early=SBON&&!LEADS.ready;
  if(early&&!HOLD.has(id)){AS.all('assignments?select=customer_id&project_id=eq.'+encodeURIComponent(id)+'&order=customer_id').then(a=>{HOLD.set(id,a.map(x=>x.customer_id));openProject(id)}).catch(()=>toast('Could not open this project. Please try again.','err'));return}
  let d=0;const hs=early?S.users.filter(u=>HOLD.get(id).includes(u.id)):holders(l.id);
  if(l.src==='rera')return openReraProject(l,hs);
- openModal(`${normalView(l,AWFormat.get('projects'),`
- <h3>Customers with access (${hs.length})</h3>${hs.length?`<ul class="mini">${hs.map(u=>`<li><a href="#/users" data-a="uview" data-id="${u.id}">${esc(u.company)}</a>${badge(sub(u))}</li>`).join('')}</ul>`:'<p class="muted">No customer covers this project’s state yet.</p>'}`)}
- <div class="mf"><span class="muted sm">${l.published!==false?'Visible to customers in this state':'Hidden from customers'}</span><div class="row gap"><button class="btn danger" data-a="pdel" data-id="${l.id}">Delete</button><button class="btn pri" data-a="pedit" data-id="${l.id}">Edit project</button></div></div>`)}
+ openModal(`${AWRera.project(l)}<div class="mb">
+ <h3>Customers with access (${hs.length})</h3>${hs.length?`<ul class="mini">${hs.map(u=>`<li><a href="#/users" data-a="uview" data-id="${u.id}">${esc(u.company)}</a>${badge(sub(u))}</li>`).join('')}</ul>`:'<p class="muted">No customer covers this project’s state yet.</p>'}</div>
+ <div class="mf"><span class="muted sm">${l.published!==false?'Visible to customers in this state':'Hidden from customers'}</span><div class="row gap"><button class="btn danger" data-a="pdel" data-id="${l.id}">Delete</button><button class="btn pri" data-a="pedit" data-id="${l.id}">Edit project</button></div></div>`);
+ dlg.classList.add('rr-wide');AWRera.bind($('.rr'),{close:closeModal})}
 const mf=(n,l,v,o={})=>`<div class="fld${o.wide?' wide':''}"><label for="m_${n}">${l}${o.req?' <span class="req">*</span>':''}</label>${o.opts?`<select id="m_${n}" name="${n}">${opt(o.opts,v,o.all)}</select>`:o.area?`<textarea id="m_${n}" name="${n}" rows="3">${esc(v)}</textarea>`:`<input id="m_${n}" name="${n}" type="${o.type||'text'}" value="${esc(v)}" ${o.attrs||''}>`}<p class="err" data-e="${n}"></p></div>`;
 function showErr(f,er){$$('[data-e]',f).forEach(p=>{p.textContent=er[p.dataset.e]||''});$$('[name]',f).forEach(i=>i.toggleAttribute('aria-invalid',!!er[i.name]));const k=Object.keys(er)[0];if(k){f.elements[k]?.focus();toast('Please fix the highlighted fields.','err')}return!k}
 function openProjectForm(id){const l=S.leads.find(x=>x.id===id);if(!l)return;
@@ -318,7 +314,7 @@ function lfInput(el){const row=el.closest('.lfr'),box=el.closest('.lfbox');
 function lfSample(){const T=LF.type,F=LF.draft,cols=AWFormat.columns(T,F),head=cols.map(f=>f.col),row=cols.map(f=>AWFormat.sampleValue(T,f));return{cols,head,row}}
 function lfPreview(){const bad=AWFormat.check(LF.type,LF.draft);if(bad)return toast(bad,'err');const{head,row}=lfSample(),rows=[head,row];
  if(LF.type==='rera'){const l=AWRera.parse(rows,{fixText,parseDate,today:TODAY,format:LF.draft}).out[0];openModal(AWRera.detail(l,{format:LF.draft}));dlg.classList.add('rr-wide');AWRera.bind($('.rr'),{close:closeModal})}
- else openModal(normalView(parseSheet(rows,LF.draft).out[0],LF.draft))}
+ else{openModal(AWRera.project(parseSheet(rows,LF.draft).out[0],{format:LF.draft}));dlg.classList.add('rr-wide');AWRera.bind($('.rr'),{close:closeModal})}}
 function lfDownload(){const bad=AWFormat.check(LF.type,LF.draft);if(bad)return toast(bad,'err');const{cols,head,row}=lfSample();
  const b=AWXLSX.write(head,[row],cols.map(f=>f.look==='long'?50:Math.max(16,f.col.length+4)),LF.type==='rera'?'RERA projects':'Projects'),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(LF.type==='rera'?'rera':'projects')+'-sample.xlsx';document.body.append(a);a.click();a.remove()}
 /* the "Download example" button of the import windows: the original file, or one made from your format */

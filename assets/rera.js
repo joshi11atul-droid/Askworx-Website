@@ -144,6 +144,39 @@ function detail(p,opts={}){const r=p.rera||{},pr=r.promoter||{},F=opts.format||A
  const side=x=>F.boxes.filter(b=>b.side===x).map(box).join('');
  const cols=['left','middle','right'].map(side).filter(Boolean),full=side('full');
  return`<div class="rr">${head}${cols.length?`<div class="rr-cols n${cols.length}">${cols.map(c=>`<div class="rr-side">${c}</div>`).join('')}</div>`:''}${full?`<div class="rr-side rr-full">${full}</div>`:''}</div>`}
+/* a normal (not RERA) project in the same cards: Project details, then Promoter details with each person's name, designation, phone and email.
+   The single "Contact Details" text is split here by AWContacts; opts as for detail(). */
+function project(p,opts={}){const F=opts.format||AWFormat.get('projects'),f=k=>F.fields.find(x=>x.k===k&&x.show);
+ const where=[...new Set([f('city')&&p.city,f('state')&&p.state,f('country')&&p.country].filter(Boolean))].join(', ');
+ const nav=(opts.pos?`<span class="rr-pos">${esc(opts.pos)}</span><button type="button" class="rr-nb" data-rr="prev" aria-label="Previous project" ${opts.prev?'':'disabled'}>${ic('l')}</button><button type="button" class="rr-nb" data-rr="next" aria-label="Next project" ${opts.next?'':'disabled'}>${ic('r')}</button>`:'')+(opts.star==null?'':`<button type="button" class="rr-nb${opts.star?' on':''}" data-rr="star" aria-pressed="${!!opts.star}" aria-label="Shortlist this project">${ic('star')}</button>`)+`<button type="button" class="rr-nb dark" data-rr="close" aria-label="Close">${ic('x')}</button>`;
+ const head=`<header class="rr-head"><div><h2>${esc(f('title')?p.title:p.code)}</h2><p>${ic('pin')}${esc(where||'–')}</p></div><nav>${nav}</nav></header>`;
+ if(opts.locked)return`<div class="rr">${head}<div class="rr-card rr-lock"><h3>This project is locked</h3><p>Opening it uses one of your free trial opens.</p><button type="button" class="rr-pill dark" data-rr="open">Open this project</button></div></div>`;
+ const stats=[],rows=[],wide=[],team=[];
+ const stat=(l,v,sub)=>`<div class="rr-stat"><small>${esc(l)}</small><b>${esc(v)}</b>${sub?`<span>${esc(sub)}</span>`:''}</div>`;
+ for(const x of F.fields){const k=x.k,l=x.label;if(!x.show||k==='title'||k==='contact')continue;
+  if(AWFormat.isCustom('projects',k)){const v=(p.x||{})[k]??'',t=AWFormat.show(x,v);if(!t)continue;
+   if(x.look==='phone'||x.look==='email'){const many=String(v).split(x.look==='phone'?/[,;\/|\n]+/:/[,;\/|\s]+/).map(y=>y.trim()).filter(Boolean);wide.push(person('',l,many.map(y=>(x.look==='phone'?phoneRow:mailRow)(y)).join('')))}
+   else if(x.look==='money')stats.push(stat(l,t));else if(x.look==='long')wide.push(val(esc(l),t,'rr-pre'));else rows.push(val(esc(l),t));continue}
+  if(k==='cost'){if(p.cost)stats.push(stat(l,'₹'+Number(p.cost).toLocaleString('en-IN')+' Cr','₹'+Math.round(p.cost*1e7).toLocaleString('en-IN')));continue}
+  const v=k==='category'?(p.cats||[]).join(', ')||p.category||'':k==='upd'||k==='close'?day(p[k]):p[k];if(!v)continue;
+  if(k==='contractor'||k==='constr'||k==='architect')team.push(person(String(v),l));
+  else if(k==='cap')stats.push(stat(l,String(v)));
+  else if(k==='details')wide.push(val(esc(l),v,'rr-pre'));
+  else if(k==='place')wide.push(`<div class="rr-f"><small>${esc(l)}</small><b>${esc(v)} <a class="rr-pill" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([v,p.city,p.state].filter(Boolean).join(', '))}" target="_blank" rel="noopener noreferrer">${ic('map')}Map</a></b></div>`);
+  else rows.push(val(esc(l),v))}
+ const card=(id,title,body,extra='',cls='')=>`<section class="rr-card${cls}"><h3><span class="rr-hi">${ic(ICON[id])}</span>${title}${extra}</h3>${body}</section>`;
+ const cols=[card('details','Project details',(stats.length?`<div class="rr-stats">${stats.join('')}</div>`:'')+(rows.length?`<div class="rr-fields two">${rows.join('')}</div>`:'')+wide.join(''))];
+ if(team.length)cols.push(card('engineers','Engineer details',team.join('')));
+ if(f('contact')){const c=AWContacts.split(p.contact),office=c.phones.map(x=>phoneRow(x)).join('')+c.emails.map(x=>mailRow(x)).join('');
+  const people=c.people.map(x=>person(x.name,x.designation,x.phones.map(y=>phoneRow(y)).join('')+x.emails.map(y=>mailRow(y)).join(''))).join('')
+   +(office?person('',c.people.length?'Office':'Contact',office):'');
+  const small=(l,v)=>v?`<div class="rr-f"><small>${l}</small><b>${v}</b></div>`:'';
+  const web=c.web.map(w=>`<a href="${esc(/^https?:/i.test(w)?w:'https://'+w)}" target="_blank" rel="noopener noreferrer">${esc(w)}</a>`).join('<br>');
+  const all=contactText([...c.people.map(x=>({...x,role:x.designation})),{name:'',phones:c.phones,emails:c.emails}]).trim();
+  cols.push(card('promoter','Promoter details',(c.company?`<p class="rr-co">${esc(c.company)}</p>`:'')+(people||(p.contact?'':'<p>No details were given for this project.</p>'))
+   +small('Address',c.address.map(esc).join('<br>'))+small('Fax',c.fax.map(esc).join('<br>'))+small('Website',web)
+   +(p.contact?`<details class="rr-orig"><summary>Show full original text</summary><pre>${esc(AWContacts.clean(p.contact).trim())}</pre></details>`:''),all?copyBtn(all,'all contact details'):'',' rr-contact'))}
+ return`<div class="rr">${head}<div class="rr-cols n${cols.length}">${cols.map(x=>`<div class="rr-side">${x}</div>`).join('')}</div></div>`}
 // ---- list card ----
 const CARD={rupee:'M6 4h12M6 9h12M14 20 7 13h2a4 4 0 0 0 0-9',area:'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6',build:'M5 3h14v18H5zM9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1',pin:P.pin,city:'M4 21V8l6-3v16M10 21V3l10 4v14M3 21h18M14 10h2M14 14h2',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',chev:'m9 6 6 6-6 6',star:P.star,lock:'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3'};
 const ci=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CARD[n]}"/></svg>`;
@@ -197,6 +230,7 @@ const css=`
 .rr .rr-pill.dark{background:var(--rr-dark);color:#fff}.rr-f .rr-pill{background:#fff;padding:5px 12px;margin-left:6px}
 .rr-ib{flex:none;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--rr-ink);display:grid;place-items:center;cursor:pointer;padding:0}.rr-ib.done{background:#cfe8d0}
 .rr-lock{text-align:center;padding:36px 18px}.rr-lock h3{justify-content:center}
+.rr details.rr-orig{border:0;padding:0;margin:8px 0 0;font-size:13px}.rr details.rr-orig summary{display:list-item;list-style:disclosure-closed inside;padding:6px 0;font-size:13px;font-weight:400;color:inherit}.rr details.rr-orig[open] summary{list-style-type:disclosure-open}.rr details.rr-orig summary::after{content:none}.rr details.rr-orig pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:4px 0 0}
 dialog.rr-wide{width:min(1240px,96vw);max-width:96vw;padding:0;background:#faf7f2;border:0;border-radius:22px}dialog.rr-wide>.in{padding:0}.tile .cell.val b{font-size:15px}
 @media(max-width:1100px){.rr-cols.n3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rr-cols.n3>.rr-side:last-child{grid-column:1/-1}}
 @media(max-width:760px){.rr{padding:12px}.rr h2{font-size:22px}.rr-cols,.rr-cols.n3,.rr-cols.n2{grid-template-columns:minmax(0,1fr)}.rr-cols.n3>.rr-side:last-child{grid-column:auto}.rr-stat{padding:9px}.rr-stat b{font-size:15px}}
@@ -221,5 +255,5 @@ dialog.rr-wide{width:min(1240px,96vw);max-width:96vw;padding:0;background:#faf7f
 @media(max-width:1360px){.rc{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:6px}.rc-t+.rc-c,.rc-c:nth-of-type(6){border-left:0;padding-left:0}.rc-t{grid-column:1/-1;padding-right:70px}.rc h3{white-space:normal}.rc-a{position:absolute;top:8px;right:8px}}
 @media(max-width:600px){.rc{grid-template-columns:repeat(3,minmax(0,1fr))}.rc-c:nth-of-type(6){border-left:1px solid #e6dfd2;padding-left:8px}.rc-c:nth-of-type(5),.rc-c:nth-of-type(8){border-left:0;padding-left:0}.rc-ph{grid-column:span 2}.rc .rc-call{margin-left:8px}.rc small{letter-spacing:.03em}}`;
 if(typeof document!=='undefined'){const s=document.createElement('style');s.textContent=css;document.head.append(s)}
-window.AWRera={HEAD,parse,keep,detail,card,bind,catOf,statusOf,seenContacts,seenEngineers,contactText};
+window.AWRera={HEAD,parse,keep,detail,project,card,bind,catOf,statusOf,seenContacts,seenEngineers,contactText};
 })();
