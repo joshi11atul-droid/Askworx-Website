@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const J = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
-const CATS = ['Industrial', 'Residential', 'Commercial', 'Government'];
+const CATS = ['Industrial', 'Residential', 'Commercial'];
 const cats = (v: unknown) => Array.isArray(v) ? v.filter((x) => CATS.includes(x as string)) : [];
 const PAGES = ['dashboard', 'crm', 'create', 'demos', 'orders'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

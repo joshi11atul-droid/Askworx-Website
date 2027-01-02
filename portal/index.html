@@ -606,7 +606,7 @@ body[data-view=leads] #side .sfoot{animation:none}
 <div class="cols">
 <div><a class="flogo" href="../index.html" aria-label="Askworx home"><img src="../assets/logo.png" alt="Askworx" width="117" height="52" loading="lazy"></a><p>Subscription-based upcoming project leads for State, Multi-state and Pan-India businesses.</p></div>
 <div><h4>Company</h4><ul><li><a href="../index.html#about">About Us</a></li><li><a href="../services.html">Our Services</a></li><li><a href="../plans.html">Plans</a></li><li><a href="../contact.html">Contact Us</a></li><li><a href="../terms-and-conditions.html">Terms and Conditions</a></li><li><a href="../privacy-policy.html">Privacy Policy</a></li><li><a href="../refund-cancellation.html">Refund and Cancellation</a></li></ul></div>
-<div><h4>Sectors</h4><ul><li><a href="../services.html#industrial">Industrial Project</a></li><li><a href="../services.html#residential">Residential Project</a></li><li><a href="../services.html#commercial">Commercial Project</a></li><li><a href="../services.html#government">Government Projects</a></li></ul></div>
+<div><h4>Sectors</h4><ul><li><a href="../services.html#industrial">Industrial Project</a></li><li><a href="../services.html#residential">Residential Project</a></li><li><a href="../services.html#commercial">Commercial Project</a></li></ul></div>
 <div><h4>Contact</h4><ul><li><a href="tel:+918269294031">+91 82692 94031</a></li><li><a href="mailto:contact@askworx.com">contact@askworx.com</a></li><li>101, Ashray-10, New Ranip, Ahmedabad - 382480, Gujarat</li></ul></div>
 </div>
 <div class="legal"><span>© 2026 Ask Worx. All rights reserved.</span><span>Market intelligence for upcoming projects across India.</span></div>
@@ -941,7 +941,7 @@ const card=(t,sub,body,x="",g="",more="")=>`<div class="cdc ${x}" data-grp="${g}
 function miniUI(f){const el=$("mini"),rt=$("rtile");if(!el)return;if(!sess||!f){el.hidden=true;if(rt)rt.hidden=true;return}
  const st=STAT.map(k=>[k,+(f.status||{})[k]||0]).filter(r=>r[1]);Object.entries(f.status||{}).forEach(([k,v])=>{if(!STAT.includes(k)&&v)st.push([k,+v])});
  el.hidden=false;rt.hidden=false;
- el.innerHTML=card("Leads by state","Top states in your plan",barsH(topN(f.state,5),"#AC7529","state"),"","",'<button type="button" data-go="rsec">View all</button>')+card("By category","Industrial, residential, commercial, government",donutH(topN(f.category,6),"category"),"","",'<button type="button" data-go="rsec">View all</button>')+card("By project status","Where the projects stand",donutH(st,"status"),"","",'<button type="button" data-go="rsec">View all</button>')}
+ el.innerHTML=card("Leads by state","Top states in your plan",barsH(topN(f.state,5),"#AC7529","state"),"","",'<button type="button" data-go="rsec">View all</button>')+card("By category","Industrial, residential, commercial",donutH(topN(f.category,6),"category"),"","",'<button type="button" data-go="rsec">View all</button>')+card("By project status","Where the projects stand",donutH(st,"status"),"","",'<button type="button" data-go="rsec">View all</button>')}
 let repSeq=0;
 async function repUI(){if(document.body.dataset.view!=="dash")return;if(sess&&sess.server)return AWDash.show();const g=$("rgrid"),my=++repSeq;
  if(!sess){g.innerHTML='<div class="cdc w2"><div class="em">Please login to see your reports.</div></div>';return}
@@ -956,7 +956,7 @@ async function repUI(){if(document.body.dataset.view!=="dash")return;if(sess&&se
  g.innerHTML=
   card("Leads by state","Which states your leads are in",barsH(topN(f.state,8),"#AC7529","state"),"","loc")+
   card("Top cities","Cities with the most leads",barsH(topN(f.city,8),"#2F2752","city"),"","loc")+
-  card("By category","Industrial, residential, commercial, government",donutH(topN(f.category,6),"category"),"","cat")+
+  card("By category","Industrial, residential, commercial",donutH(topN(f.category,6),"category"),"","cat")+
   card("New and updated leads by month","Leads by their last updated month (last 12 months)",lineH(f.month),"w2","time")+
   card("By project status","Upcoming, planning, under construction…",donutH(st,"status"),"","status")+
   card("Project value ranges","How many projects in each size band",colsH(bands,"#463C77","cost"),"","value")+

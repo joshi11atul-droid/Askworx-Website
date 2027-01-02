@@ -306,7 +306,7 @@ Object.assign(A,{bycr:t=>{F={creator:t.dataset.v};pg=1;page();const x=$('#tbl');
 /* ---------- Demo button: one popup that creates a trial login for a lead and copies it ---------- */
 const DST=(window.AW_STATES&&window.AW_STATES.length?window.AW_STATES:['Gujarat','Maharashtra','Rajasthan','Madhya Pradesh','Delhi','Karnataka','Tamil Nadu','Uttar Pradesh']);
 const DPLAN=[['State','State','One state'],['Multi-State','Multi State','Pick a few states'],['Pan India','Pan India','All states & UTs']];
-const DSEC=['Industrial','Residential','Commercial','Government'];
+const DSEC=['Industrial','Residential','Commercial'];
 const DURL='https://www.askworx.com/login.html';
 let DM=null;
 const dmPw=()=>{const a=new Uint32Array(1);let p;do{crypto.getRandomValues(a);p=String(a[0]%1000000).padStart(6,'0')}while(/^(\d)\1{5}$/.test(p)||p==='123456'||p==='654321');return p};
