@@ -5,7 +5,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-razorpay-signature', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const J = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
 const STATES: string[] = ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"];
-const CATS = ['Industrial', 'Residential', 'Commercial', 'Government'];
+const CATS = ['Industrial', 'Residential', 'Commercial'];
 const PLAN_ID: Record<string, string> = { 'State': 'state', 'Multi-State': 'multi-state', 'Pan India': 'india' };
 const DUR: Record<string, { col: string; months: number }> = { '6 Months': { col: 'price_6m', months: 6 }, '1 Year': { col: 'price_1y', months: 12 }, '2 Years': { col: 'price_2y', months: 24 }, '3 Years': { col: 'price_3y', months: 36 }, '5 Years': { col: 'price_5y', months: 60 } };
 const TRIAL_DAYS = 3;

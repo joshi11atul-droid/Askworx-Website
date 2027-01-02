@@ -8,7 +8,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
 const COVS=[['State','State','One state'],['Multi-State','Multi-State','Two or more states'],['Pan India','Pan India','All states & UTs']];
 const PLAN_ID={'State':'state','Multi-State':'multi-state','Pan India':'india'};
-const CATS=['Industrial','Residential','Commercial','Government'];
+const CATS=['Industrial','Residential','Commercial'];
 const DURS=[['6 Months','price_6m',6],['1 Year','price_1y',12],['2 Years','price_2y',24],['3 Years','price_3y',36],['5 Years','price_5y',60]];
 const TRIAL_DAYS=3,MAX_STATES=5;
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

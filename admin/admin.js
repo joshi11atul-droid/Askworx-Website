@@ -24,7 +24,7 @@ const durOf=l=>S.cfg.durations.find(d=>d.label===l),DURS=()=>S.cfg.durations.map
 const addMonths=(s,m)=>{if(!s)return'';const d=new Date(s);d.setUTCMonth(d.getUTCMonth()+m);return d.toISOString().slice(0,10)};
 const endFor=(start,label)=>start?addMonths(start,durOf(label)?.months||12):'';
 const durTxt=u=>u.duration||`${u.type} · ${Math.max(1,Math.round((Date.parse(u.end)-Date.parse(u.start))/864e5))} days`;
-const CATS=['Industrial','Residential','Commercial','Government'];
+const CATS=['Industrial','Residential','Commercial'];
 /* a customer with no categories ticked (older accounts) sees every category; projects without a category stay visible */
 const catOk=(u,l)=>{const c=u.categories||[];if(!c.length||c.length>=CATS.length)return true;const t=(l.cats||[]).join(' ').toLowerCase();return!t||c.some(x=>t.includes(x.toLowerCase()))};
 /* Projects and RERA projects are separate products; a customer is given one or both */
