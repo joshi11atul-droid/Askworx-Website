@@ -620,8 +620,9 @@ body[data-view=leads] #side .sfoot{animation:none}
 
 <script src="../data/customers.js"></script>
 <script src="../assets/sb.js?v=20270106"></script>
+<script src="../assets/contacts.js?v=20270103"></script>
 <script src="../assets/leadformat.js?v=20261229"></script>
-<script src="../assets/rera.js?v=20261230"></script>
+<script src="../assets/rera.js?v=20270103"></script>
 <script src="../assets/charts.js?v=20270101"></script>
 <script src="../assets/dashboard.js?v=20270101"></script>
 <script>
@@ -677,7 +678,7 @@ function showRera(p,keep){
  if(!keep){const k=NAV.rows.findIndex(x=>x.id===p.id);NAV.i=k<0?-1:(PG-1)*PER+k}
  drawRera(p)}
 function drawRera(p){
- $("dbody").innerHTML=AWRera.detail(p,{pos:NAV.i<0?"":(NAV.i+1)+" of "+NAV.total,prev:NAV.i>0,next:NAV.i>=0&&NAV.i<NAV.total-1,star:stars().some(x=>x.id===p.id),locked:!!p.locked});
+ $("dbody").innerHTML=AWRera[p.src==="rera"?"detail":"project"](p,{pos:NAV.i<0?"":(NAV.i+1)+" of "+NAV.total,prev:NAV.i>0,next:NAV.i>=0&&NAV.i<NAV.total-1,star:stars().some(x=>x.id===p.id),locked:!!p.locked});
  $("dlg").classList.add("rr-wide");if(!$("dlg").open)$("dlg").showModal();
  const step=async d=>{const i=NAV.i+d;if(i<0||i>=NAV.total)return;try{const n=await rowAt(i);if(!n)return;NAV.i=i;drawRera(n)}catch(x){awToast("Could not load that project. Please try again.","err")}};
  AWRera.bind($("dbody"),{prev:()=>step(-1),next:()=>step(1),close:()=>$("dlg").close(),star:()=>{toggleStar(p);drawRera(p)},open:()=>openLead(p.id,true)})}
@@ -713,13 +714,7 @@ async function openLead(c,keep){
    finally{OPENING=false}
   }
   await loadFmt();
-  if(p.src==="rera")return showRera(p,keep);
-  $("dlg").classList.remove("rr-wide");
-  let d=0;
-  const pc=(l,v,ico,k="")=>`<div class="${k}" style="--d:${d++}"><span class="ic">${ic(ico)}</span><div><small class="lbl">${l}</small><b>${esc(String(v||"–"))}</b></div></div>`;
-  const F=AWFormat.get("projects"),on=k=>F.fields.find(f=>f.k===k&&f.show),ban=(k,h)=>on(k)?`<div><small>${esc(on(k).label)}</small>${h}</div>`:"<div></div>";
-  $("dbody").innerHTML=`<div class="ban a-${sc(p)}">${ban("code",`<strong>${esc(p.code)}</strong>`)}${ban("status",`<span class="stat"><i class="dot"></i>${esc(p.status)}</span>`)}${ban("upd",`<strong>${dt(p.upd)}</strong>`)}<button class="x" onclick="$('dlg').close()" aria-label="Close">✕</button></div><div class="pb">${AWFormat.normalBody(F,p,{pc,cost:fmt,date:dt,grid:"pop",full:"s3",title:"ttl",highlight:"val",long:"ct"})}</div>`;
-  if(!$("dlg").open)$("dlg").showModal();
+  showRera(p,keep);
 }
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
 const SK="aw_session";let sess=null;try{sess=JSON.parse(sessionStorage.getItem(SK)||"null")}catch(e){}
@@ -875,12 +870,12 @@ function makeXlsx(head,rows,widths){const cell=(v,r,c,st)=>typeof v==="number"?`
 async function allRows(){const par=lparams(),out=[];for(let o=0;;o+=500){const r=await rpc({...par,mode:"rows",offset:o,limit:500});out.push(...r.rows.map(normRow));if(out.length>=r.total||!r.rows.length)break}return out}
 $("xbtn").addEventListener("click",async()=>{if(!sess||sess.trial||(!sess.server&&!CUR.length))return;const b=$("xbtn"),lab=b.textContent;let src=CUR;
  if(sess.server){b.disabled=true;b.textContent="Preparing…";try{src=await allRows()}catch(e){b.disabled=false;b.textContent=lab;awToast("Could not prepare the export. Please try again.","err");return}b.disabled=false;b.textContent=lab}
- if(!src.length)return;const head=["Project Code","Project Title","Status","Industry","Project Value (₹ Cr)","Product","Capacity","Country","State","City","Place of Work","Contact Details","Contractor","Constructor","Architect","Expected Closure Date","Updated Date","Category","Project Details"],
- rows=src.map(p=>[p.code,p.title,p.status,p.industry||"",p.cost||0,p.product||"",p.cap||"",p.country||"",p.state||"",p.city||"",p.place||"",p.contact||"",p.contractor||"",p.constr||"",p.architect||"",p.close?dt(p.close):"",dt(p.upd),(p.cats||[]).join(", "),p.details||""]);
+ if(!src.length)return;const head=["Project Code","Project Title","Status","Industry","Project Value (₹ Cr)","Product","Capacity","Country","State","City","Place of Work",...AWContacts.HEAD,"Contractor","Constructor","Architect","Expected Closure Date","Updated Date","Category","Project Details"],
+ rows=src.map(p=>[p.code,p.title,p.status,p.industry||"",p.cost||0,p.product||"",p.cap||"",p.country||"",p.state||"",p.city||"",p.place||"",...(p.rera?AWContacts.reraColumns(p.rera):AWContacts.columns(p.contact)),p.contractor||"",p.constr||"",p.architect||"",p.close?dt(p.close):"",dt(p.upd),(p.cats||[]).join(", "),p.details||""]);
  await loadFmt();
- const widths=[14,46,18,30,16,26,16,12,16,16,28,50,24,24,24,16,14,28,60];
+ const widths=[14,46,18,30,16,26,16,12,16,16,28,30,28,26,34,50,24,24,24,16,14,28,60];
  /* details added in the lead format, by their popup name */
- ["projects","rera"].forEach(t=>{const F=AWFormat.get(t);AWFormat.extraValues(F,{}).forEach(([l],i)=>{const vals=src.map(p=>(p.src==="rera")===(t==="rera")?AWFormat.extraValues(F,p)[i][1]:"");let j=head.indexOf(l);if(j<19){j=head.length;head.push(l);widths.push(22);rows.forEach(r=>r.push(""))}vals.forEach((v,n)=>{if(v)rows[n][j]=v})})});
+ ["projects","rera"].forEach(t=>{const F=AWFormat.get(t);AWFormat.extraValues(F,{}).forEach(([l],i)=>{const vals=src.map(p=>(p.src==="rera")===(t==="rera")?AWFormat.extraValues(F,p)[i][1]:"");let j=head.indexOf(l);if(j<23){j=head.length;head.push(l);widths.push(22);rows.forEach(r=>r.push(""))}vals.forEach((v,n)=>{if(v)rows[n][j]=v})})});
  const a=document.createElement("a");a.href=URL.createObjectURL(makeXlsx(head,rows,widths));a.download="askworx-project-leads-"+new Date().toISOString().slice(0,10)+".xlsx";document.body.append(a);a.click();a.remove()});
 function render(){
   CFG.forEach(([k])=>{if(SEL[k].size){const d=document.querySelector('#filters details[data-fk="'+k+'"]');if(d)d.open=true}});
