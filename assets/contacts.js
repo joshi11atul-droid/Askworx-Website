@@ -83,5 +83,14 @@ function columns(text){const c=split(text),who=c.people,line=f=>who.map(f).join(
  return[line(p=>p.name),who.some(p=>p.designation)?line(p=>p.designation||'-'):'',all('phones'),all('emails'),c.address.join(' | ')]}
 const HEAD=['Contact Person','Designation','Phone','Email','Address'];
 
-window.AWContacts={split,columns,reraColumns,clean,HEAD};
+/* the contact list starts "Short name,Full company name"; the short name is the company */
+function company(text){const line=clean(text).trim().split('\n')[0].trim(),key=x=>x.toLowerCase().replace(/^m\/s\.?\s*/,'').replace(/[^a-z]/g,'').slice(0,5);
+ for(let i=line.indexOf(',');i>0;i=line.indexOf(',',i+1)){const a=line.slice(0,i).replace(/[\s,.]+$/,''),b=line.slice(i+1).replace(/^[\s,.]+/,'');if(a&&key(a)===key(b))return a}
+ const c=split(text).company;if(c)return c;
+ const first=line.split(',')[0].trim();return /@|\d{5}|^(contact|address|email|phone|mobile)\b/i.test(first)||first.length>90?'':first}
+/* one number for the list card: a mobile if there is one, a person's before the office's */
+function phone(text){const c=split(text),all=[...c.people.flatMap(p=>p.phones),...c.phones],ten=p=>p.replace(/\D/g,'').replace(/^(91|0)(?=\d{10}$)/,'');
+ return all.find(p=>/^[6-9]\d{9}$/.test(ten(p)))||all[0]||''}
+
+window.AWContacts={company,phone,split,columns,reraColumns,clean,HEAD};
 })();
