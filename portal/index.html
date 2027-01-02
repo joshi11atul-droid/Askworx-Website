@@ -518,6 +518,8 @@ dialog#dlg:has(.lmt){width:min(460px,92vw)}
 @media (max-width:600px){#grid .rc{grid-template-columns:repeat(2,minmax(0,1fr))}#grid .tile,#grid .rc{min-height:280px;align-content:start}}
 .rc-tag.open{background:#EEEAF8!important;color:#2F2752!important}
 #filters details[data-fk="category"]{display:none}
+/* My Leads uses the full screen width so the lead list has room for its columns */
+body[data-view="leads"] .w.layout,body[data-view="leads"] .layout>main,body[data-view="leads"] .dash>.w,body[data-view="leads"] .w.sbar{max-width:1760px}
 @media (prefers-reduced-motion:reduce){.cband,.cband .ci,.cband .cd i{animation:none}}
 .pgrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end;margin:18px 0 4px}.pgrow .pgbar{flex:1;margin:0}.pgbar[hidden]+select{display:none}
 .pgrow select{border:1.5px solid var(--aw-line-2,#E4DDEE);background:#fff;border-radius:12px;min-height:42px;padding:8px 10px;font-size:14px}
@@ -622,7 +624,7 @@ body[data-view=leads] #side .sfoot{animation:none}
 <script src="../assets/sb.js?v=20270106"></script>
 <script src="../assets/contacts.js?v=20270104"></script>
 <script src="../assets/leadformat.js?v=20261229"></script>
-<script src="../assets/rera.js?v=20270106"></script>
+<script src="../assets/rera.js?v=20270107"></script>
 <script src="../assets/charts.js?v=20270101"></script>
 <script src="../assets/dashboard.js?v=20270101"></script>
 <script>

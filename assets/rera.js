@@ -197,10 +197,10 @@ function lead(p,o={}){const F=o.format||AWFormat.get('projects'),show={};F.field
  const ini=name.replace(/^(m\/s\.?|the)\s+/i,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
  const cat=(p.cats||[]).join(', ')||p.category||'';
  const btn=phone?`<a class="rp-call" href="tel:${mob?'+91'+d:esc(phone.replace(/[^\d+]/g,''))}" onclick="event.stopPropagation()" title="Call ${esc(phone)}">${ic('ph')}<span>${esc(mob?d.slice(0,5)+' '+d.slice(5):phone)}</span></a>`:`<span class="rp-call off">${o.locked?ci('lock')+'Open to see':'No number'}</span>`;
- return`<div class="rp ${o.cls||''}" ${o.attrs||''}><div class="rp-co"><i aria-hidden="true">${esc(ini||'–')}</i><div><b title="${esc(name)}">${esc(name||'–')}</b><span title="${esc(p.industry||'')}">${o.opened?'<em class="rp-op">Opened ✓</em>':''}${esc(p.industry||'–')}${o.extra||''}</span></div></div>
-<div class="rp-cat">${cat?`<em class="${/resid/i.test(cat)?'res':''}" title="${esc(cat)}">${esc(cat)}</em>`:'–'}</div><div class="rp-st">${ic('pin')}<span title="${esc(p.state||'')}">${esc(p.state||'–')}</span></div><div class="rp-val">${p.cost?'₹'+Number(p.cost).toLocaleString('en-IN')+' Cr':'–'}</div><div class="rp-ph">${btn}</div></div>`}
+ return`<div class="rp ${o.cls||''}" ${o.attrs||''}><div class="rp-co"><i aria-hidden="true">${esc(ini||'–')}</i><div><span>${o.opened?'<em class="rp-op">Opened ✓</em>':''}${show.code?esc(p.code||''):''}${o.extra||''}</span><b title="${esc(name)}">${esc(name||'–')}</b></div></div>
+<div class="rp-cat">${cat?`<em class="${/resid/i.test(cat)?'res':''}" title="${esc(cat)}">${esc(cat)}</em>`:'–'}</div><div class="rp-ind"><span title="${esc(p.industry||'')}">${esc(p.industry||'–')}</span></div><div class="rp-st"><span title="${esc(p.state||'')}">${esc(p.state||'–')}</span></div><div class="rp-city">${ic('pin')}<span title="${esc(p.city||'')}">${esc(p.city||'–')}</span></div><div class="rp-val">${p.cost?'₹'+Number(p.cost).toLocaleString('en-IN')+' Cr':'–'}</div><div class="rp-ph">${btn}</div></div>`}
 /* the whole list: Parivesh rows that follow each other share one box with the column names shown once */
-const LHEAD='<div class="rp-h" aria-hidden="true"><span>Company</span><span>Category</span><span>State</span><span>Value</span><span>Phone</span></div>';
+const LHEAD='<div class="rp-h" aria-hidden="true"><span>Company</span><span>Category</span><span>Industry Type</span><span>State</span><span>City</span><span>Value</span><span>Phone</span></div>';
 function leadList(items,render){let out='',run='';const end=()=>{if(run)out+=`<div class="rp-box">${LHEAD}${run}</div>`;run=''};
  for(const p of items){if(p.src==='rera'){end();out+=render(p)}else run+=render(p)}end();return out}
 /* one click handler for the view; on = {prev, next, star, close, open} */
@@ -269,23 +269,24 @@ dialog.rr-wide{width:min(1240px,96vw);max-width:96vw;padding:0;background:#faf7f
 @media(max-width:600px){.rc{grid-template-columns:repeat(3,minmax(0,1fr))}.rc-c:nth-of-type(6){border-left:1px solid #e6dfd2;padding-left:8px}.rc-c:nth-of-type(5),.rc-c:nth-of-type(8){border-left:0;padding-left:0}.rc-ph{grid-column:span 2}.rc .rc-call{margin-left:8px}.rc small{letter-spacing:.03em}}
 .rp-box{container-type:inline-size;min-width:0;background:#fff;border:1px solid #ece6dc;border-radius:14px;overflow:hidden;color:#2a2347;text-align:left}
 .rp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.rp,.rp-h{display:grid;grid-template-columns:minmax(0,1fr) 120px 150px 110px 168px;align-items:center;column-gap:14px;padding:0 16px}
+.rp,.rp-h{display:grid;grid-template-columns:minmax(0,2.6fr) 102px minmax(0,1.2fr) minmax(0,.9fr) minmax(0,.9fr) 98px 152px;align-items:center;column-gap:12px;padding:0 16px}
 .rp-h{background:#2f2752;color:#f0d9ae;height:36px;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
-.rp-h span:nth-child(4){text-align:right}.rp-h span:nth-child(5){text-align:center}
-.rp{height:64px;border-top:1px solid #f0ebe1;cursor:pointer}.rp:nth-child(odd){background:#fdfbf7}.rp:hover,.rp:focus-visible{background:#fbf5ea}.rp:focus-visible{outline:2px solid #7a6bd6;outline-offset:-2px}
+.rp-h span:nth-child(6){text-align:right}.rp-h span:nth-child(7){text-align:center}
+.rp{height:82px;border-top:1px solid #f0ebe1;cursor:pointer}.rp:nth-child(odd){background:#fdfbf7}.rp:hover,.rp:focus-visible{background:#fbf5ea}.rp:focus-visible{outline:2px solid #7a6bd6;outline-offset:-2px}
 .rp>div{min-width:0}.rp-co{display:flex;gap:12px;align-items:center}.rp-co>div{min-width:0}
 .rp-co i{font-style:normal;width:38px;height:38px;border-radius:10px;background:#fbf0dc;color:#8a5a1c;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
-.rp-co b,.rp-co>div>span,.rp-st span,.rp-cat em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rp-co b{font-size:15px;line-height:1.35}.rp-co>div>span{font-size:12px;color:#7d769a}
+.rp-co b,.rp-co>div>span,.rp-cat em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-ind span,.rp-st span,.rp-city span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;overflow-wrap:anywhere}
+.rp-co b{font-size:15px;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}.rp-co>div>span{font-size:12px;color:#7d769a}
 .rp-op{font-style:normal;font-weight:700;color:#2f2752;margin-right:8px}
 .rp-cat em{display:inline-block;max-width:100%;vertical-align:middle;font-style:normal;font-size:12px;font-weight:700;line-height:1.6;border-radius:99px;padding:2px 12px;background:#eeeaf8;color:#2f2752}.rp-cat em.res{background:#fbf0dc;color:#8a5f23}
-.rp-st{display:flex;gap:6px;align-items:center;font-size:13.5px;color:#4b4468}
+.rp-ind,.rp-st,.rp-city{display:flex;gap:6px;align-items:center;font-size:13.5px;color:#4b4468}
 .rp-val{text-align:right;color:#8a5a1c;font-size:16px;font-weight:800;white-space:nowrap}
 .rp-call{display:flex;gap:7px;align-items:center;justify-content:center;height:34px;border:1.5px solid #2f2752;border-radius:99px;font-size:13.5px;font-weight:700;color:#2f2752;text-decoration:none;white-space:nowrap;overflow:hidden;padding:0 8px}
 a.rp-call:hover{background:#2f2752;color:#fff}.rp-call.off{border-color:#e3dfea;color:#7d769a;font-weight:600}
-@container (max-width:760px){.rp-h{display:none}
+@container (max-width:900px){.rp-h{display:none}
 .rp{height:auto;grid-template-columns:minmax(0,1fr) auto;row-gap:8px;padding:12px 14px}
-.rp-co{grid-column:1/-1}.rp-st{justify-self:end}.rp-val{text-align:left}.rp-ph{min-width:150px}}`;
+.rp-co{grid-column:1/-1}.rp-ind,.rp-city{justify-self:end;text-align:right}.rp-val{text-align:left}.rp-ph{min-width:150px}}`;
 if(typeof document!=='undefined'){const s=document.createElement('style');s.textContent=css;document.head.append(s)}
 window.AWRera={HEAD,parse,keep,detail,project,card,bind,catOf,statusOf,seenContacts,seenEngineers,contactText,lead,list:leadList};
 })();
