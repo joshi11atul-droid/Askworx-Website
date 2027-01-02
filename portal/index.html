@@ -620,9 +620,9 @@ body[data-view=leads] #side .sfoot{animation:none}
 
 <script src="../data/customers.js"></script>
 <script src="../assets/sb.js?v=20270106"></script>
-<script src="../assets/contacts.js?v=20270103"></script>
+<script src="../assets/contacts.js?v=20270104"></script>
 <script src="../assets/leadformat.js?v=20261229"></script>
-<script src="../assets/rera.js?v=20270103"></script>
+<script src="../assets/rera.js?v=20270106"></script>
 <script src="../assets/charts.js?v=20270101"></script>
 <script src="../assets/dashboard.js?v=20270101"></script>
 <script>
@@ -660,16 +660,16 @@ let MAXC=1;
 const isNew=p=>(Date.now()-Date.parse(p.upd))/864e5<=15,sc=p=>p.status.replace(/ /g,"-");
 const CI={"code": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 9h14M5 15h14M9 4 7 20M17 4l-2 16\"/></svg>", "val": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 5h10M7 9h10M7 13h4a4 4 0 0 0 0-4M7 13l6 7\"/></svg>", "state": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z\"/></svg>", "city": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 21V8l6-3v16M10 21h10V11l-6-2M14 14h2M14 17h2\"/></svg>", "date": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 5h14v15H5zM5 10h14M9 3v4M15 3v4\"/></svg>"};
 const cell=(l,v,x="",e="",k="")=>{const s=String(v==null?"":v).trim(),nil=!s||s==="-"||s==="–";return `<div class="cell ${x}${nil?" nil":""}"><small class="lbl">${CI[k]||""}${l}</small><b title="${esc(s)}">${nil?"—":esc(s)}</b>${e}</div>`};
-function tile(p,i){if(p.src==="rera")return AWRera.card(p,{cls:(shown.has(p.code)?"":"fresh")+(p.locked?" lk":""),locked:!!p.locked,opened:!!p.opened,star:stars().some(x=>x.id===p.id),attrs:`data-id="${esc(p.id)}" role="button" tabindex="0" aria-label="Open details: ${esc(p.title)}"`});return `<div class="tile a-${sc(p)}${shown.has(p.code)?"":" fresh"}${p.locked?" lk":""}" data-id="${esc(p.id)}" style="--i:${Math.min(i,10)}" role="button" tabindex="0" aria-label="Open details: ${esc(p.title)}" onclick="openLead('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLead('${p.id}')}"><div class="tt"><div class="tmain"><h3 title="${esc(p.title)}">${esc(p.title)}</h3><div class="tmeta">${p.locked?'<span class="lkc">'+ic("lock")+' Tap to open</span>':p.opened?'<span class="opd">Opened ✓</span>':""}</div></div></div><div class="cells">${cell("Project Code",p.code,"",'',"code")}${cell("Value",fmt(p.cost),"val",`<div class="vb"><i style="--w:${Math.max(6,Math.round(p.cost/MAXC*100))}%"></i></div>`,"val")}${cell("State",p.state,"","","state")}${cell("City",p.city,"","","city")}${cell("Updated Date",dt(p.upd),"","","date")}</div><span class="tgo" aria-hidden="true">${ic("chev")}</span></div>`}
+function tile(p){return (p.src==="rera"?AWRera.card:AWRera.lead)(p,{cls:(shown.has(p.code)?"":"fresh")+(p.locked?" lk":""),locked:!!p.locked,opened:!!p.opened,star:stars().some(x=>x.id===p.id),attrs:`data-id="${esc(p.id)}" role="button" tabindex="0" aria-label="Open details: ${esc(p.title)}"`})}
 const LK=id=>SRV.byId.get(id)||P.find(x=>x.id===id);
 /* ---- RERA detail view, previous / next and shortlist ---- */
 const starKey=()=>"aw_star_"+((sess&&sess.id)||"");
 const stars=()=>{try{return JSON.parse(localStorage.getItem(starKey())||"[]")}catch(e){return[]}};
 function toggleStar(p){const a=stars(),i=a.findIndex(x=>x.id===p.id);i<0?a.unshift({id:p.id,code:p.code,title:p.title,city:p.city,state:p.state}):a.splice(i,1);try{localStorage.setItem(starKey(),JSON.stringify(a))}catch(e){}starUI()}
 /* RERA cards: the star shortlists, anywhere else opens */
-$("grid").addEventListener("click",e=>{const c=e.target.closest(".rc");if(!c)return;const id=c.dataset.id,b=e.target.closest("[data-rcstar]");
+$("grid").addEventListener("click",e=>{const c=e.target.closest(".rc,.rp");if(!c)return;const id=c.dataset.id,b=e.target.closest("[data-rcstar]");
  if(!b)return openLead(id);const p=LK(id)||NAV.rows.find(x=>x.id===id);if(!p)return;toggleStar(p);const on=stars().some(x=>x.id===id);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
-$("grid").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("rc")){e.preventDefault();openLead(e.target.dataset.id)}});
+$("grid").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".rc,.rp")){e.preventDefault();openLead(e.target.dataset.id)}});
 function starUI(){const b=$("sbtn");if(!b)return;const n=stars().length;b.hidden=!sess||!n;b.textContent="★ Shortlist ("+n+")"}
 /* position of a project in the list as it is filtered and sorted on screen */
 const NAV={i:-1,total:0,rows:[]};
@@ -772,7 +772,7 @@ function params(){const sv=$("sort").value,d={"15":15,"30":30,"90":90,"180":180}
  return{q:$("q").value.trim(),sort:["hi","lo","old","az"].includes(sv)?sv:"upd",days:d||null,industry:[...SEL.industry].sort(),state:[...SEL.state].sort(),city:[...SEL.city].sort(),status:[...SEL.status].sort(),cost:[...SEL.cost].sort(),category:[...SEL.category].sort()}}
 const rpc=(b,signal)=>CS.rest("rpc/portal_query",{method:"POST",body:{p:b},signal});
 const BASE={q:"",sort:"upd",days:null,source:[],industry:[],state:[],city:[],status:[],cost:[],category:[]};
-function busy(on,txt){$("grid").classList.toggle("busy",on&&!!$("grid").querySelector(".tile,.rc"));$("busy").textContent=on?(txt||"Updating…"):"";$("list").setAttribute("aria-busy",on)}
+function busy(on,txt){$("grid").classList.toggle("busy",on&&!!$("grid").querySelector(".rc,.rp"));$("busy").textContent=on?(txt||"Updating…"):"";$("list").setAttribute("aria-busy",on)}
 const PCAT={Industrial:["Industrial"],Residential:["Residential","Residential & Commercial"],Commercial:["Commercial","Residential & Commercial"]};
 let PT="Industrial";
 const PICON={Industrial:'<path d="M3 21V10l6 4V10l6 4V5h4v16z"/>',Residential:'<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>',Commercial:'<path d="M5 21V4h10v17M15 9h4v12"/><path d="M8 8h1M11 8h1M8 12h1M11 12h1"/>'};
@@ -814,7 +814,7 @@ async function renderSrv(){
  if(!p){
   if(SRV.ctl)SRV.ctl.abort();                 /* drop the request for the previous keystroke */
   const c=SRV.ctl=new AbortController();
-  if(!$("grid").querySelector(".tile,.rc"))$("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><h3>Loading…</h3></div>';
+  if(!$("grid").querySelector(".rc,.rp"))$("grid").innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><h3>Loading…</h3></div>';
   busy(true,par.q?"Searching…":"Updating…");
   p=fetchPage(par,PG,PER,c.signal)}
  else if(!p.done)busy(true,par.q?"Searching…":"Updating…");   /* same page already on its way: wait for it, never cancel it */
@@ -824,7 +824,7 @@ async function renderSrv(){
  if(PG>pages){PG=pages;return renderSrv()}
  busy(false);
  pcOn(total);$("cnt").textContent=total;$("xbtn").disabled=!total;NAV.total=total;NAV.rows=pg.rows;
- $("grid").innerHTML=total?pg.rows.map((r,i)=>tile(r,i)).join(""):`<div class="empty" style="grid-column:1/-1"><h3>No matching projects</h3><p>Try a different keyword or remove a few filters.</p><button class="btn gold" onclick="resetAll()">Reset Filters</button></div>`;
+ $("grid").innerHTML=total?AWRera.list(pg.rows,tile):`<div class="empty" style="grid-column:1/-1"><h3>No matching projects</h3><p>Try a different keyword or remove a few filters.</p><button class="btn gold" onclick="resetAll()">Reset Filters</button></div>`;
  const ch=[];CFG.forEach(([k])=>k!=="category"&&SEL[k].forEach(v=>ch.push(`<button class="chip" data-k="${k}" data-v="${esc(v)}">${esc(v)} ✕</button>`)));
  $("chips").innerHTML=ch.join("");shown=new Set(pg.rows.map(r=>r.code));pgbar(total,pages);
  /* warm the next page so "Next" is instant, then fetch the filter counts; the list never waits for either */
@@ -888,7 +888,7 @@ function render(){
   CUR=L;NAV.total=L.length;$("cnt").textContent=L.length;$("xbtn").disabled=!L.length;
   const pages=Math.max(1,Math.ceil(L.length/PER));if(PG>pages)PG=pages;if(PG<1)PG=1;
   const rows=L.slice((PG-1)*PER,PG*PER);NAV.rows=rows;
-  $("grid").innerHTML=L.length?rows.map((p,i)=>tile(p,i)).join(""):`<div class="empty" style="grid-column:1/-1"><h3>No matching projects</h3><p>Try a different keyword or remove a few filters.</p><button class="btn gold" onclick="resetAll()">Reset Filters</button></div>`;
+  $("grid").innerHTML=L.length?AWRera.list(rows,tile):`<div class="empty" style="grid-column:1/-1"><h3>No matching projects</h3><p>Try a different keyword or remove a few filters.</p><button class="btn gold" onclick="resetAll()">Reset Filters</button></div>`;
   const cnt={};CFG.forEach(([k])=>cnt[k]={});
   for(const p of P){if(!baseOk(p,st)||!inType(p))continue;const m=CFG.map(([k])=>!SEL[k].size||[].concat(val(p,k)).some(v=>SEL[k].has(v)));
    CFG.forEach(([k],i)=>{if(m.every((x,j)=>j===i||x))for(const v of new Set([].concat(val(p,k))))cnt[k][v]=(cnt[k][v]||0)+1})}
